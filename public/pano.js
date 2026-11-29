@@ -1385,9 +1385,10 @@ function panoyuBaslat() {
     return null;
   }
 
-  /* Kesintide biriken olaylar (29.11.2026): internet gelince fabrika onları sayfa
-     sayfa siteye aktarır, rapor kalan sayıyı taşır (api/_pano.py _birikim). Bant
-     yalnız bağlantı canlıyken çıkar: haber yokken aktarım da durmuştur. */
+  /* Biriken olaylar (29.11.2026): raporun kapsamadığı olayları (internet kesintisi
+     ya da iki rapor arasında 20'den çok olay) fabrika sayfa sayfa siteye aktarır,
+     rapor kalan sayıyı taşır (api/_pano.py _birikim). Metin bu yüzden nötrdür.
+     Bant yalnız bağlantı canlıyken çıkar: haber yokken aktarım da durmuştur. */
   function birikimBandiniCiz(veri) {
     const birikim = veri.rapor && veri.rapor.birikim;
     const canli = baglantiDurumu(veri) === "canli";
@@ -1395,7 +1396,7 @@ function panoyuBaslat() {
     const bant = $("birikim-bandi");
     bant.hidden = !sayi;
     if (sayi) {
-      yaz(bant, "Kesintide biriken " + sayiMetni(sayi) + " olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek.");
+      yaz(bant, "Biriken " + sayiMetni(sayi) + " olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek.");
     }
   }
 

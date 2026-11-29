@@ -1663,8 +1663,9 @@ def rapor_temizle(ham: object) -> dict:
 
 def _birikim(ham: object) -> dict | None:
     """Raporun isteğe bağlı `birikim` alanı: `{"olay": n}`, n programın siteye henüz
-    aktaramadığı (kesintide biriken) olay sayısı. Program yalnız n > 0 iken gönderir;
-    pano "Kesintide biriken n olay aktarılıyor" bandını gösterir. Tam sayı değilse ya
+    aktaramadığı olay sayısı (internet kesintisinde ya da iki rapor arasında 20'den
+    çok olay olunca birikir). Program yalnız n > 0 iken gönderir; pano "Biriken n olay
+    aktarılıyor" bandını gösterir. Tam sayı değilse ya
     da 0'dan büyük değilse None (alan girmez); fazla alan atılır."""
     olay = _sozluk(ham).get("olay")
     if isinstance(olay, bool) or not isinstance(olay, int) or olay <= 0:

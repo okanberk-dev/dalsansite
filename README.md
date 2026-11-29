@@ -675,7 +675,7 @@ tanır; gerisini atar. Her alan tip ve uzunluk denetiminden geçer.
 | `yerler[]` | son 7 gün, kamera başına `{ad, bolum, sayi}`, çoktan aza, en çok 10 |
 | `bilgisayar` | `{ad, bilgisayar_adi, isletim_sistemi, islemci, cekirdek, bellek_gb, ekran_karti, cikarim, cikarim_secimi, cikarim_notu, disk_toplam_gb, kurulum_turu, kurulum_tarihi, acilis, ip[]}` (`ip` yerel ağdaki adresler, en çok 4; `cikarim` tespitin şu an çalıştığı donanım, `cikarim_secimi` Ayarlar'da seçilen donanım, en çok 80 karakter; `cikarim_notu` fabrikanın Teşhis'indeki "Ekran kartı" satırı: kullanılıyorsa kart ve işlemciyle son karşılaştırma, kullanılmıyorsa sebebi, en çok 300 karakter, adres ve dosya yolu çıkarılmış, işlemci seçiliyse boş. İkisi 17.11.2026'da eklendi; yoksa boş sayılır ve Bilgisayar kartında "Seçilen donanım" / "Kart notu" satırı çıkmaz. Örnek: `tests/sozlesme/rapor-ekran-karti.json`) |
 | `tesis` | *(isteğe bağlı)* `{id, ad}`: `id` küçük harf, rakam, `-`, `_` (1-32 karakter), `ad` en çok 80 karakter. Yoksa site tek fabrika gibi davranır; bozuk `id` 400 alır (yukarıda **Birden çok fabrika**) |
-| `birikim` | *(isteğe bağlı, 29.11.2026)* `{olay}`: programın siteye henüz aktaramadığı, kesintide biriken olay sayısı (1-10.000.000; büyüğü 10.000.000'a iner). Program yalnız 0'dan büyükken gönderir; tam sayı değilse ya da 0'dan büyük değilse alan hiç girmez, fazla alan atılır. Varsa ve bağlantı canlıysa panoda her role bant: "Kesintide biriken 37 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek." Örnek: `tests/sozlesme/olaylar.json` (`rapor_birikim`) |
+| `birikim` | *(isteğe bağlı, 29.11.2026)* `{olay}`: programın siteye henüz aktaramadığı olay sayısı (internet kesintisinde ya da iki rapor arasında 20'den çok olay olunca birikir; 1-10.000.000, büyüğü 10.000.000'a iner). Program yalnız 0'dan büyükken gönderir; tam sayı değilse ya da 0'dan büyük değilse alan hiç girmez, fazla alan atılır. Varsa ve bağlantı canlıysa panoda her role bant: "Biriken 37 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek." (metin nötrdür: birikim kesinti olmadan da olur) Örnek: `tests/sozlesme/olaylar.json` (`rapor_birikim`) |
 | `calisma` | *(isteğe bağlı)* bu ayın çalışma oranı `{ay, sistem_yuzde, kamera_yuzde, olculen_saat}`: `ay` `YYYY-AA` (ör. `2026-11`), yüzdeler 0-100 (site bir ondalığa yuvarlar), `olculen_saat` 0-744 tam sayı. Bir parçası bile bozuksa alan hiç girmez (rapor bugünküyle aynı). Varsa Sistem ekranında her role tek satır: "Bu ay çalışma: %99,6 (kameralar %98,9; 312 saat ölçüldü)" |
 
 `bilgisayar.ad`, kurulumun okunur adıdır ("Gebze fabrikası"); fabrika
@@ -758,8 +758,9 @@ ve aynı başlıklarla imzalı `POST` olarak gönderir.
   tesisin cevabına `filo: {ana: true}` eklenir ve arşiv üyesi tesisi taşır.
 - **Fotoğraflar:** yukarıda "Kesintide biriken ihlallerin fotoğrafı" (`foto.iste`).
 - **Pano bandı:** program aktarırken raporuna `birikim: {olay: n}` ekler; pano
-  bağlantı canlıyken "Kesintide biriken n olay aktarılıyor; Olaylar > Arşiv'de tek
-  tek görünecek." der. Demoda Bağlantı > "Kesintiden dönüyor" ile görülür.
+  bağlantı canlıyken "Biriken n olay aktarılıyor; Olaylar > Arşiv'de tek tek
+  görünecek." der. Metin nötrdür: kesinti olmadan da iki rapor arasında 20'den çok
+  olay olunca birikim olur. Demoda Bağlantı > "Kesintiden dönüyor" ile görülür.
 
 Eski program bu ucu hiç çağırmaz ve `birikim` göndermez: raporu bugünkü gibi
 işlenir. Örnekler (iki depoda birebir aynı): `tests/sozlesme/olaylar.json`.
@@ -1126,7 +1127,7 @@ yenileyin.
 - **Kesintide biriken olaylar (29.11.2026):** bunu bilen program, raporun
   kapsamadığı bütün olayları (90 güne kadar) `/api/olaylar` ile 50'lik sayfalarla
   en eskiden başlayarak gönderir; Olaylar > Arşiv'de tek tek görünürler. Aktarım
-  sürerken pano "Kesintide biriken N olay aktarılıyor" bandını gösterir. Olaylar
+  sürerken pano "Biriken N olay aktarılıyor" bandını gösterir. Olaylar
   bitince biriken ihlallerden olayı son 7 gün içinde olan en yeni 20'sinin kanıt
   fotoğrafı da gelir (60 fotoğraf sınırı aynen). Eski program yalnız son 20 olayı
   gönderir.

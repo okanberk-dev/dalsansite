@@ -511,7 +511,8 @@ def test_pano_bandi_kablolu_ve_demoda_gorunur():
     )
     ciz = re.search(r"function birikimBandiniCiz\(veri\) \{.*?\n  \}", PANO_JS, re.S).group(0)
     assert "veri.rapor.birikim" in ciz and 'baglantiDurumu(veri) === "canli"' in ciz
-    assert "Kesintide biriken " in ciz
+    # Metin nötrdür: birikim kesinti olmadan da olur (iki rapor arasında 20'den çok olay)
+    assert '"Biriken " + sayiMetni(sayi) + " olay aktarılıyor' in ciz and "Kesinti" not in ciz
     assert " olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek." in ciz
     # Her tazelemede ve "x saniye önce" adımında durum bandıyla birlikte çizilir
     durum = re.search(r"function durumBandiniCiz\(veri\) \{.*?\n  \}", PANO_JS, re.S).group(0)
@@ -554,8 +555,8 @@ dene({ birikim: { olay: 37 } });
         ["node", "-e", betik], capture_output=True, text=True, timeout=20, check=True
     ).stdout.splitlines()
     assert cikti == [
-        "Kesintide biriken 37 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek.",
-        "Kesintide biriken 1.234 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek.",
+        "Biriken 37 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek.",
+        "Biriken 1.234 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek.",
         "gizli",
         "gizli",
         "gizli",
@@ -567,3 +568,7 @@ def test_readme_ucu_ve_sinirlari_anlatir():
     for parca in ("`olaylar.al`", "`foto.iste`", "`birikim`", "tests/sozlesme/olaylar.json"):
         assert parca in README, parca
     assert "site 11 kullanır" in README
+    # Bandın metni README'de de nötr (birikim kesintisiz de olur)
+    assert "Biriken 37 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek." in README
+    assert "Kesintide biriken 37 olay" not in README and "Kesintide biriken n olay" not in README
+    assert "Kesintide biriken N olay" not in README
