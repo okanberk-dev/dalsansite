@@ -100,7 +100,10 @@ anons alınabilir.
   (18.11.2026), *Kamerayı yeniden bağlama* ve *Veritabanı yedeği alma*
   (29.11.2026) yöneticiden alınabilir ama Operatör ya da İzleyici'ye verilemez
   (kutusu kapalıdır; sunucu da yazmaz). Fabrika programı da yalnız Yönetici
-  rolündeki istekle yapar. *Olayı kalıcı saklamaya alma* her role verilebilir.
+  rolündeki istekle yapar. *Olayı kalıcı saklamaya alma* İzleyici'ye de verilebilir,
+  ama fabrika programı onu (hazır anons, hoparlör denemesi ve olay incelemede olduğu
+  gibi) en az Operatör rolündeki istekle yapar; İzleyici'den gelen istek "Bu iş bu hesabın
+  rolüne açık değil; yapılmadı." diye döner.
 - Değişiklik **hemen** geçerlidir; açık oturumlar düşmez. Kuyrukta bekleyen bir
   komut, sahibinin yetkisi o arada alınırsa gönderilmez ("İsteyen hesabın
   yetkisi kalmadı").
