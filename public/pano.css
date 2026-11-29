@@ -1943,6 +1943,10 @@ a:hover {
   background: var(--uyari-acik);
   color: var(--uyari);
 }
+.birikim-bandi {
+  background: var(--bilgi-acik);
+  color: var(--bilgi);
+}
 .demo-bandi {
   display: flex;
   flex-wrap: wrap;

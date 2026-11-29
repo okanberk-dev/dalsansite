@@ -177,9 +177,17 @@ yüklenmesi, 16:9 kamera kutusu, grafik ekseni, ana ekran simgeleri ve CI. Kalan
    eklemez. Yapıldı (20.11.2026, inceleme): olay kimlik + zamanla tekilleşir (yeniden
    kurulan programın aynı kimlikli olayı eskisini gizlemez), bölünen günün başlığı bütün
    günü sayar, ilk yükleme düşerse sayfalama ve CSV görünmez; demo arşivi Genel bakışın
-   sayılarıyla aynı. Kalan: arşiv raporlardaki son 20 olaydan birikir (iki rapor arasında 20'den
+   sayılarıyla aynı. ~~Kalan: arşiv raporlardaki son 20 olaydan birikir (iki rapor arasında 20'den
    fazla olay ya da site kesintisi boşluk bırakır; tam geçmiş için sözleşmeye toplu
-   gönderim gerekir) ve yalnız ana tesisi tutar.
+   gönderim gerekir)~~ Sitede yapıldı (29.11.2026, sahibinin kararı "online olunca veri
+   akışı olsun"): `POST /api/olaylar` biriken olayları arşive raporla aynı üye olarak
+   yazar, rapor cevabı `olaylar.al` ve `foto.iste` taşır, raporun `birikim` alanı panoda
+   bant olur (README "Kesintide biriken olaylar"; örnek `tests/sozlesme/olaylar.json`).
+   Program tarafı (imleç, sayfalar, olay güncelleme kuyruğu) DALSAN'da ayrı adımdır;
+   yayın sırası önce DALSAN. Sahibine sorulacaklar (cevap gelene kadar varsayılan):
+   60'tan çok fotoğraf tutulsun mu (hayır), 7 gün olayın gelişinden mi sayılsın (evet,
+   bugünkü gibi), arşivdeki eski olaylarda İncelendi düğmesi olsun mu (hayır). Kalan:
+   arşiv yalnız ana tesisi tutar.
 6. ~~**İnceleme modu:** bekleyen ihlaller büyük kanıtla sırayla; klavye kısayolları~~;
    Yapıldı (20.11.2026): fotoğraf penceresinde "3 / 12", I / Y / oklar, telefonda iki büyük
    düğme, mevcut `olay_incele` yolu; karardan sonra odak pencerede kalır, kısayollar

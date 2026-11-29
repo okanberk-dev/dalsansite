@@ -129,9 +129,11 @@
     girisli: true,
     rol: "yonetici",
     ad: "isg.uzmani",
-    baglanti: "canli", // canli | yok | kapandi
+    baglanti: "canli", // canli | yok | kapandi | donus (kesintiden dönüyor: canlı, birikim var)
     baglantiDegisti: ACILIS,
   };
+  // "Kesintiden dönüyor" seçilince kesintide birikmiş örnek olay sayısı
+  const BIRIKIM_ORNEK = 137;
 
   // ------------------------------------------------------------ yardımcılar
 
@@ -1132,7 +1134,8 @@
   function panoVerisi(simdi, sorgu) {
     ilerlet(simdi);
     const kapanis = agirKapanis(simdi);
-    let baglanti = durum.baglanti;
+    const donus = durum.baglanti === "donus";
+    let baglanti = donus ? "canli" : durum.baglanti;
     let sonRapor;
     let kapanisBilgisi = null;
     if (baglanti === "canli" && kapanis) {
@@ -1148,6 +1151,14 @@
       kapanisBilgisi = { sebep: "" };
     }
     const r = rapor(sonRapor, kapanisBilgisi);
+    if (donus && !kapanisBilgisi) {
+      // Kesintiden dönüş: fabrika biriken olayları 50'lik sayfalarla aktarır, rapor
+      // kalanı söyler (api/_pano.py _birikim); bitince alan hiç gelmez. Gerçekte
+      // sayfalar saniyede bir gider; demo görülebilsin diye rapor başına bir sayfa.
+      const gecen = Math.max(0, simdi - durum.baglantiDegisti);
+      const kalan = BIRIKIM_ORNEK - 50 * Math.floor(gecen / (30 * SN));
+      if (kalan > 0) r.birikim = { olay: kalan };
+    }
     const veri = {
       baglanti: baglanti,
       son_rapor: iso(sonRapor),
@@ -2001,6 +2012,7 @@
         ["canli", "Canlı"],
         ["yok", "Haber yok"],
         ["kapandi", "Kapatıldı"],
+        ["donus", "Kesintiden dönüyor"],
       ],
       durum.baglanti,
       function (deger) {

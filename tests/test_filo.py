@@ -60,7 +60,8 @@ def _bugunku_komutlar(rapor, simdi):
     """Tesis özelliğinden ÖNCEKİ rapor_kaydet'in gönderdiği komutlar (canlı site).
     Kameralar ekranında görünen kutucuklar (17.11.2026) aynı MGET'e iki anahtar
     ekledi ("hepsi" işareti ve seçim), olay arşivi (20.11.2026) son yazılan
-    olayları: komut ve istek sayısı aynı kaldı."""
+    olayları, kesintide biriken olaylar (29.11.2026) istenen fotoğraf listesini:
+    komut ve istek sayısı aynı kaldı."""
     kayit = json.dumps({"rapor": rapor}, ensure_ascii=False, separators=(",", ":"))
     return [
         ["SET", "dalsan:durum", kayit, "EX", "604800"],
@@ -74,6 +75,7 @@ def _bugunku_komutlar(rapor, simdi):
             "dalsan:kare:hepsi",
             "dalsan:kare:secim",
             "dalsan:olay:arsiv:iz",
+            "dalsan:fotolar:istenen",
         ],
     ]
 
@@ -94,7 +96,7 @@ def test_tesissiz_rapor_bugunku_komutlarin_aynisini_gonderir():
         depo = KayitliDepo(Saat(T0))
         cevap = _pano.rapor_kaydet(depo, rapor, T0, ayar)
         assert depo.cagrilar == [_bugunku_komutlar(rapor, T0)]
-        assert set(cevap) == {"komut", "kare", "foto"}
+        assert set(cevap) == {"komut", "kare", "foto", "olaylar"}
 
 
 def test_bekci_acikken_tesissiz_rapor_isareti_ayni_okumada_okur_yalniz_varsa_siler():
@@ -123,7 +125,7 @@ def test_bekci_acikken_tesissiz_rapor_isareti_ayni_okumada_okur_yalniz_varsa_sil
     ]
     assert depo.komut("GET", "dalsan:bekci:uyarildi") is None
     assert depo.komut("GET", "dalsan:bekci:dondu") == donus
-    assert set(cevap) == {"komut", "kare", "foto"}
+    assert set(cevap) == {"komut", "kare", "foto", "olaylar"}
 
 
 def test_rapor_alan_uc_bekci_ayarini_rapor_kaydete_verir(site, monkeypatch):  # noqa: F811

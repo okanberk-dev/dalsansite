@@ -1,0 +1,104 @@
+{
+  "aciklama": "Kesintide biriken olayların aktarımı (29.11.2026). POST /api/olaylar raporla aynı anahtarla ve aynı başlıklarla (X-Dalsan-Zaman, X-Dalsan-Imza) imzalıdır. istek: program sayfası, olaylar en eskiden yeniye; her öğe raporun son_olaylar öğesiyle birebir aynı alanlardadır (ihlalde durum, sistem olayında ayrinti), yeni alan yoktur. Gövde en çok 64 KB (aşarsa 413), site listenin başından en çok 50 olayı işler. istek_tesisli: UZAK_PANO_TESIS_ID yazılı programın sayfası (komut sorusundaki gibi yalnız kimlik). cevap: islenen = listenin başından işlenen olay sayısı (bozuk olay atlanır ama sayılır); program imleci işlenen son olaya taşır. Ana tesisin cevabına filo: {ana: true} eklenir. ana_olmayan_cevap: tesis ana değilse hiçbir şey yazılmaz, islenen 0. rapor_cevabi: istekteki sayfa işlendikten ve rapor.json'daki 1234'ün kanıt fotoğrafı geldikten sonra rapor.json'un cevabı. olaylar.al = bu raporun olay arşivi farkı yazıldı (cevapta olaylar yoksa site eskidir ya da tesis ana değildir: program aktarmaz). foto.iste = biriken ihlallerden (olayı son 7 gün içinde, en yeni 20) fotoğrafı sitede olmayanlar, en yeniden eskiye; yalnız raporda birikim yokken ve boş değilse girer. rapor_birikim: raporun isteğe bağlı birikim alanı (siteye henüz aktarılmamış olay sayısı; yalnız 0'dan büyükse gönderilir).",
+  "istek": {
+    "surum": 1,
+    "olaylar": [
+      {
+        "id": 1200,
+        "zaman": "2026-10-31T06:30:00+00:00",
+        "tur": "sistem",
+        "baslik": "Kamera çevrimdışı",
+        "yer": "Kazan Dairesi · Bakım",
+        "onem": "",
+        "onem_adi": "",
+        "durum_adi": "",
+        "suruyor": false,
+        "sure": "",
+        "ayrinti": "Kameradan 60 saniyedir görüntü gelmiyor; (adres) yeniden deneniyor."
+      },
+      {
+        "id": 1201,
+        "zaman": "2026-10-31T06:55:12+00:00",
+        "tur": "ihlal",
+        "baslik": "Baret yok",
+        "yer": "Sevkiyat Rampası · Sevkiyat",
+        "onem": "high",
+        "onem_adi": "Yüksek",
+        "durum_adi": "yeni",
+        "suruyor": false,
+        "sure": "12 sn",
+        "durum": "new"
+      },
+      {
+        "id": 1202,
+        "zaman": "2026-10-31T07:20:40+00:00",
+        "tur": "ihlal",
+        "baslik": "Araç-yaya yakınlığı - 1,85 m",
+        "yer": "Forklift Koridoru · Depo",
+        "onem": "critical",
+        "onem_adi": "Kritik",
+        "durum_adi": "incelendi",
+        "suruyor": false,
+        "sure": "4 sn",
+        "durum": "reviewed"
+      }
+    ]
+  },
+  "istek_tesisli": {
+    "surum": 1,
+    "olaylar": [
+      {
+        "id": 1201,
+        "zaman": "2026-10-31T06:55:12+00:00",
+        "tur": "ihlal",
+        "baslik": "Baret yok",
+        "yer": "Sevkiyat Rampası · Sevkiyat",
+        "onem": "high",
+        "onem_adi": "Yüksek",
+        "durum_adi": "yeni",
+        "suruyor": false,
+        "sure": "12 sn",
+        "durum": "new"
+      }
+    ],
+    "tesis": "gebze"
+  },
+  "cevap": {
+    "tamam": true,
+    "alindi": "2026-10-31T12:00:00+00:00",
+    "islenen": 3
+  },
+  "ana_olmayan_cevap": {
+    "tamam": true,
+    "alindi": "2026-10-31T12:00:00+00:00",
+    "islenen": 0,
+    "filo": {
+      "ana": false
+    }
+  },
+  "rapor_cevabi": {
+    "tamam": true,
+    "alindi": "2026-10-31T12:00:30+00:00",
+    "komut": {
+      "hizli": false
+    },
+    "kare": {
+      "iste": false
+    },
+    "foto": {
+      "var": [
+        1234
+      ],
+      "iste": [
+        1202,
+        1201
+      ]
+    },
+    "olaylar": {
+      "al": true
+    }
+  },
+  "rapor_birikim": {
+    "olay": 37
+  }
+}

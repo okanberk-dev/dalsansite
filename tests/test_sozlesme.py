@@ -3,10 +3,12 @@
 Bu dosyalar iki depoda birebir aynıdır (DALSAN'dan kopyalanır); DÜZENLENMEZ.
 Site tarafı: _komut_yuku çıktısı teslim edilen komut biçimiyle, rapor_temizle
 yeni alanlarla, sonuclari_yaz sonuç biçimiyle ve rapor_kaydet'in cevabı
-rapor-cevabi-kare.json ile uyar.
+rapor-cevabi-kare.json ile uyar; olaylari_kaydet ve rapor cevabının `olaylar` ile
+`foto.iste` alanları olaylar.json ile (29.11.2026).
 """
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 import _pano
@@ -103,7 +105,8 @@ def test_komut_cevabi_nonce_ve_alinan_tasir():
 def test_rapor_cevabi_kamera_listesini_ornekteki_bicimde_verir():
     """rapor-cevabi-kare.json (17.11.2026): Kameralar ekranında 1 ve 3 görünüyorken
     cevabın kare bloğu örnekle birebir aynıdır; listesiz bakan (eski pano) varken
-    eski sitenin cevabıyla aynıdır. Öbür anahtarlar örnekle aynı adları taşır."""
+    eski sitenin cevabıyla aynıdır. Öbür anahtarlar örnekle aynı adları taşır; bu
+    örnekten sonra eklenen `olaylar` (29.11.2026, olaylar.json) sayılmaz."""
     ornek = _yukle("rapor-cevabi-kare.json")
     rapor = _yukle("rapor.json")["rapor"]
     ilk = rapor["kameralar"][0]
@@ -113,7 +116,7 @@ def test_rapor_cevabi_kamera_listesini_ornekteki_bicimde_verir():
         depo = _pano.BellekDepo(lambda: 1000.0)
         _pano.kare_zamanlari(depo, temiz, secim, 1000.0)
         cevap = {"tamam": True, "alindi": "", **_pano.rapor_kaydet(depo, temiz, 1000.0)}
-        assert set(cevap) == set(ornek[anahtar]), anahtar
+        assert set(cevap) - {"olaylar"} == set(ornek[anahtar]), anahtar
         assert cevap["kare"] == ornek[anahtar]["kare"], anahtar
         assert set(cevap["komut"]) == set(ornek[anahtar]["komut"])
         assert set(cevap["foto"]) == set(ornek[anahtar]["foto"])
@@ -249,3 +252,70 @@ def test_eski_programin_yonetimi_otomatik_guncelleme_satirini_bos_sayar():
     metin = _pano.rapor_temizle({**rapor, "yonetim": yonetim})["yonetim"]["otomatik_guncelleme"]
     assert len(metin) == 200 and "\n" not in metin
     assert "10.0.0.5" not in metin and "(adres)" in metin
+
+
+# ------------------------------------------ kesintide biriken olaylar (29.11.2026)
+
+
+def _an(iso: str) -> float:
+    return datetime.fromisoformat(iso).timestamp()
+
+
+def test_olay_aktarimi_ornegi_arsive_raporla_ayni_uye_olarak_yazilir():
+    """olaylar.json: sayfanın her öğesi raporun son_olaylar öğesiyle aynı alanlardadır
+    ve arşive raporun yazacağı üyenin aynısı olarak girer; cevap örnektekidir."""
+    ornek = _yukle("olaylar.json")
+    rapor_olayi = _yukle("rapor.json")["rapor"]["son_olaylar"]
+    alanlar = {o["tur"]: set(o) for o in rapor_olayi}
+    for olay in ornek["istek"]["olaylar"] + ornek["istek_tesisli"]["olaylar"]:
+        assert set(olay) == alanlar[olay["tur"]], olay["id"]
+    simdi = _an(ornek["cevap"]["alindi"])
+    depo = _pano.BellekDepo(lambda: simdi)
+    ayar = _pano.ayar_oku({})
+    cevap = {
+        "tamam": True,
+        "alindi": _pano._iso(simdi),
+        **_pano.olaylari_kaydet(depo, ayar, ornek["istek"], simdi),
+    }
+    assert cevap == ornek["cevap"]
+    yazilan = depo.komut("ZREVRANGEBYSCORE", _pano.ARSIV_ANAHTARI, "+inf", "-inf")
+    rapor = _pano.rapor_temizle({"surum": 1, "son_olaylar": ornek["istek"]["olaylar"]})
+    beklenen = [uye for _, uye in _pano.arsiv_uyeleri(rapor).values()]
+    assert sorted(yazilan) == sorted(beklenen)
+
+
+def test_ana_olmayan_tesisin_sayfasi_ornekteki_cevabi_alir():
+    ornek = _yukle("olaylar.json")
+    simdi = _an(ornek["ana_olmayan_cevap"]["alindi"])
+    depo = _pano.BellekDepo(lambda: simdi)
+    ayar = _pano.ayar_oku({"ANA_TESIS": "izmir"})
+    cevap = {
+        "tamam": True,
+        "alindi": _pano._iso(simdi),
+        **_pano.olaylari_kaydet(depo, ayar, ornek["istek_tesisli"], simdi),
+    }
+    assert cevap == ornek["ana_olmayan_cevap"]
+    assert depo.komut("ZCARD", _pano.ARSIV_ANAHTARI) == 0
+    # Ana tesisin sayfası yazılır; cevap aynı alanlara filo: {ana: true} ekler
+    gebze = _pano.ayar_oku({"ANA_TESIS": "gebze"})
+    ana = _pano.olaylari_kaydet(depo, gebze, ornek["istek_tesisli"], simdi)
+    assert ana == {"islenen": 1, "filo": {"ana": True}}
+
+
+def test_rapor_cevabi_olaylar_ve_istenen_fotograflarla_ornekteki_gibi():
+    """rapor_cevabi: sayfa işlendi, rapor.json'daki 1234'ün fotoğrafı geldi; sonra
+    rapor.json'un cevabı örnekle birebir aynıdır. Raporda birikim varsa iste girmez."""
+    ornek = _yukle("olaylar.json")
+    simdi = _an(ornek["rapor_cevabi"]["alindi"])
+    depo = _pano.BellekDepo(lambda: simdi)
+    _pano.olaylari_kaydet(depo, _pano.ayar_oku({}), ornek["istek"], simdi - 30)
+    depo.boru_hatti([["SET", _pano.FOTO_LISTESI_ANAHTARI, json.dumps([[1234, int(simdi)]])]])
+    rapor = _pano.rapor_temizle(_yukle("rapor.json")["rapor"])
+    cevap = {"tamam": True, "alindi": _pano._iso(simdi), **_pano.rapor_kaydet(depo, rapor, simdi)}
+    assert cevap == ornek["rapor_cevabi"]
+    birikimli = _pano.rapor_temizle(
+        {**_yukle("rapor.json")["rapor"], "birikim": ornek["rapor_birikim"]}
+    )
+    assert birikimli["birikim"] == ornek["rapor_birikim"]
+    foto = _pano.rapor_kaydet(depo, birikimli, simdi + 30)["foto"]
+    assert foto == {"var": [1234]}

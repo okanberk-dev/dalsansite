@@ -189,7 +189,7 @@ ve `iki_adim_sifirla {ad, sifre}` (yönetici; öbür hesap işleriyle aynı kura
 | Kameraların adı, bölümü, bağlantı durumu, kare hızı | 7 gün | Video kaydı (yalnız tek kareler gelir) |
 | Bugünkü ve dünkü ihlal, inceleme bekleyen, aktif kural, saatlik dağılım, son 14 gün | 7 gün | Kural ve kamera ayarları |
 | Son 20 olayın adı, yeri, önemi, durumu, zamanı; sistem olayının açıklaması (adres ve dosya yolu çıkarılmış) | 7 gün | Takip numarası, olayın ayrıntı kaydı |
-| **Olay arşivi:** raporlarla gelen olayların aynı alanları (site biriktirir; fotoğrafsız) | 90 gün, en çok 5.000 olay (eskisi düşer) | |
+| **Olay arşivi:** raporlarla ve internet kesintisinden sonra biriken olaylarla (`/api/olaylar`) gelen olayların aynı alanları (site biriktirir; fotoğrafsız) | 90 gün, en çok 5.000 olay (eskisi düşer) | |
 | İhlallerin **kanıt fotoğrafı** (en çok 960 px, ihlal başına bir kez) | 7 gün, en çok 60 fotoğraf | |
 | Kameraların **anlık görüntüsü** (640 px, 10 saniyede bir) | 2 dakika; yalnız Kameralar ekranı açıkken ve yalnız ekranda görünen kutucukların kameraları için gelir | |
 | Kurulu olduğu bilgisayar: adı, IP adresi, işletim sistemi, donanım | 7 gün | Oturum açan kullanıcının adı |
@@ -338,6 +338,14 @@ ve sınırı aşanı depoya hiç yazmaz.
   gönderir (en yenisi önce, turda en çok 5; genişlik en çok 960 px). Böylece
   program yeniden başlasa da fotoğraf iki kez gitmez. Site en çok 60 fotoğraf
   tutar, en eskisini siler; fotoğraf 7 gün sonra kendiliğinden silinir.
+- **Kesintide biriken ihlallerin fotoğrafı (29.11.2026):** `/api/olaylar` ile gelen
+  ihlallerden olayı son 7 gün içinde olan ve fotoğrafı sitede olmayanlar istenen
+  listesine girer (`dalsan:fotolar:istenen`, olay zamanına göre en yeni 20, 7 gün).
+  Raporun cevabı onları `foto.iste` ile söyler (en yeniden eskiye; yalnız rapor
+  `birikim` taşımıyorken, önce olaylar gitsin, ve liste boş değilken). Fabrika
+  turunu (en çok 5) önce `son_olaylar`'ın eksikleriyle, sonra `foto.iste` ile
+  doldurur; gövde aynıdır (`POST /api/foto`). Gelen fotoğraf istenenlerden çıkar:
+  ihlal başına bir kez. 60 fotoğraf ve 7 gün sınırı değişmez.
 - **Anlık görüntü:** panoda Kameralar ekranı açıkken raporun cevabı
   `kare.iste: true` der. Fabrika o zaman 10 saniyede bir, görüntü veren her
   kamera için `POST /api/kare` gönderir: `{surum: 1, kamera_id, jpeg}`, en çok
@@ -365,8 +373,9 @@ ve sınırı aşanı depoya hiç yazmaz.
   onayıyla karardır (19.11.2026).
 
 Raporun cevabı: `{tamam, alindi, komut: {hizli}, kare: {iste, kameralar?},
-foto: {var: []}}`. Cevapta `foto` ya da `kare` yoksa site eskidir: fabrika görüntü
-göndermemelidir. `kare.kameralar` yoksa (eski site ya da her şeyi isteyen pano)
+foto: {var: [], iste?: []}, olaylar: {al}}`. Cevapta `foto` ya da `kare` yoksa site
+eskidir: fabrika görüntü göndermemelidir. `olaylar.al` aşağıdaki "Kesintide biriken
+olaylar" bölümündedir. `kare.kameralar` yoksa (eski site ya da her şeyi isteyen pano)
 fabrika açık bütün kameraların görüntüsünü gönderir; eski program bu alanı
 tanımaz ve yine hepsini gönderir (örnek: `tests/sozlesme/rapor-cevabi-kare.json`).
 Tesis taşıyan raporda ana tesisin cevabına `filo: {ana: true}` eklenir; öbür
@@ -664,6 +673,7 @@ tanır; gerisini atar. Her alan tip ve uzunluk denetiminden geçer.
 | `yerler[]` | son 7 gün, kamera başına `{ad, bolum, sayi}`, çoktan aza, en çok 10 |
 | `bilgisayar` | `{ad, bilgisayar_adi, isletim_sistemi, islemci, cekirdek, bellek_gb, ekran_karti, cikarim, cikarim_secimi, cikarim_notu, disk_toplam_gb, kurulum_turu, kurulum_tarihi, acilis, ip[]}` (`ip` yerel ağdaki adresler, en çok 4; `cikarim` tespitin şu an çalıştığı donanım, `cikarim_secimi` Ayarlar'da seçilen donanım, en çok 80 karakter; `cikarim_notu` fabrikanın Teşhis'indeki "Ekran kartı" satırı: kullanılıyorsa kart ve işlemciyle son karşılaştırma, kullanılmıyorsa sebebi, en çok 300 karakter, adres ve dosya yolu çıkarılmış, işlemci seçiliyse boş. İkisi 17.11.2026'da eklendi; yoksa boş sayılır ve Bilgisayar kartında "Seçilen donanım" / "Kart notu" satırı çıkmaz. Örnek: `tests/sozlesme/rapor-ekran-karti.json`) |
 | `tesis` | *(isteğe bağlı)* `{id, ad}`: `id` küçük harf, rakam, `-`, `_` (1-32 karakter), `ad` en çok 80 karakter. Yoksa site tek fabrika gibi davranır; bozuk `id` 400 alır (yukarıda **Birden çok fabrika**) |
+| `birikim` | *(isteğe bağlı, 29.11.2026)* `{olay}`: programın siteye henüz aktaramadığı, kesintide biriken olay sayısı (1-10.000.000; büyüğü 10.000.000'a iner). Program yalnız 0'dan büyükken gönderir; tam sayı değilse ya da 0'dan büyük değilse alan hiç girmez, fazla alan atılır. Varsa ve bağlantı canlıysa panoda her role bant: "Kesintide biriken 37 olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek." Örnek: `tests/sozlesme/olaylar.json` (`rapor_birikim`) |
 | `calisma` | *(isteğe bağlı)* bu ayın çalışma oranı `{ay, sistem_yuzde, kamera_yuzde, olculen_saat}`: `ay` `YYYY-AA` (ör. `2026-11`), yüzdeler 0-100 (site bir ondalığa yuvarlar), `olculen_saat` 0-744 tam sayı. Bir parçası bile bozuksa alan hiç girmez (rapor bugünküyle aynı). Varsa Sistem ekranında her role tek satır: "Bu ay çalışma: %99,6 (kameralar %98,9; 312 saat ölçüldü)" |
 
 `bilgisayar.ad`, kurulumun okunur adıdır ("Gebze fabrikası"); fabrika
@@ -715,6 +725,42 @@ program yalnız `anons` ile `ses_dene`'yi kabul eder.
 gelmiyorsa (ya da kimliksiz bir program canlıyken) cevap `komutlar: []`,
 `hizli: false`, `filo: {ana: false}` olur: kuyruktan hiçbir şey çekilmez,
 gönderilen sonuçlar yine yazılır. `tesis` yoksa cevap bugünkü gibidir.
+
+### Kesintide biriken olaylar (`/api/olaylar`, 29.11.2026)
+
+Sahibinin kararı (29.11.2026): fabrikadaki program internetsiz de çalışır, internet
+gelince kesintideki BÜTÜN olaylar siteye akar ve Olaylar > Arşiv'de tek tek görünür.
+Rapor yalnız son 20 olayı taşır; gerisini program bu uçla, raporla aynı anahtarla
+ve aynı başlıklarla imzalı `POST` olarak gönderir.
+
+- **İstek:** `{surum: 1, olaylar: [<olay>...], tesis?: "<kimlik>"}`. Olaylar en
+  eskiden yeniye; her öğe raporun `son_olaylar` öğesiyle birebir aynı alanlardadır,
+  aynı süzgeçten geçer (yeni alan yok). Gövde en çok 64 KB (büyüğü 413 `cok_buyuk`;
+  program sayfayı küçültür); site listenin başından en çok 50 olayı işler. Biçim
+  tanınmazsa 400 `bicim`; imzasız ya da tekrar edilen istek raporla aynı 401 / 409.
+- **Cevap:** `{tamam: true, alindi, islenen}`. `islenen` = listenin başından işlenen
+  olay sayısı (bozuk olay atlanır ama sayılır); program imlecini işlenen son olaya
+  taşır, kalanı sonraki sayfada gönderir.
+- **Arşive yazım:** olaylar olay arşivine raporun yazacağı üyenin aynısı olarak girer
+  (olay kimliği + zamanı başına tek üye). Cevabı kaybolan sayfa yeniden gelirse
+  hiçbir şey yazılmaz; durumu değişen olay (fabrikada incelendi, bitti; programın
+  olay güncellemeleri de bu uçtan gelir) eskisinin yerine geçer. 90 gün ve 5.000 olay
+  sınırı aynen: 90 günden eski olay yazılmaz, yeni olay girince küme kırpılır.
+- **Rapor cevabındaki `olaylar.al`:** `true` = bu raporun olay arşivi farkı yazıldı;
+  program ancak o zaman raporun kapsamadığı olayları gönderir. Raporun okuması
+  bozuksa (arşiv yazılmadı) `false`. Cevapta `olaylar` yoksa site eskidir ya da tesis
+  ana değildir: program göndermez, yalnız son 20 olay gider (bugünkü gibi).
+- **Tesis:** gövdede `tesis` varsa komut sorusunun kuralı geçerlidir (ANA_TESIS ya da
+  işaret; kimliksiz program canlıyken hiçbir tesis ana değildir). Ana değilse hiçbir
+  şey yazılmaz, cevap `{tamam, alindi, islenen: 0, filo: {ana: false}}` olur; ana
+  tesisin cevabına `filo: {ana: true}` eklenir ve arşiv üyesi tesisi taşır.
+- **Fotoğraflar:** yukarıda "Kesintide biriken ihlallerin fotoğrafı" (`foto.iste`).
+- **Pano bandı:** program aktarırken raporuna `birikim: {olay: n}` ekler; pano
+  bağlantı canlıyken "Kesintide biriken n olay aktarılıyor; Olaylar > Arşiv'de tek
+  tek görünecek." der. Demoda Bağlantı > "Kesintiden dönüyor" ile görülür.
+
+Eski program bu ucu hiç çağırmaz ve `birikim` göndermez: raporu bugünkü gibi
+işlenir. Örnekler (iki depoda birebir aynı): `tests/sozlesme/olaylar.json`.
 
 ## Vercel'e kurulum (bir kez)
 
@@ -813,11 +859,23 @@ gönderilen sonuçlar yine yazılır. `tesis` yoksa cevap bugünkü gibidir.
   son 20 olay boyu (birkaç KB) okuma. Arşiv sayfası 2 komuttur (oturum ve
   fotoğraf listesi tek `MGET`, dönem tek `ZREVRANGEBYSCORE`); 90 günlük okuma
   5.000 olayda ~1 MB'tır.
+- **Kesintide biriken olaylar (`/api/olaylar`, 29.11.2026):** program yalnız rapor
+  bir şeyi kapsamadığında gönderir (internet kesintisinden sonra ya da iki rapor
+  arasında 20'den fazla olay olunca; bir de son 20'den çıkmış olay incelenince ya da
+  bitince). Sayfa başına 3 istek: tekrar koruması, tek okuma boru hattı (iki fotoğraf
+  listesi tek `MGET`'te, sayfadaki her ayrı olay saniyesi için bir
+  `ZREVRANGEBYSCORE`) ve yalnız değişiklik varsa tek yazma boru hattı (en çok 6
+  komut: çıkarma, ekleme, 90 gün ve 5.000 kırpması, süre, istenen fotoğraflar).
+  50 olaylık sayfa ~60 komut: 1.000 olaylık bir kesinti ~1.200 komut. Tesisli ana
+  tesisin okuması eski program denetimi için panonun son durumunu da alır (bir
+  rapor boyu). Raporun cevabı ve kanıt fotoğrafı komut eklemez: istenen fotoğraf
+  listesi zaten yapılan `MGET`'te okunur; istenen bir fotoğraf gelince aynı boru
+  hattına bir komut daha girer.
 - **Bekçi:** her çağrı 3-5 komuttur (biri yanlış anahtar sayacının okuması); 5 dakikada bir çağrılırsa ayda yaklaşık
   35 bin. `BEKCI=acik` rapor başına komut eklemez: "haber yok" işareti raporun
   zaten yaptığı okumayla (aynı `MGET`) okunur; yalnız bir kesintiden sonraki ilk
   raporda bir `DEL` gider. Vercel Hobby en çok 12 işlev (`api/*.py`) kabul eder;
-  site 10 kullanır. **Haftalık özet** pazartesi 08:00'den sonraki ve öbür
+  site 11 kullanır (29.11.2026'da `api/olaylar.py` eklendi). **Haftalık özet** pazartesi 08:00'den sonraki ve öbür
   günler 08:00-09:00 arasındaki her bekçi çağrısında 1 komut (hafta işareti),
   başka zaman hiç komut harcamaz;
   gönderim 3 istekte 5 komut (işaret, arşivin son 14 günü ve son rapor tek boru
@@ -838,7 +896,7 @@ gönderilen sonuçlar yine yazılır. `tesis` yoksa cevap bugünkü gibidir.
 ## Nasıl çalışır
 
 ```
-fabrika programı ──(HTTPS POST, imzalı JSON)──> /api/rapor, /api/foto, /api/kare ──> Upstash Redis
+fabrika programı ──(HTTPS POST, imzalı JSON)──> /api/rapor, /api/olaylar, /api/foto, /api/kare ──> Upstash Redis
 fabrika programı ──(imzalı komut sorusu + nonce)──> /api/komut <──(imzalı cevap)── Upstash Redis
 tarayıcı ──(kişisel hesapla giriş, oturum çerezi)──> /api/durum, /api/hesap, /api/mudahale, /api/foto, /api/kare <── Upstash Redis
 ```
@@ -849,6 +907,7 @@ tarayıcı ──(kişisel hesapla giriş, oturum çerezi)──> /api/durum, /a
 | `api/giris.py`, `api/cikis.py` | Panoya kişisel hesapla giriş ve çıkış (oturum çerezi, kilitler, iki adımlı doğrulama kodu) |
 | `api/durum.py` | Panonun verisi; oturum ister ve rolü uygular (`?mudahale=1` operatör+, `?yonetim=1` yönetici, `?kare=1`: anlık görüntü istenir, `&kameralar=4,5`: yalnız ekrandaki kameralarınki; `?arsiv=1`: olay arşivi, `&bicim=csv` ile indirme) |
 | `api/hesap.py` | Hesaplar ve işlem kaydı: yönetici hesap açar / siler / rol verir / iki adımı sıfırlar, herkes kendi şifresini değiştirir ve kendi iki adımlı doğrulamasını açar / kapatır (onay şifresiyle) |
+| `api/olaylar.py` | Kesintide biriken olaylar: fabrikadan imzalı `POST`, sayfa sayfa olay arşivine yazar (29.11.2026) |
 | `api/foto.py` | Kanıt fotoğrafı: fabrikadan imzalı `POST`, panoya oturumlu `GET` |
 | `api/kare.py` | Anlık görüntü: fabrikadan imzalı `POST`, panoya oturumlu `GET` |
 | `api/mudahale.py` | Panodan komut (anons, hoparlör denemesi, olay inceleme, teşhis, yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma); rol ve onay şifresi |
@@ -951,7 +1010,8 @@ dosyaları hiç değişmediği için bir yıl önbellekte kalır (`vercel.json`)
   HMAC-SHA256 imzalanır (başlıklar `X-Dalsan-Zaman`, `X-Dalsan-Imza`). İmza
   tutmayan ya da saati 5 dakikadan fazla kaymış istek reddedilir; gövde imzadan
   önce okunmaz. Komut cevabı programın o soruda gönderdiği `nonce`'u taşır: eski
-  bir cevap yeniden oynatılamaz. Aynı imzalı istek de ikinci kez işlenmez
+  bir cevap yeniden oynatılamaz. Kesintide biriken olayların sayfaları
+  (`/api/olaylar`) da aynı imzayı taşır. Aynı imzalı istek de ikinci kez işlenmez
   (20.11.2026): imzanın özeti 10 dakika saklanır (`SET NX EX`), tekrarı 409
   `tekrar` alır; imzalı bir `/api/foto` gövdesi `/api/rapor`'a da geçemez. Program
   her gönderimi (yeniden deneme dahil) yeni zaman damgasıyla imzaladığı için onu
@@ -1061,6 +1121,13 @@ yenileyin.
   Sayılar kesintideki ihlaller dahil eksiksizdir; olay listesi son 20 olaydır.
   Son 20 ihlalin fotoğrafı rapor başına en çok 5 gelir; varsayılan aralıkla
   yaklaşık 2 dakikada tamamlanır.
+- **Kesintide biriken olaylar (29.11.2026):** bunu bilen program, raporun
+  kapsamadığı bütün olayları (90 güne kadar) `/api/olaylar` ile 50'lik sayfalarla
+  en eskiden başlayarak gönderir; Olaylar > Arşiv'de tek tek görünürler. Aktarım
+  sürerken pano "Kesintide biriken N olay aktarılıyor" bandını gösterir. Olaylar
+  bitince biriken ihlallerden olayı son 7 gün içinde olan en yeni 20'sinin kanıt
+  fotoğrafı da gelir (60 fotoğraf sınırı aynen). Eski program yalnız son 20 olayı
+  gönderir.
 - **Uzaktan anons:** kesintide panodan istenen anons, bağlantı 2 dakika içinde
   gelmezse düşer ve çalınmaz (DALSAN `docs/15-UZAKTAN-ERISIM.md` §4.4).
 

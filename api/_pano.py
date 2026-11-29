@@ -420,6 +420,19 @@ ARSIV_SAKLAMA_SN = ARSIV_GUN * 86400
 ARSIV_SAYFA = 25  # telefonda rahat okunan sayfa
 ARSIV_DONEMLERI = {"bugun": 1, "7": 7, "30": 30, "90": 90}  # gün sayısı (bugün dahil)
 ARSIV_ARA_EN_COK = 80
+# Kesintide biriken olaylar (sahibinin kararı 29.11.2026: "online olunca veri akışı
+# olsun"): internet gelince program raporda gitmemiş olayları POST /api/olaylar'a
+# sayfa sayfa (en eskiden yeniye) gönderir; site onları yukarıdaki arşive raporla
+# aynı üye olarak yazar (olaylari_kaydet). Arşivin 90 gün / 5.000 sınırı aynen.
+OLAYLAR_EN_BUYUK_BAYT = 64 * 1024  # sayfa gövdesi; büyüğü 413
+BIRIKIM_SAYFA = 50  # bir istekte işlenen olay (listenin başından)
+BIRIKIM_EN_COK = 10**7  # raporun birikim.olay sayısının üst sınırı
+# Biriken ihlallerin istenen kanıt fotoğrafları: [[olay_id, olay anı], ...], olay
+# anına göre en yenisi önde, en çok FOTO_BIRIKIM_EN_COK, olayı FOTO_SAKLAMA_SN'den
+# eski olan düşer. Rapor cevabı `foto.iste` ile söyler, foto_al gelince çıkarır.
+# Fotoğrafın kendisi yine FOTO_EN_COK / FOTO_SAKLAMA_SN içindedir.
+FOTO_ISTENEN_ANAHTARI = "dalsan:fotolar:istenen"
+FOTO_BIRIKIM_EN_COK = 20
 # Eski program `durum` göndermez; küçük harfli adından çıkarılır (DALSAN ortak.py)
 DURUM_ADINDAN = {"yeni": "new", "incelendi": "reviewed", "yanlış alarm": "false_alarm"}
 DURUM_ADLARI = {"new": "Bekliyor", "reviewed": "İncelendi", "false_alarm": "Yanlış alarm"}
@@ -1640,7 +1653,23 @@ def rapor_temizle(ham: object) -> dict:
     calisma = _calisma(ham.get("calisma"))
     if calisma is not None:
         temiz["calisma"] = calisma
+    # Kesintide biriken, siteye henüz aktarılmamış olay sayısı (29.11.2026) da
+    # yalnız VARSA: eski program göndermez, rapor birebir aynı kalır
+    birikim = _birikim(ham.get("birikim"))
+    if birikim is not None:
+        temiz["birikim"] = birikim
     return temiz
+
+
+def _birikim(ham: object) -> dict | None:
+    """Raporun isteğe bağlı `birikim` alanı: `{"olay": n}`, n programın siteye henüz
+    aktaramadığı (kesintide biriken) olay sayısı. Program yalnız n > 0 iken gönderir;
+    pano "Kesintide biriken n olay aktarılıyor" bandını gösterir. Tam sayı değilse ya
+    da 0'dan büyük değilse None (alan girmez); fazla alan atılır."""
+    olay = _sozluk(ham).get("olay")
+    if isinstance(olay, bool) or not isinstance(olay, int) or olay <= 0:
+        return None
+    return {"olay": min(olay, BIRIKIM_EN_COK)}
 
 
 def rapor_kaydet(
@@ -1651,6 +1680,13 @@ def rapor_kaydet(
     anlık görüntü göndersin mi (Kameralar ekranı açık; `kare.kameralar` varsa
     yalnız ekranda görünen kameralarınkini) ve raporundaki hangi olayların
     fotoğrafı sitede zaten var. Hepsi tek komutla okunur.
+
+    Kesintide biriken olaylar (29.11.2026): `olaylar.al` bu raporun olay arşivi
+    farkının yazıldığını söyler; program ancak o zaman raporun kapsamadığı olayları
+    /api/olaylar'a gönderir (cevapta `olaylar` yoksa site eskidir, göndermez).
+    `foto.iste`: aktarımla gelen ihlallerden fotoğrafı istenenler (en yeniden
+    eskiye); yalnız rapor `birikim` taşımıyorken ve liste boş değilken girer. İstenen
+    liste aynı MGET'te okunur: rapor başına komut eklenmez.
 
     Tesis taşıyan rapor (öneri 10) önce kütüğe yazılır. Ana tesis değilse panonun
     durumuna dokunmaz ve cevabı yalnız `{"filo": {"ana": false}}` olur: komut,
@@ -1671,6 +1707,7 @@ def rapor_kaydet(
         KARE_HEPSI_ANAHTARI,
         KARE_SECIM_ANAHTARI,
         ARSIV_IZ_ANAHTARI,  # olay arşivi: son yazılan olaylar (arsiv_komutlari)
+        FOTO_ISTENEN_ANAHTARI,  # biriken ihlallerin istenen fotoğrafları
     ]
     # Bekçi açıkken "sistemden haber yok" işareti aynı MGET'te okunur ve yalnız
     # varsa (kesintiden sonraki ilk taze rapor) silinir: düzelme, bir sonraki
@@ -1689,11 +1726,12 @@ def rapor_kaydet(
     sonuc = _mget_listesi(depo.boru_hatti(komutlar + ek_komutlar)[2], len(okunan))
     isaretler = sonuc or [None] * len(okunan)
     izleyen, komut_var, kare, ham_fotolar, kare_hepsi, ham_secim, ham_iz = isaretler[:7]
+    ham_istenen = isaretler[7]
     # Olay arşivi: yalnız olaylar değiştiyse (yeni olay, bitti, incelendi) bir boru
     # hattı daha; MGET okunamadıysa yazılmaz (iz bilinmeden yazmak çift üye bırakırdı)
     sonra = arsiv_komutlari(rapor, ham_iz, simdi) if sonuc is not None else []
-    if bekci and isaretler[7] is not None:
-        sonra += _donus_komutlari(BEKCI_UYARI_ANAHTARI, isaretler[7], simdi)
+    if bekci and isaretler[8] is not None:
+        sonra += _donus_komutlari(BEKCI_UYARI_ANAHTARI, isaretler[8], simdi)
     if sonra:
         depo.boru_hatti(sonra)
     fotolar = foto_kimlikleri(ham_fotolar, simdi)
@@ -1706,10 +1744,16 @@ def rapor_kaydet(
         gorunen = sorted(k for k in kare_secim_haritasi(ham_secim, simdi) if k in kimlikler)
         if gorunen:
             kare_blogu["kameralar"] = gorunen
+    foto_blogu: dict = {"var": [o["id"] for o in rapor["son_olaylar"] if o["id"] in fotolar]}
+    if "birikim" not in rapor:
+        iste = [k for k, _ in foto_istenenleri(ham_istenen, simdi) if k not in fotolar]
+        if iste:
+            foto_blogu["iste"] = iste
     cevap = {
         "komut": {"hizli": bool(komut_acik and (izleyen or komut_var))},
         "kare": kare_blogu,
-        "foto": {"var": [o["id"] for o in rapor["son_olaylar"] if o["id"] in fotolar]},
+        "foto": foto_blogu,
+        "olaylar": {"al": sonuc is not None},
     }
     if tesis:
         cevap["filo"] = {"ana": True}
@@ -1820,43 +1864,53 @@ def _uye_metni(kayit: dict) -> str:
     return json.dumps(kayit, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
+def _arsiv_kaydi(olay: object, tesis: str) -> tuple[int, str] | None:
+    """Süzülmüş tek olay (_olay çıktısı) arşiv üyesi olarak: (zaman, üye). Rapor ve
+    kesintide biriken olayların aktarımı aynı üyeyi bu kuralla kurar: biri öbürünün
+    yazdığını yeniden yazmaz. Üye yalnız ekranın ve CSV'nin gösterdiği kısa
+    alanlardır (fotoğraf değil). Kimliği ya da zamanı olmayan olay None
+    (tekilleştirilemez). Süren olayın süresi yazılmaz: program onu her raporda
+    büyütür, arşiv her raporda yeniden yazılırdı; olay bitince son süresiyle bir
+    kez yazılır."""
+    if not isinstance(olay, dict) or olay.get("id") is None or not olay.get("zaman"):
+        return None
+    try:
+        an = int(datetime.fromisoformat(olay["zaman"]).timestamp())
+    except (TypeError, ValueError):
+        return None
+    durum = olay.get("durum") or ""
+    if not durum and olay.get("tur") == "ihlal":
+        durum = DURUM_ADINDAN.get(olay.get("durum_adi") or "", "")
+    kayit = {
+        "id": olay["id"],
+        "zaman": olay["zaman"],
+        "tur": olay.get("tur") or "ihlal",
+        "baslik": olay.get("baslik") or "Olay",
+        "yer": olay.get("yer") or "",
+        "onem": olay.get("onem") or "",
+        "onem_adi": olay.get("onem_adi") or "",
+        "durum": durum,
+        # Program durumu tanınmayan adla gönderdiyse ad kalır (eski program)
+        "durum_adi": "" if durum else olay.get("durum_adi") or "",
+        "suruyor": olay.get("suruyor") is True,
+        "sure": "" if olay.get("suruyor") is True else olay.get("sure") or "",
+        "ayrinti": olay.get("ayrinti") or "",
+    }
+    if tesis:
+        kayit["tesis"] = tesis
+    kisa = {ad: deger for ad, deger in kayit.items() if deger != "" and deger is not False}
+    return an, _uye_metni(kisa)
+
+
 def arsiv_uyeleri(rapor: dict) -> dict[str, tuple[int, str]]:
-    """Raporun olayları arşiv üyesi olarak: {"<id>|<zaman>": (zaman, üye)}.
-    Üye yalnız ekranın ve CSV'nin gösterdiği kısa alanlardır (fotoğraf değil).
-    Kimliği ya da zamanı olmayan olay atlanır (tekilleştirilemez). Süren olayın
-    süresi yazılmaz: program onu her raporda büyütür, arşiv her raporda yeniden
-    yazılırdı; olay bitince son süresiyle bir kez yazılır."""
+    """Raporun olayları arşiv üyesi olarak: {"<id>|<zaman>": (zaman, üye)}
+    (_arsiv_kaydi; kurulamayan olay atlanır)."""
     tesis = _sozluk(rapor.get("tesis")).get("id") or ""
     uyeler = {}
     for olay in _liste(rapor.get("son_olaylar"), OLAY_EN_COK):
-        if not isinstance(olay, dict) or olay.get("id") is None or not olay.get("zaman"):
-            continue
-        try:
-            an = int(datetime.fromisoformat(olay["zaman"]).timestamp())
-        except (TypeError, ValueError):
-            continue
-        durum = olay.get("durum") or ""
-        if not durum and olay.get("tur") == "ihlal":
-            durum = DURUM_ADINDAN.get(olay.get("durum_adi") or "", "")
-        kayit = {
-            "id": olay["id"],
-            "zaman": olay["zaman"],
-            "tur": olay.get("tur") or "ihlal",
-            "baslik": olay.get("baslik") or "Olay",
-            "yer": olay.get("yer") or "",
-            "onem": olay.get("onem") or "",
-            "onem_adi": olay.get("onem_adi") or "",
-            "durum": durum,
-            # Program durumu tanınmayan adla gönderdiyse ad kalır (eski program)
-            "durum_adi": "" if durum else olay.get("durum_adi") or "",
-            "suruyor": olay.get("suruyor") is True,
-            "sure": "" if olay.get("suruyor") is True else olay.get("sure") or "",
-            "ayrinti": olay.get("ayrinti") or "",
-        }
-        if tesis:
-            kayit["tesis"] = tesis
-        kisa = {ad: deger for ad, deger in kayit.items() if deger != "" and deger is not False}
-        uyeler[_uye_anahtari(kisa)] = (an, _uye_metni(kisa))
+        kayit = _arsiv_kaydi(olay, tesis)
+        if kayit is not None:
+            uyeler[_uye_anahtari(olay)] = kayit
     return uyeler
 
 
@@ -1910,6 +1964,112 @@ def arsiv_komutlari(rapor: dict, ham_iz: object, simdi: float) -> list[list[str]
     iz = "[" + ",".join(uye for _, uye in yeni.values()) + "]"  # üyeler JSON nesnesidir
     komutlar.append(_set_komutu(ARSIV_IZ_ANAHTARI, iz, ARSIV_SAKLAMA_SN))
     return komutlar
+
+
+def olaylari_kaydet(depo: UpstashDepo | BellekDepo, ayar: Ayar, ham: object, simdi: float) -> dict:
+    """Kesintide biriken olayların bir sayfası (POST /api/olaylar, 29.11.2026):
+    `{"surum": 1, "olaylar": [<olay>...], "tesis"?: <kimlik>}`. Her olay raporun
+    son_olaylar öğesiyle aynıdır, aynı süzgeçten (_olay) geçer ve arşive raporla
+    aynı üye olarak girer (_arsiv_kaydi). Listenin başından en çok BIRIKIM_SAYFA
+    olay işlenir; bozuk olay atlanır ama sayılır. Döner: `{"islenen": n}`, tesisli
+    istekte `filo: {ana}` ile.
+
+    Olay kimliği + zamanı başına tek üye: aynı üye yeniden yazılmaz (cevabı kaybolan
+    sayfa yeniden gelirse yazma yoktur), metni farklı eski üye çıkar (durumu
+    değişen olay; programın olay güncellemeleri de bu uçtan gelir). Yeni olay girince
+    küme raporla aynı kuralla kırpılır (ARSIV_GUN, ARSIV_EN_COK); ARSIV_GUN'den eski
+    olay hiç yazılmaz. İz anahtarına dokunulmaz: o yalnız son raporun olaylarıdır.
+    Son FOTO_SAKLAMA_SN içindeki ihlallerden fotoğrafı sitede olmayanlar istenen
+    fotoğraf listesine girer (en yeni FOTO_BIRIKIM_EN_COK).
+
+    Komutlar: tek okuma boru hattı (iki fotoğraf listesi ve tesisliyse ana tesis
+    denetimi tek MGET'te, her ayrı olay anı için bir ZREVRANGEBYSCORE) ve yalnız
+    değişiklik varsa tek yazma boru hattı. Tesis ana değilse (komut_al'ın kuralı:
+    ANA_TESIS ya da işaret, kimliksiz program canlı değil) hiçbir şey yazılmaz;
+    ANA_TESIS başka bir tesisse depo hiç okunmaz."""
+    if (
+        not isinstance(ham, dict)
+        or ham.get("surum") != RAPOR_SURUMU
+        or not isinstance(ham.get("olaylar"), list)
+    ):
+        raise PanoHatasi(400, "bicim", "Olay aktarımının biçimi tanınmadı.")
+    tesis = _tesis(ham.get("tesis"))
+    gelen = ham["olaylar"][:BIRIKIM_SAYFA]
+    cevap: dict = {"islenen": len(gelen)}
+    ana_degil = {"islenen": 0, "filo": {"ana": False}}
+    okunan = [FOTO_LISTESI_ANAHTARI, FOTO_ISTENEN_ANAHTARI]
+    if tesis is not None:
+        if ayar.ana_tesis and ayar.ana_tesis != tesis["id"]:
+            return ana_degil
+        okunan += [] if ayar.ana_tesis else [ANA_TESIS_ANAHTARI]
+        okunan += [DURUM_ANAHTARI, SON_RAPOR_ANAHTARI]
+        cevap["filo"] = {"ana": True}
+    sinir = int(simdi) - ARSIV_SAKLAMA_SN
+    yeni: dict[str, tuple[int, str, dict]] = {}
+    for oge in gelen:
+        olay = _olay(oge) if isinstance(oge, dict) else None
+        kayit = _arsiv_kaydi(olay, tesis["id"] if tesis else "")
+        if kayit is not None and kayit[0] >= sinir:
+            yeni[_uye_anahtari(olay)] = (*kayit, olay)
+    if not yeni and tesis is None:
+        return cevap
+    okuma = [["MGET", *okunan]]
+    okuma += [
+        ["ZREVRANGEBYSCORE", ARSIV_ANAHTARI, str(an), str(an)]
+        for an in sorted({an for an, _, _ in yeni.values()})
+    ]
+    sonuclar = depo.boru_hatti(okuma)
+    degerler = _mget_listesi(sonuclar[0], len(okunan))
+    if degerler is None:
+        # Arşivde ne olduğu bilinmeden yazmak çift üye bırakırdı: program yeniden dener
+        raise DepoHatasi(f"MGET liste döndürmedi: {sonuclar[0]!r:.200}")
+    oku = dict(zip(okunan, degerler, strict=True))
+    if tesis is not None:
+        isaret = ayar.ana_tesis or oku[ANA_TESIS_ANAHTARI]
+        if isaret != tesis["id"] or _eski_rapor_canli(
+            oku[DURUM_ANAHTARI], oku[SON_RAPOR_ANAHTARI], simdi
+        ):
+            return ana_degil
+    mevcut: dict[str, list[str]] = {}
+    for sonuc in sonuclar[1:]:
+        for uye in sonuc if isinstance(sonuc, list) else []:
+            kayit = _json_sozluk(uye) if isinstance(uye, str) else None
+            if kayit is not None:
+                mevcut.setdefault(_uye_anahtari(kayit), []).append(uye)
+    giden: list[str] = []
+    ekle: list[str] = []
+    buyudu = False
+    for anahtar, (an, uye, _) in yeni.items():
+        eskiler = mevcut.get(anahtar, [])
+        giden += [eski for eski in eskiler if eski != uye]
+        if uye not in eskiler:
+            ekle += [str(an), uye]
+            buyudu = buyudu or not eskiler
+    yaz: list[list[str]] = []
+    if giden:
+        yaz.append(["ZREM", ARSIV_ANAHTARI, *giden])
+    if ekle:
+        yaz.append(["ZADD", ARSIV_ANAHTARI, *ekle])
+    if buyudu:  # yeni olay var: küme büyüdü (arsiv_komutlari ile aynı kırpma)
+        yaz += [
+            ["ZREMRANGEBYSCORE", ARSIV_ANAHTARI, "-inf", f"({sinir}"],
+            ["ZREMRANGEBYRANK", ARSIV_ANAHTARI, "0", str(-ARSIV_EN_COK - 1)],
+            ["EXPIRE", ARSIV_ANAHTARI, str(ARSIV_SAKLAMA_SN)],
+        ]
+    fotolar = foto_kimlikleri(oku[FOTO_LISTESI_ANAHTARI], simdi)
+    onceki = foto_istenenleri(oku[FOTO_ISTENEN_ANAHTARI], simdi)
+    istenen = {kimlik: an for kimlik, an in onceki if kimlik not in fotolar}
+    for an, _, olay in yeni.values():
+        kimlik = olay["id"]
+        if olay["tur"] == "ihlal" and simdi - an < FOTO_SAKLAMA_SN and kimlik not in fotolar:
+            istenen[kimlik] = max(an, istenen.get(kimlik, an))
+    liste = sorted(istenen.items(), key=lambda oge: (oge[1], oge[0]), reverse=True)
+    liste = liste[:FOTO_BIRIKIM_EN_COK]
+    if liste != onceki:
+        yaz.append(_istenen_komutu(liste))
+    if yaz:
+        depo.boru_hatti(yaz)
+    return cevap
 
 
 def _durum_sirasi(kayit: dict) -> tuple[bool, bool]:
@@ -5279,6 +5439,17 @@ def komut_al(istek: Isleyici) -> tuple[int, dict, str | None]:
     return 200, {**govde, "filo": {"ana": ana}}, None
 
 
+def olaylar_al(istek: Isleyici) -> tuple[int, dict, str | None]:
+    """POST /api/olaylar - kesintide biriken olayların bir sayfası (29.11.2026);
+    raporla aynı anahtarla ve başlıklarla imzalı, gövde en çok
+    OLAYLAR_EN_BUYUK_BAYT (büyüğü 413). Cevap `{"tamam", "alindi", "islenen"}`:
+    program imlecini işlenen son olaya taşır. Tesisli istekte `filo: {ana}`; ana
+    olmayan tesisin sayfası yazılmaz, `islenen` 0 olur (olaylari_kaydet)."""
+    ayar, ham, simdi = _fabrika_istegi(istek, OLAYLAR_EN_BUYUK_BAYT)
+    cevap = olaylari_kaydet(depo_al(ayar), ayar, ham, simdi)
+    return 200, {"tamam": True, "alindi": _iso(simdi), **cevap}, None
+
+
 def giris(istek: Isleyici) -> tuple[int, dict, list[str]]:
     """POST /api/giris - {"ad", "sifre"} doğruysa oturum çerezi verir. İki adımı
     açık hesapta {"kod"} da gerekir (öneri 6): yoksa 401 iki_adim_gerekli, çerez
@@ -6610,10 +6781,26 @@ def foto_kimlikleri(ham: object, simdi: float) -> set[int]:
     return {kimlik for kimlik, _ in foto_listesi(ham, simdi)}
 
 
+def foto_istenenleri(ham: object, simdi: float) -> list[tuple[int, int]]:
+    """Fotoğrafı istenen biriken ihlaller (FOTO_ISTENEN_ANAHTARI): (olay_id, olay
+    anı), en yenisi önde, en çok FOTO_BIRIKIM_EN_COK. Biçim fotoğraf listesininkidir;
+    olayı FOTO_SAKLAMA_SN'den eski ve bozuk kayıtlar atılır."""
+    return foto_listesi(ham, simdi)[:FOTO_BIRIKIM_EN_COK]
+
+
+def _istenen_komutu(liste: list[tuple[int, int]]) -> list[str]:
+    """İstenen fotoğraf listesinin yazımı; boşsa anahtar silinir."""
+    if not liste:
+        return ["DEL", FOTO_ISTENEN_ANAHTARI]
+    return _set_komutu(FOTO_ISTENEN_ANAHTARI, json.dumps(liste), FOTO_SAKLAMA_SN)
+
+
 def foto_al(istek: Isleyici) -> tuple[int, dict, str | None]:
     """POST /api/foto - {"surum": 1, "olay_id": 123, "jpeg": "<base64>"}; imzalı.
     İhlalin kanıt fotoğrafı (küçültülmüş); FOTO_SAKLAMA_SN sonra silinir.
-    Listeden taşan (en eski) fotoğraf hemen silinir: depo büyümez."""
+    Listeden taşan (en eski) fotoğraf hemen silinir: depo büyümez. Olay biriken
+    ihlallerden istenmişse (FOTO_ISTENEN_ANAHTARI) istenenlerden çıkar: ihlal başına
+    bir kez. İki liste tek MGET'te okunur, hepsi tek boru hattında yazılır."""
     ayar, ham, simdi = _goruntu_istegi(istek, FOTO_EN_BUYUK_BAYT)
     olay_id = _kimlik(ham.get("olay_id"))
     if olay_id is None:
@@ -6622,7 +6809,7 @@ def foto_al(istek: Isleyici) -> tuple[int, dict, str | None]:
     depo = depo_al(ayar)
     # Fabrika fotoğrafları sırayla gönderir; aynı anda iki yazım yarışmaz.
     # Yarışsa bile kaybolan kayıt bir sonraki raporda yeniden istenir.
-    (ham_liste,) = depo.al_coklu([FOTO_LISTESI_ANAHTARI])
+    ham_liste, ham_istenen = depo.al_coklu([FOTO_LISTESI_ANAHTARI, FOTO_ISTENEN_ANAHTARI])
     liste = [(k, an) for k, an in foto_listesi(ham_liste, simdi) if k != olay_id]
     liste.insert(0, (olay_id, int(simdi)))
     tasan = [k for k, _ in liste[FOTO_EN_COK:]]
@@ -6633,6 +6820,9 @@ def foto_al(istek: Isleyici) -> tuple[int, dict, str | None]:
     ]
     if tasan:
         komutlar.append(["DEL", *(FOTO_ONEKI + str(k) for k in tasan)])
+    istenen = foto_istenenleri(ham_istenen, simdi)
+    if any(k == olay_id for k, _ in istenen):
+        komutlar.append(_istenen_komutu([(k, an) for k, an in istenen if k != olay_id]))
     depo.boru_hatti(komutlar)
     return 200, {"tamam": True}, None
 

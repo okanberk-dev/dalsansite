@@ -1385,7 +1385,22 @@ function panoyuBaslat() {
     return null;
   }
 
+  /* Kesintide biriken olaylar (29.11.2026): internet gelince fabrika onları sayfa
+     sayfa siteye aktarır, rapor kalan sayıyı taşır (api/_pano.py _birikim). Bant
+     yalnız bağlantı canlıyken çıkar: haber yokken aktarım da durmuştur. */
+  function birikimBandiniCiz(veri) {
+    const birikim = veri.rapor && veri.rapor.birikim;
+    const canli = baglantiDurumu(veri) === "canli";
+    const sayi = canli && birikim && birikim.olay > 0 ? birikim.olay : 0;
+    const bant = $("birikim-bandi");
+    bant.hidden = !sayi;
+    if (sayi) {
+      yaz(bant, "Kesintide biriken " + sayiMetni(sayi) + " olay aktarılıyor; Olaylar > Arşiv'de tek tek görünecek.");
+    }
+  }
+
   function durumBandiniCiz(veri) {
+    birikimBandiniCiz(veri);
     const hap = hapBilgisi(veri);
     for (const [kimlik, metin] of [
       ["baglanti-hapi", "hap-metni"],
