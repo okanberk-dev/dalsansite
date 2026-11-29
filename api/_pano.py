@@ -1979,8 +1979,9 @@ def olaylari_kaydet(depo: UpstashDepo | BellekDepo, ayar: Ayar, ham: object, sim
     değişen olay; programın olay güncellemeleri de bu uçtan gelir). Yeni olay girince
     küme raporla aynı kuralla kırpılır (ARSIV_GUN, ARSIV_EN_COK); ARSIV_GUN'den eski
     olay hiç yazılmaz. İz anahtarına dokunulmaz: o yalnız son raporun olaylarıdır.
-    Son FOTO_SAKLAMA_SN içindeki ihlallerden fotoğrafı sitede olmayanlar istenen
-    fotoğraf listesine girer (en yeni FOTO_BIRIKIM_EN_COK).
+    Arşive ilk kez giren ihlallerden son FOTO_SAKLAMA_SN içinde olan ve fotoğrafı
+    sitede olmayanlar istenen fotoğraf listesine girer (en yeni FOTO_BIRIKIM_EN_COK);
+    güncellenen ya da yeniden gelen olay yeniden istenmez (ihlal başına bir kez).
 
     Komutlar: tek okuma boru hattı (iki fotoğraf listesi ve tesisliyse ana tesis
     denetimi tek MGET'te, her ayrı olay anı için bir ZREVRANGEBYSCORE) ve yalnız
@@ -2038,13 +2039,15 @@ def olaylari_kaydet(depo: UpstashDepo | BellekDepo, ayar: Ayar, ham: object, sim
                 mevcut.setdefault(_uye_anahtari(kayit), []).append(uye)
     giden: list[str] = []
     ekle: list[str] = []
-    buyudu = False
-    for anahtar, (an, uye, _) in yeni.items():
+    ilk_kez: list[tuple[int, dict]] = []  # arşive ilk kez giren olaylar
+    for anahtar, (an, uye, olay) in yeni.items():
         eskiler = mevcut.get(anahtar, [])
         giden += [eski for eski in eskiler if eski != uye]
         if uye not in eskiler:
             ekle += [str(an), uye]
-            buyudu = buyudu or not eskiler
+        if not eskiler:
+            ilk_kez.append((an, olay))
+    buyudu = bool(ilk_kez)
     yaz: list[list[str]] = []
     if giden:
         yaz.append(["ZREM", ARSIV_ANAHTARI, *giden])
@@ -2059,7 +2062,11 @@ def olaylari_kaydet(depo: UpstashDepo | BellekDepo, ayar: Ayar, ham: object, sim
     fotolar = foto_kimlikleri(oku[FOTO_LISTESI_ANAHTARI], simdi)
     onceki = foto_istenenleri(oku[FOTO_ISTENEN_ANAHTARI], simdi)
     istenen = {kimlik: an for kimlik, an in onceki if kimlik not in fotolar}
-    for an, _, olay in yeni.values():
+    # Yalnız arşive ilk kez giren ihlal aday olur: ihlal başına bir kez (DALSAN
+    # AGENTS.md §4). Güncellemesi ya da yeniden gönderilen sayfası gelen olay
+    # istenmişse zaten listededir; fotoğrafı gelip 60'lık listeden düşmüşse
+    # yeniden istenmez.
+    for an, olay in ilk_kez:
         kimlik = olay["id"]
         if olay["tur"] == "ihlal" and simdi - an < FOTO_SAKLAMA_SN and kimlik not in fotolar:
             istenen[kimlik] = max(an, istenen.get(kimlik, an))

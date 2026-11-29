@@ -338,9 +338,11 @@ ve sınırı aşanı depoya hiç yazmaz.
   gönderir (en yenisi önce, turda en çok 5; genişlik en çok 960 px). Böylece
   program yeniden başlasa da fotoğraf iki kez gitmez. Site en çok 60 fotoğraf
   tutar, en eskisini siler; fotoğraf 7 gün sonra kendiliğinden silinir.
-- **Kesintide biriken ihlallerin fotoğrafı (29.11.2026):** `/api/olaylar` ile gelen
-  ihlallerden olayı son 7 gün içinde olan ve fotoğrafı sitede olmayanlar istenen
-  listesine girer (`dalsan:fotolar:istenen`, olay zamanına göre en yeni 20, 7 gün).
+- **Kesintide biriken ihlallerin fotoğrafı (29.11.2026):** `/api/olaylar` ile arşive
+  ilk kez giren ihlallerden olayı son 7 gün içinde olan ve fotoğrafı sitede olmayanlar
+  istenen listesine girer (`dalsan:fotolar:istenen`, olay zamanına göre en yeni 20, 7
+  gün). Güncellemesi (incelendi, bitti) ya da yeniden gönderilen sayfası gelen olay
+  yeniden istenmez: fotoğrafı gelip 60'lık listeden düşmüş ihlal ikinci kez gelmez.
   Raporun cevabı onları `foto.iste` ile söyler (en yeniden eskiye; yalnız rapor
   `birikim` taşımıyorken, önce olaylar gitsin, ve liste boş değilken). Fabrika
   turunu (en çok 5) önce `son_olaylar`'ın eksikleriyle, sonra `foto.iste` ile

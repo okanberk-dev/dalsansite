@@ -379,6 +379,38 @@ def test_biriken_ihlallerin_en_yeni_yirmisinin_fotografi_istenir():
     assert "iste" not in _pano.rapor_kaydet(depo, birikimli, T0 + 60)["foto"]
 
 
+def test_fotografi_gelip_listeden_dusen_ihlal_guncellemeyle_yeniden_istenmez():
+    """İhlal başına bir kez (DALSAN AGENTS.md §4): 7'nin fotoğrafı raporla geldi, sonra
+    60'lık listeden düştü. 7 fabrikada incelenip güncellemesi bu uçtan gelince
+    istenen listesine yeniden girmez; yalnız arşive ilk kez giren olay adaydır."""
+    depo = _pano.BellekDepo(Saat(T0))
+    _pano.rapor_kaydet(depo, _rapor([_olay(7, 3600)]), T0)
+    _fotolu(depo, [7])
+    assert _pano.rapor_kaydet(depo, _rapor([_olay(7, 3600)]), T0 + 30)["foto"] == {"var": [7]}
+    # Bir günde 60 yeni fotoğraf geldi: 7'ninki listeden taştı (foto_al taşanı siler)
+    liste = [[1000 + k, int(T0 + GUN - k)] for k in range(60)]
+    depo.boru_hatti([["SET", _pano.FOTO_LISTESI_ANAHTARI, json.dumps(liste)]])
+    guncel = _olay(7, 3600, durum="reviewed", durum_adi="incelendi")
+    assert _kaydet(depo, [guncel], T0 + GUN) == {"islenen": 1}
+    assert [(o["id"], o["durum"]) for o in _arsiv(depo)] == [(7, "reviewed")]
+    assert _istenen(depo, T0 + GUN) == []
+    cevap = _pano.rapor_kaydet(depo, _rapor([_olay(2000, 10, T0 + GUN)]), T0 + GUN + 30)
+    assert "iste" not in cevap["foto"]
+
+
+def test_yeniden_gonderilen_sayfa_gelmis_fotografi_yeniden_istemez():
+    """Cevabı kaybolan sayfa yeniden gelir; arada fotoğrafı gelip istenenlerden çıkan
+    ihlal (sonra listeden de düşse) yeniden istenmez."""
+    depo = _pano.BellekDepo(Saat(T0))
+    olaylar = [_olay(k, (10 - k) * 60) for k in (1, 2, 3)]
+    _kaydet(depo, olaylar)
+    assert _istenen(depo) == [3, 2, 1]
+    # 2'nin fotoğrafı geldi (foto_al istenenden çıkarır), sonra 60'lık listeden düştü
+    depo.boru_hatti([["SET", ISTENEN, json.dumps([[3, int(T0 - 7 * 60)], [1, int(T0 - 9 * 60)]])]])
+    _kaydet(depo, olaylar, T0 + 5)
+    assert _istenen(depo) == [3, 1]
+
+
 def test_gelen_fotograf_istenenlerden_cikar(site):  # noqa: F811
     _pano.DEPO = KayitliDepo(time.time)
     simdi = time.time()
