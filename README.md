@@ -787,6 +787,8 @@ işlenir. Örnekler (iki depoda birebir aynı): `tests/sozlesme/olaylar.json`.
    Dört ortam değişkeni de (`PANO_SIFRESI`, `RAPOR_ANAHTARI` ve Upstash'in iki
    değeri) yalnız Production'a bağlı kalmalı: önizleme (Preview) yayınından
    fabrikaya komut ve hesap değişikliği gönderilmez (aşağıda önizleme kilidi).
+   Bütün ayarların listesi, değerlerinin bugün nerede görüldüğü ve sunucuya
+   taşıma: aşağıda **Anahtarlar ve sunucuya taşıma**.
 4. **Yeniden yayınlayın.** **Deployments** → son yayının menüsü → **Redeploy**.
    Ayarlar ancak yeniden yayından sonra geçerli olur.
 5. **Bölgeyi seçin (önerilir).** **Settings → Functions → Region**: Frankfurt
@@ -895,6 +897,260 @@ işlenir. Örnekler (iki depoda birebir aynı): `tests/sozlesme/olaylar.json`.
   ekranda sürekli açık kalacaksa ya da Kameralar sık açılacaksa kullandıkça öde
   planına geçip harcama sınırı koyun. Depoda en çok 60 fotoğraf durur (24 MB'tan
   az). Güncel sınırları Upstash'in fiyat sayfasında kontrol edin.
+
+## Anahtarlar ve sunucuya taşıma
+
+Sahibinin isteği (29.11.2026): Vercel'deki anahtarlar görünür olsun ve depoda not
+alınsın; site ileride Vercel'den kendi sunucumuza taşınacak. Bu bölüm her ayarın
+(ortam değişkeninin) **adını**, ne işe yaradığını, değerinin bugün **nerede**
+görüldüğünü ve taşırken ne yapılacağını anlatır. **Değerlerin kendisi burada
+yoktur ve yazılmaz** (hemen aşağıda neden). İlk kurulumun adımları yukarıda
+"Vercel'e kurulum"dadır; burada tekrarlanmaz.
+
+### Değerler bu dosyaya yazılmaz
+
+- Depoya giren her satır git geçmişinde kalır. Sonradan silmek geçmişten
+  silmez: depoyu açabilen, kopyalayan ya da yedeğini alan herkes eski hâlini
+  okuyabilir.
+- Bu değerler sitenin kapılarıdır. `PANO_SIFRESI`'ni bilen kurucu olarak girer,
+  hesapları yönetir ve (programda Uzaktan yönetim açıksa) fabrikaya yeniden
+  başlatma ve güncelleme isteyebilir. `RAPOR_ANAHTARI`'nı bilen panoya fabrikadan
+  geliyormuş gibi sahte durum ve olay yazabilir. Upstash jetonunu bilen sitenin
+  bütün verisini (hesaplar, işlem kaydı, kanıt fotoğrafları) okur, değiştirir ya
+  da siler.
+- Değerler yalnız şu yerlerde durur: Vercel (aşağıdaki tablo), Upstash paneli,
+  fabrika programının Ayarlar sayfası ve sizin güvendiğiniz bir şifre kasası.
+  E-postayla, sohbetle ya da ekran görüntüsüyle göndermeyin.
+- Bir değer yanlışlıkla depoya, bir belgeye ya da bir iletiye girerse satırı
+  silmek yetmez: **değeri değiştirin** (`RAPOR_ANAHTARI`'nı iki tarafta birden,
+  aşağıda).
+
+### Anahtarlar (durum 29.11.2026)
+
+Site Vercel'de `dalsansite` projesidir, adresi `https://dalsansite.vercel.app`.
+Ayarlar **Settings → Environment Variables**'tadır, yalnız Production ortamında.
+Vercel'de iki tür değer vardır: **görünür** (değer sonradan açılıp okunabilir) ve
+**Sensitive** (kaydedildikten sonra kimse göremez, yalnız yenisi yazılabilir).
+Değişen her değer ancak **Redeploy**'dan sonra geçerli olur.
+
+**Zorunlu dört ayar.** Biri eksik ya da kısaysa pano "Site henüz kurulmadı" der
+ve neyin eksik olduğunu yazar (`api/_pano.py`, `eksikler`).
+
+| Ad | Ne işe yarar | Bugün Vercel'de | Değer başka nerede görülür | Neyle aynı olmalı |
+|---|---|---|---|---|
+| `PANO_SIFRESI` | Kurucu hesabının şifresi (en az 10 karakter). Oturum çerezinin imzasına ve kurucunun iki adımlı doğrulama kaydına da bağlıdır | Sensitive: değeri görüntülenemez | Hiçbir yerde; yalnız yazan kişi bilir | Kimseyle. Değiştirmek kurucu girişini değiştirir, bütün oturumları düşürür ve kurucunun iki adımlı doğrulamasını kapatır |
+| `RAPOR_ANAHTARI` | Fabrika programı ile sitenin ortak imza anahtarı (en az 32 karakter): rapor, biriken olaylar, kanıt fotoğrafı, anlık görüntü ve komut cevabı bununla imzalanır. Oturum çerezine ve kurucunun iki adım kaydına da girer | Görünür (29.11.2026'da yenilendi): değer açılabilir | Fabrika programında **Ayarlar → Uzak izleme panosu → Uzak pano anahtarı** (yönetici şifresiyle **Göster**); fabrika bilgisayarındaki `.env` dosyasının `UZAK_PANO_ANAHTARI` satırı | Programdaki `UZAK_PANO_ANAHTARI` ile **birebir aynı**; değilse program "İmza tutmadı" der. Değiştirirken iki tarafta birden; oturumlar düşer, kurucunun iki adımı kapanır |
+| `UPSTASH_REDIS_REST_URL` | Veri deposunun (Upstash Redis) adresi: hesaplar, son durum, olay arşivi, fotoğraflar ve işlem kaydı orada durur | Sensitive | Upstash paneli: console.upstash.com → ilgili veritabanı → REST bölümü | Jetonla aynı veritabanının |
+| `UPSTASH_REDIS_REST_TOKEN` | O deponun tam yetkili jetonu (okur, yazar, siler) | Sensitive | Upstash paneli, aynı yer | Adresle aynı veritabanının |
+
+Upstash'in iki değeri Vercel'in eski adlarıyla da okunur: `KV_REST_API_URL` ve
+`KV_REST_API_TOKEN`. İkisi birden yazılıysa Upstash adı geçerlidir.
+
+> `RAPOR_ANAHTARI` 29.11.2026'da yenilendiği için kurucu hesabında iki adımlı
+> doğrulama açıktıysa artık kapalıdır: kayıt eski anahtara bağlıydı ve site onu
+> ilk okumada siler. Gerekiyorsa kurucuyla girip Sistem ekranından yeniden açın.
+> Öbür hesapların şifreleri ve iki adımı bu anahtardan bağımsızdır, etkilenmez.
+
+**İsteğe bağlı ayarlar.** Yazılı değilse site çalışır, yalnız ilgili özellik
+kapalı kalır. Sahibinin 29.11.2026'da bildirdiği Vercel listesinde bunlardan
+yalnız `OTURUM_ANAHTARI` vardır. Hangisinin açık olduğunu panoda **Sistem →
+Kurulum denetimi** kartı sayar (değerleri göstermez).
+
+| Ad | Ne işe yarar | Gizli mi | Ayrıntı |
+|---|---|---|---|
+| `OTURUM_ANAHTARI` | Oturum çerezinin imzasına katılan ayrı anahtar, en az 32 karakter (kısası yok sayılır). Bugün Vercel'de, görünür | Gizli | Vercel'e kurulum, adım 3. Değişirse yalnız bütün oturumlar bir kez düşer |
+| `FABRIKA_ADRESI` | Panodaki canlı görüntü düğmesinin adresi (VPN/Tailscale), yalnız `http(s)://` | Gizli değil | Vercel'e kurulum, adım 3 |
+| `ANA_TESIS` | Birden çok fabrikada komut alan tesisin kimliği | Gizli değil | Birden çok fabrika (Tesisler) |
+| `BEKCI`, `BEKCI_ESIK_DK`, `BEKCI_ALICILAR` | "Sistemden haber yok" e-postası: aç / kapa, kaç dakika, kime | Gizli değil (alıcılar kişisel adres) | Sistemden haber yok uyarısı (bekçi) |
+| `BEKCI_ANAHTARI` | Dış izleme servisinin `/api/bekci` anahtarı, en az 16 karakter | Gizli | Aynı bölüm |
+| `CRON_SECRET` | Vercel Cron'un `/api/bekci` anahtarı, en az 16 karakter | Gizli | Aynı bölüm; yalnız Vercel'de anlamlı |
+| `HAFTALIK_OZET`, `HAFTALIK_OZET_ALICILAR` | Pazartesi giden haftalık özet: aç / kapa, kime | Gizli değil | Haftalık özet e-postası |
+| `RESEND_API_KEY` | E-postanın Resend ile gitmesi | Gizli | E-posta (Resend) ve tasarım |
+| `EPOSTA_KIMDEN` | E-postanın göndereni (boşsa `SMTP_KIMDEN`) | Gizli değil | Aynı bölüm |
+| `SMTP_SUNUCU`, `SMTP_PORT`, `SMTP_KULLANICI`, `SMTP_KIMDEN` | Resend yerine kendi e-posta sunucunuz | Gizli değil | Bekçi bölümündeki tablo |
+| `SMTP_SIFRESI` | O e-posta sunucusunun şifresi | Gizli | Aynı tablo |
+| `SITE_ADRESI` | E-postalardaki bağlantıların açtığı adres (alan adı ya da `https://` adresi). Yoksa Vercel'in verdiği adres, o da yoksa `dalsansite.vercel.app` kullanılır | Gizli değil | E-posta bölümü, "Bağlantılar doğrudan açılır". **Taşımada yazılmalı** (aşağıda) |
+
+**Vercel'in kendisinin verdiği üç değer.** Elle yazılmaz; kendi sunucuda yoktur.
+
+| Ad | Sitede ne yapar | Kendi sunucuda yokken |
+|---|---|---|
+| `VERCEL_ENV` | Production dışındaki (önizleme) yayında komut ve hesap değişikliğini kapatır (önizleme kilidi) | Kilit çalışmaz: her kopya komut ve hesap işi kabul eder. Aynı anahtarla ve aynı Upstash'le ikinci bir deneme kopyası açmayın |
+| `VERCEL_GIT_COMMIT_SHA` | Sitenin sürümü: site güncellenince açık panolar kendini yeniler | Pano kendini yenilemez; site güncellenince açık sayfaları elle yenileyin (ya da çalıştırıcı bu değişkene 40 haneli commit'i yazar) |
+| `VERCEL_PROJECT_PRODUCTION_URL` | E-posta bağlantılarının adresi (`SITE_ADRESI` yoksa) | `SITE_ADRESI` yazılmazsa bağlantılar eski `dalsansite.vercel.app`'i açar |
+
+### Vercel'den kendi sunucuya taşıma
+
+Kısaca: site yalnız Python'un standart kütüphanesi ve düz dosyalardır, Vercel'e
+özgü bir paket kullanmaz. Ama **bugün depoda siteyi bir sunucuda kalıcı olarak
+çalıştıracak program yoktur**; taşımadan önce bu küçük parça yazılmalıdır
+(aşağıda 1). Taşımayı kurulumu yapacak teknik kişiyle birlikte, bu sırayla yapın.
+
+**1. Kodu çalıştırmak**
+
+Vercel bugün şunları yapar: `api/<ad>.py` dosyasındaki `handler`'ı o adresin
+isteğiyle çalıştırır, `public/` klasörünü sunar (`.html` yazmadan),
+`vercel.json`'daki güvenlik başlıklarını, `/demo` yönlendirmesini ve günlük
+bekçi çağrısını (Cron) uygular, HTTPS'i sağlar.
+
+`yerel_sunucu.py` ilk ikisini aynı biçimde taklit eder, ama koddan bakınca
+**yalnız deneme sunucusudur, üretime uygun değildir**:
+
+- Her zaman **bellekteki** depoyu kullanır (Upstash ayarları yazılı olsa da);
+  kapatınca hesaplar, olaylar ve fotoğraflar silinir.
+- Yalnız `127.0.0.1`'de dinler; HTTPS yoktur.
+- `PANO_SIFRESI` ve `RAPOR_ANAHTARI` yazılı değilse kendi deneme değerlerini
+  koyar ve şifreyle anahtarı açılışta ekrana yazar.
+- `vercel.json`'daki yazı tipi önbelleği kuralını uygulamaz; bekçiyi çağıran
+  zamanlayıcı yoktur.
+- Python'un `http.server`'ı üzerine kuruludur; Python'un kendi belgesi onu
+  üretim için önermez.
+
+Üretim için yazılacak çalıştırıcı (ayrı iş; yazılınca bu bölüm güncellenir):
+
+- `yerel_sunucu.py` ile aynı yönlendirmeyi yapar ama depoyu boş bırakır
+  (`_pano.DEPO`'ya bellek deposu koymaz): site o zaman Vercel'deki gibi
+  Upstash'e bağlanır.
+- Deneme şifresi koymaz, hiçbir değeri ekrana ya da günlüğe yazmaz.
+- `vercel.json`'daki bütün başlık kurallarını uygular.
+- Yalnız `127.0.0.1`'de dinler; dışarıya HTTPS'i önündeki ters vekil verir
+  (aşağıda 3).
+- Hizmet olarak çalışır: bilgisayar açılınca başlar, çökerse yeniden başlar.
+  Her istek standart çıktıya tek JSON satırı yazar (bugün Vercel'in Logs
+  sekmesine düşen satır); hizmet yöneticisi bunu saklamalıdır.
+- Python 3.12 (`.python-version` ve CI ile aynı); kurulacak paket yoktur.
+- **Doğrulanmalı:** site bugüne kadar yalnız Vercel'de (her istek ayrı) ve
+  denemede çalıştı; tek süreçte günlerce kesintisiz çalışması denenmedi.
+
+Sunucunun saati otomatik ayarlı olmalıdır: imzalı istek saati 5 dakikadan fazla
+kaymışsa reddedilir, iki adımlı doğrulama kodu 30 saniyeliktir.
+
+**Bekçi:** Vercel Cron yeni sunucuda yoktur. `/api/bekci`'yi sunucunun
+zamanlayıcısı ya da bir dış izleme servisi 5 dakikada bir
+`Authorization: Bearer <BEKCI_ANAHTARI>` başlığıyla çağırmalıdır (bekçi
+bölümündeki "Kim çağırır?"). `CRON_SECRET` yalnız Vercel Cron içindir.
+
+**2. Veri deposu (Upstash)**
+
+Kod Redis'e doğrudan değil, Upstash'in **HTTPS arayüzüyle** konuşur
+(`api/_pano.py`, `UpstashDepo`): her komut adresin köküne, birden çok komut
+`/pipeline`'a giden bir `POST`'tur; jeton `Authorization: Bearer` başlığındadır.
+Kullanılan komutlar Redis'in sıradan dize, liste ve sıralı küme komutlarıdır
+(listesi `BellekDepo`'dadır).
+
+- **Önerilen: aynı Upstash veritabanını sürdürmek.** Upstash'in arayüzü
+  internetten çalışır, Vercel'e bağlı değildir. Yeni sunucuya aynı
+  `UPSTASH_REDIS_REST_URL` ve `UPSTASH_REDIS_REST_TOKEN` yazılınca hesaplar,
+  roller ve yetkiler, olay arşivi, kanıt fotoğrafları, işlem kaydı ve bildirim
+  ayarları olduğu gibi kalır; kimse yeniden hesap açmaz. Veritabanı Frankfurt'ta
+  durur: sunucu Avrupa'daysa her istek daha kısa sürer.
+  **Doğrulanmalı:** veritabanı Vercel'in Storage sekmesinden açıldığı için hesabı
+  ve faturası Vercel'e bağlı olabilir. Vercel projesini ya da Storage bağlantısını
+  silmeden önce veritabanının Upstash'te kendi başına kalacağını doğrulayın;
+  yoksa sitenin bütün verisi silinebilir.
+- **Kendi Redis'iniz (Upstash'siz):** düz bir Redis sunucusu bu HTTPS arayüzünü
+  konuşmaz. Ya önüne Upstash'in arayüzünü taklit eden bir katman konur (ör. açık
+  kaynak "Serverless Redis HTTP"; bu siteyle **denenmedi, doğrulanmalı**) ya da
+  depo kodu değişir (ayrı karar; yeni parça demektir). Veri kendiliğinden
+  taşınmaz: yeni depo boş başlar (hesaplar, arşiv, işlem kaydı yok; kurucu
+  herkesi yeniden açar) ya da Upstash'teki veri kopyalanır (yolu doğrulanmalı).
+
+**3. HTTPS ve ters vekil**
+
+HTTPS şarttır:
+
+- Fabrika programı site adresi olarak yalnız `https://` kabul eder (tek istisna
+  bu bilgisayarın kendisi, `127.0.0.1`), sertifikayı doğrular ve yönlendirmeyi
+  izlemez. Bu yüzden adresin herkesçe güvenilen bir sertifikası olmalı (ör. Let's
+  Encrypt; kendinden imzalı sertifikada program "sertifika doğrulanamadı" der) ve
+  programa yazılan adres son adres olmalıdır (`www`'ye ya da başka bir adrese
+  yönlendiren adres çalışmaz).
+- Oturum çerezi `Secure`'dur: tarayıcı onu düz http'de göndermez, giriş tutmaz.
+
+Sunucunun önündeki ters vekil (HTTPS'i sağlayan ön program, ör. Caddy ya da
+nginx) şunları yapmalıdır:
+
+- **`Host` başlığını değiştirmeden iletmeli.** Site tarayıcıdan gelen isteğin
+  kökenini (`Origin`) bu başlıkla karşılaştırır; başlık değişirse her giriş "Bu
+  istek başka bir siteden geldi; reddedildi." ile düşer.
+- **`X-Real-IP` başlığını her istekte gerçek istemci adresiyle kendisi yazmalı**
+  (istemcinin gönderdiğini ezmeli). Site istemcinin adresini önce bu başlıktan,
+  yoksa `X-Forwarded-For`'un ilk adresinden okur; Vercel bunu kendisi yapar.
+  Yapılmazsa adres başına giriş kilidi ve bekçinin yanlış anahtar kilidi, her
+  denemede başka bir adres yazan biri tarafından atlatılır.
+- İstek gövdesi sınırı en az 1 MB olmalı (sitenin kabul ettiği en büyük gövde,
+  kanıt fotoğrafı, yaklaşık 540 KB'tır) ve `/api/bekci` için en az 60 saniye
+  beklemeli (Vercel'de bekçiye tanınan süre).
+- Siteyi bir alan adının **köküne** koymalı: pano `/api/...` adreslerini kökten
+  çağırır, `https://alan/site/` gibi bir alt klasörde çalışmaz.
+- Dışarıya yalnız HTTPS açık kalsın; çalıştırıcının portu dışarıdan görünmesin.
+
+**4. Anahtarları yeni ortama girmek**
+
+Adlar aynı kalır. Değerler yeni sunucuda hizmetin ortam ayarına ya da yalnız
+hizmet hesabının okuyabildiği bir dosyaya yazılır; depo klasörüne değil (git'e
+girmesin).
+
+| Ad | Yeni sunucuda |
+|---|---|
+| `RAPOR_ANAHTARI` | **Aynısı** (Vercel'den ya da programdan Göster ile alınır). Değiştirilirse programda da aynı anda değiştirin |
+| `PANO_SIFRESI` | Aynısı. Bilen kalmadıysa yeni bir değer yazın: kurucu yeni şifreyle girer; bedeli kurucunun iki adımının kapanmasıdır, hesaplar etkilenmez |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Aynı veritabanını sürdürüyorsanız aynısı (Upstash panelinden) |
+| `OTURUM_ANAHTARI` | Aynısı ya da yeni rastgele bir değer: adres değiştiği için herkes zaten yeniden giriş yapar |
+| `SITE_ADRESI` | **Yeni adres** (ör. `pano.firma.com`); yazılmazsa e-postalar eski Vercel adresini açar |
+| `BEKCI_ANAHTARI` | Yeni rastgele bir değer olabilir; izleme servisine de aynısı yazılır |
+| `CRON_SECRET` | Gerekmez |
+| `RESEND_API_KEY`, `SMTP_SIFRESI` | Vercel'de Sensitive yazılmışsa okunamaz: kaynağından yeniden alın (Resend'de yeni anahtar, e-posta sağlayıcısından şifre) |
+| Öbür isteğe bağlı ayarlar | Vercel'de nasılsa öyle (gizli değildirler) |
+
+Önce yeni siteyi program ona bağlanmadan deneyin: `https://<yeni adres>/pano`
+giriş ekranını açmalı, "Site henüz kurulmadı" yazmamalı, kendi hesabınızla
+girebilmelisiniz. Aynı Upstash'i sürdürüyorsanız yeni pano, program hâlâ eski
+siteye gönderirken bile aynı canlı veriyi gösterir: iki adres aynı depoyu okur.
+
+**5. Fabrika programını yeni adrese geçirmek**
+
+1. Programda **Ayarlar → Uzak izleme panosu** bölümündeki durum satırı "Olay
+   aktarımı güncel." demeli: kesintide biriken olay kalmamış olmalı.
+2. **Site adresi**'ne yeni `https://` adresini yazın. Anahtar aynı kaldıysa
+   **Uzak pano anahtarı**'na dokunmayın. Kaydedin ve sistemi yeniden başlatın
+   (ayarlar ancak yeniden başlatınca geçerli olur).
+3. Bilinmesi gereken: **program geçmişi yeni adrese göndermez.** Program siteye
+   hangi olaya kadar aktardığını (olay imleci) sitenin adresiyle birlikte tutar.
+   Adres değişince imleç son olaya yeniden kurulur ve bekleyen inceleme
+   güncellemeleri silinir: o andan sonraki olaylar yeni siteye akar, eski siteye
+   henüz gitmemiş biriken olaylar yeni siteye gitmez. Rapor her zamanki gibi son
+   20 olayı yine taşır. Adres boşken açılan program da imleci siler (DALSAN
+   `docs/19-SITEDEN-YONETIM.md` §4.10, "Bilinçli kapatma kesinti değildir").
+   Bu yüzden geçişi internet sağlamken yapın ve adresi bir kez, doğru yazın: her
+   adres değişikliği imleci yeniden kurar. Aynı Upstash'i sürdürüyorsanız eski
+   siteye gitmiş bütün olaylar arşivde zaten durur. (Biriken olayları bilmeyen
+   eski program zaten yalnız son 20 olayı gönderir.)
+
+**6. Taşıma sonrası denetim**
+
+- Programın Ayarlar sayfasında: "Çalışıyor: son durum özeti ... saatinde
+  gönderildi."
+- Yeni panoda **Sistem çalışıyor** ve taze rapor saati; Kameralar ekranında
+  anlık görüntü; yeni bir ihlalin Olaylar'da kanıt fotoğrafı.
+- Operatör hesabıyla **Müdahale → hoparlör denemesi** fabrikada çalmalı: komut
+  yolu yeni adresten çalışıyor demektir.
+- **Sistem → Kurulum denetimi**: satırlar beklenen renkte; e-posta açıksa
+  **Deneme e-postası gönder** ve e-postadaki düğme yeni adresi açmalı.
+- Bekçi kullanılıyorsa `/api/bekci` doğru anahtarla 200 dönmeli ve izleme
+  servisinin geçmişinde 5 dakikada bir çağrı görünmeli.
+- Ters vekilin `Host`'u değiştirmeden ilettiğini ve `X-Real-IP`'yi kendisi
+  yazdığını kurulumu yapan kişi doğrulamalı (yukarıda 3).
+- Sunucuyu yeniden başlatın: site kendiliğinden geri gelmeli, hesaplar ve olaylar
+  yerinde olmalı (bellek değil Upstash kullanıldığının kanıtı).
+- Yeni sunucu en az bir gün sorunsuz çalıştıktan sonra eski Vercel projesini
+  kapatın: önce Upstash'in silinmeyeceğini doğrulayın (yukarıda 2), sonra
+  Vercel'deki ortam değişkenlerini silin ya da projeyi kaldırın. Eski adres artık
+  panoyu açmamalı. Değerler Vercel'de kaldıkça Vercel hesabına girebilen herkes
+  görünür olanları okuyabilir.
+- DALSAN deposunda `dalsansite.vercel.app` adresini anan yerler (ör.
+  `dalsan-fabrika.env`'in açıklaması) ve bu README'deki Vercel anlatımı yeni
+  adrese göre güncellenir (iki depoda ayrı iş).
 
 ## Nasıl çalışır
 
@@ -1143,7 +1399,8 @@ python3 yerel_sunucu.py          # http://127.0.0.1:3000 - kurucu şifresi ve an
 Fabrika programında site adresi olarak `http://127.0.0.1:3000` yazılabilir (düz
 http yalnız bu bilgisayar için kabul edilir). Yerel sunucu Upstash yerine bellek
 kullanır; kapatınca her şey silinir. Yerel sunucuda `VERCEL_ENV` yoktur, bu
-yüzden önizleme kilidi çalışmaz: komut ve hesap işleri açıktır.
+yüzden önizleme kilidi çalışmaz: komut ve hesap işleri açıktır. Bu sunucu yalnız
+denemedir, üretimde kullanılmaz (yukarıda **Anahtarlar ve sunucuya taşıma**).
 
 Testler ve biçim denetimi (GitHub Actions her gönderimde ve PR'da aynısını
 Python 3.12 ile çalıştırır: `.github/workflows/testler.yml`):
