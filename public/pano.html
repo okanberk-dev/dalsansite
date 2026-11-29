@@ -670,6 +670,22 @@
               </div>
               <button id="guncelle-dugmesi" class="dugme ikincil" type="button">Güncelle</button>
             </section>
+            <!-- Yedek al (29.11.2026, G70): yalnız yetkisi olana görünür; ağır iş değildir (pano.js) -->
+            <section id="yedek-karti" class="kart islem-karti" aria-labelledby="yedek-baslik" hidden>
+              <span class="ikon-kutu iri mavi"><svg class="simge" aria-hidden="true"><use href="#i-kopyala"/></svg></span>
+              <div><h2 id="yedek-baslik">Yedek al</h2><p>Veritabanının anlık kopyası fabrikadaki bilgisayarda alınır ve doğrulanır; kanıt fotoğrafları dahil değildir. Siteden alınan son 3 yedek tutulur. Kameralar izlenmeye devam eder.</p></div>
+              <p id="yedek-sebep" class="not" hidden></p>
+              <div id="yedek-onayi" class="onay-formu" hidden>
+                <label for="yedek-sifre">Onaylamak için şifreniz</label>
+                <input id="yedek-sifre" type="password" autocomplete="current-password" maxlength="200" aria-describedby="yedek-hatasi">
+                <p id="yedek-hatasi" class="hata" role="alert"></p>
+                <div class="dugmeler">
+                  <button id="yedek-vazgec" class="dugme ikincil" type="button">Vazgeç</button>
+                  <button id="yedek-gonder" class="dugme birincil" type="button">Evet, yedek al</button>
+                </div>
+              </div>
+              <button id="yedek-dugmesi" class="dugme ikincil" type="button">Yedek al</button>
+            </section>
           </div>
           <p id="islem-notu" class="not" hidden>Bir işlem sürüyor; bitince yeniden deneyin.</p>
           <section class="kart" aria-labelledby="yonetim-gecmis-baslik">
@@ -789,7 +805,8 @@
       <button id="foto-kapat" class="ikon-dugme gri iri" type="button" aria-label="Kapat"><svg class="simge" aria-hidden="true"><use href="#i-kapat"/></svg></button>
     </div>
     <div class="foto-alani"><img id="foto-buyuk" alt=""><span id="foto-bos" class="foto-bos" hidden></span></div>
-    <!-- Bekleyen ihlalde İncelendi / Yanlış alarm (pano.js fotoEylemiCiz; inceleme modunda incelemeyiCiz) -->
+    <!-- Bekleyen ihlalde İncelendi / Yanlış alarm, ihlalde Kalıcı sakla (pano.js fotoEylemiCiz; inceleme modunda
+         incelemeyiCiz); kamerada Yeniden bağla (kameraEylemiCiz) -->
     <div id="foto-eylem" class="foto-eylem" hidden></div>
     <!-- İnceleme modu: sıradaki / önceki ihlal ve sayaç ("3 / 12") -->
     <nav id="inceleme-gezinti" class="inceleme-gezinti" aria-label="İnceleme sırası" hidden>

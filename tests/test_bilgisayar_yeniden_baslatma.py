@@ -162,7 +162,13 @@ def test_yetki_yalniz_yoneticinin():
     # Yöneticiden kurucu alabilir (zorla verilmez)
     assert YETKI not in d(["komut.teshis"], "yonetici")
     assert YETKI in d([YETKI], "yonetici")
-    assert _pano.yetki_gorunumu(_pano.BellekDepo())["yalniz_yonetici"] == [YETKI]
+    # G70 (sahibinin kararı 29.11.2026): kamerayı yeniden bağlama ve yedek alma da
+    # yalnız yöneticiye verilebilir; bilgisayarı yeniden başlatma listede kalır
+    assert _pano.yetki_gorunumu(_pano.BellekDepo())["yalniz_yonetici"] == [
+        YETKI,
+        "komut.kamera_yeniden_bagla",
+        "komut.yedek_al",
+    ]
 
 
 def test_operator_bilgisayari_yeniden_baslatamaz_kurucu_verse_de(site):  # noqa: F811

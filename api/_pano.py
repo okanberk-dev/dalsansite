@@ -137,6 +137,9 @@ EKRAN_YETKISI = {
 # Pano yalnız bu işleri isteyebilir; fabrika programı da yalnız bunları tanır.
 # bilgisayari_yeniden_baslat: fabrika bilgisayarını (Windows) yeniden başlatır;
 # sahibinin kararı 18.11.2026 (DALSAN docs/19 §4.9).
+# olay_dondur (olayı kalıcı saklamaya alır), kamera_yeniden_bagla (kameranın
+# görüntü bağlantısını yeniden açar), yedek_al (fabrikada veritabanı yedeği):
+# sahibinin kararı 29.11.2026, G70 (DALSAN docs/19 §4.11). Sıra programla aynı.
 KOMUT_TURLERI = (
     "anons",
     "ses_dene",
@@ -145,6 +148,9 @@ KOMUT_TURLERI = (
     "yeniden_baslat",
     "guncelle",
     "bilgisayari_yeniden_baslat",
+    "olay_dondur",
+    "kamera_yeniden_bagla",
+    "yedek_al",
 )
 # Rol kapısı TEK yerde: komut türü başına gereken en az rol. KOMUT_TURLERI'ndeki
 # her tür burada olmak ZORUNDADIR; tabloda olmayan bir tür hiçbir role açılmaz
@@ -157,10 +163,17 @@ KOMUT_EN_AZ_ROL = {
     "yeniden_baslat": "yonetici",
     "guncelle": "yonetici",
     "bilgisayari_yeniden_baslat": "yonetici",
+    "olay_dondur": "operator",
+    "kamera_yeniden_bagla": "yonetici",
+    "yedek_al": "yonetici",
 }
 # Yönetim işleri tablodan türer: ikinci bir liste elle tutulmaz.
 YONETIM_TURLERI = tuple(t for t in KOMUT_TURLERI if KOMUT_EN_AZ_ROL.get(t) == "yonetici")
 AGIR_TURLERI = ("yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat")
+# Onay şifresi isteyen işler: ağır işler ve G70'in üç işi. Üçü ağır iş DEĞİLDİR:
+# tek ağır iş kilidini almaz, saatte 3 ağır iş penceresine girmez; her birinin
+# kendi saatlik sınırı vardır (KOMUT_GRUP_SINIRLARI).
+ONAYLI_TURLER = (*AGIR_TURLERI, "olay_dondur", "kamera_yeniden_bagla", "yedek_al")
 # Ağır işin raporda "yapılabilir mi" kapısı (yonetim bloğu, docs/19 §3.8) ve
 # komut listesinde görünen özeti.
 AGIR_KAPILARI = {
@@ -174,7 +187,7 @@ AGIR_OZETLERI = {
     "bilgisayari_yeniden_baslat": "Bilgisayarı yeniden başlatma",
 }
 # Raporda bildirilen açık işler ve olay durumları (docs/19 §3.8).
-MUDAHALE_ISLERI = ("anons", "ses_dene", "olay_incele")
+MUDAHALE_ISLERI = ("anons", "ses_dene", "olay_incele", "olay_dondur")
 OLAY_DURUMLARI = ("new", "reviewed", "false_alarm")
 KURULUM_TURLERI = ("paket", "git", "diger")
 # Komutun durumu; "sonuc_yok" yalnız görünümde türetilir (kayda yazılmaz).
@@ -196,14 +209,28 @@ KOMUT_SAKLAMA_SN = 2 * 24 * 3600
 KOMUT_SON_SAYISI = 50  # kayıtta tutulan; ekran 20 gösterir
 KOMUT_GOSTERILEN = 20
 # Çalınan bir şifreyle hoparlörler susturulamaz ama yağmur gibi anons da
-# yaptırılamasın. Grup başına kayan pencere (docs/19 §3.5 tablosu).
+# yaptırılamasın. Grup başına kayan pencere (docs/19 §3.5 tablosu). Ağır
+# olmayan HER tür bir gruptadır (tests/test_uzak_isler.py kilitler): eşlemesi
+# olmayan tür sınırlanmazdı. G70'in üç işinin penceresi bir saattir; öteki
+# gruplar 5 dakika (KOMUT_SINIR_PENCERESI_SN).
 KOMUT_SINIR_PENCERESI_SN = 300
-KOMUT_GRUP_SINIRLARI = {"ses": 10, "inceleme": 60, "teshis": 3}
+KOMUT_GRUP_SINIRLARI = {
+    "ses": 10,
+    "inceleme": 60,
+    "teshis": 3,
+    "saklama": 10,
+    "kamera": 6,
+    "yedek": 2,
+}
+KOMUT_GRUP_PENCERELERI = {"saklama": 3600, "kamera": 3600, "yedek": 3600}
 KOMUT_GRUPLARI = {
     "anons": "ses",
     "ses_dene": "ses",
     "olay_incele": "inceleme",
     "teshis": "teshis",
+    "olay_dondur": "saklama",
+    "kamera_yeniden_bagla": "kamera",
+    "yedek_al": "yedek",
 }
 # Eski ad (dış kodda kullanılmaz): ses grubunun sınırı.
 KOMUT_SINIRI = KOMUT_GRUP_SINIRLARI["ses"]
@@ -249,12 +276,15 @@ YETKILER = (
     "komut.anons",
     "komut.ses_dene",
     "komut.olay_incele",
+    "komut.olay_dondur",
     "veri.bilgisayar",
     "ekran.yonetim",
     "komut.teshis",
     "komut.yeniden_baslat",
     "komut.bilgisayari_yeniden_baslat",
     "komut.guncelle",
+    "komut.kamera_yeniden_bagla",
+    "komut.yedek_al",
     "ekran.tesisler",
     "ekran.kullanicilar",
     "hesap.yonet",
@@ -264,19 +294,31 @@ YETKI_ADLARI = {
     "komut.anons": "Hazır anons çaldırma",
     "komut.ses_dene": "Hoparlör denemesi",
     "komut.olay_incele": "Olayı İncelendi / Yanlış alarm işaretleme",
+    "komut.olay_dondur": "Olayı kalıcı saklamaya alma",
     "veri.bilgisayar": "Bilgisayarın IP adresi, adı ve fabrika adresi",
     "ekran.yonetim": "Yönetim ekranını görme",
     "komut.teshis": "Teşhis alma",
     "komut.yeniden_baslat": "Programı yeniden başlatma",
     "komut.bilgisayari_yeniden_baslat": "Bilgisayarı yeniden başlatma",
     "komut.guncelle": "Programı güncelleme",
+    "komut.kamera_yeniden_bagla": "Kamerayı yeniden bağlama",
+    "komut.yedek_al": "Veritabanı yedeği alma",
     "ekran.tesisler": "Tesisler ekranını görme",
     "ekran.kullanicilar": "Kullanıcılar ve işlem kaydını görme",
     "hesap.yonet": "Hesap açma, rol, şifre, kapatma, silme",
 }
 # Ekrandaki gruplar (başlık, yetkiler): yalnız görünüm.
 YETKI_GRUPLARI = (
-    ("Müdahale", ("ekran.mudahale", "komut.anons", "komut.ses_dene", "komut.olay_incele")),
+    (
+        "Müdahale",
+        (
+            "ekran.mudahale",
+            "komut.anons",
+            "komut.ses_dene",
+            "komut.olay_incele",
+            "komut.olay_dondur",
+        ),
+    ),
     ("Bilgi", ("veri.bilgisayar", "ekran.tesisler")),
     (
         "Yönetim",
@@ -286,6 +328,8 @@ YETKI_GRUPLARI = (
             "komut.yeniden_baslat",
             "komut.bilgisayari_yeniden_baslat",
             "komut.guncelle",
+            "komut.kamera_yeniden_bagla",
+            "komut.yedek_al",
         ),
     ),
     ("Hesaplar", ("ekran.kullanicilar", "hesap.yonet")),
@@ -297,8 +341,11 @@ KILITLI_YETKILER = frozenset({"ekran.kullanicilar", "hesap.yonet"})
 # Yalnız yöneticiye verilebilen yetkiler (sahibinin kararı 18.11.2026): kurucu
 # yöneticiden alabilir ama başka role veremez. Bilgisayarı yeniden başlatmak
 # güvenlik sistemini birkaç dakika kapatır; fabrika programı da yalnız Yönetici
-# rolündeki istekle yapar.
-YALNIZ_YONETICI_YETKILERI = frozenset({"komut.bilgisayari_yeniden_baslat"})
+# rolündeki istekle yapar. Kamerayı yeniden bağlama ve yedek alma da (sahibinin
+# kararı 29.11.2026, G70): fabrika programı ikisini de yalnız Yönetici'den kabul eder.
+YALNIZ_YONETICI_YETKILERI = frozenset(
+    {"komut.bilgisayari_yeniden_baslat", "komut.kamera_yeniden_bagla", "komut.yedek_al"}
+)
 # /api/mudahale'nin kaba kapısı: hiçbir komut yetkisi olmayan oturum gövde
 # okunmadan 403 alır (docs/19 §3.4 sırası: yetki, sifre_degismeli'den önce).
 # İşe özgü denetim gövde okununca yapılır.
@@ -4007,8 +4054,9 @@ def _ses_komutu(rapor: dict, tur: str, istek: dict) -> tuple[dict, str]:
     return yuk, f"Hoparlör denemesi · {yer}"
 
 
-def _incele_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
-    """olay_incele: olay son raporda, ihlal ve durumu 'new' olmalı (docs/19 §3.5)."""
+def _mudahale_kapisi(rapor: dict, tur: str) -> None:
+    """Müdahale işinin rapordan kapısı: müdahale açık ve iş programın bildirdiği
+    işler arasında (eski program yeni işi bilmez: 409 is_desteklenmiyor)."""
     mudahale = _sozluk(rapor.get("mudahale"))
     if mudahale.get("acik") is not True:
         raise PanoHatasi(
@@ -4017,23 +4065,35 @@ def _incele_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
             "Fabrika programında uzaktan müdahale kapalı. Açmak için fabrikadaki "
             "bilgisayarda Ayarlar, Uzak izleme panosu, Uzaktan müdahale'yi seçin.",
         )
-    if "olay_incele" not in mudahale.get("isler", []):
+    if tur not in mudahale.get("isler", []):
         raise PanoHatasi(
             409, "is_desteklenmiyor", "Fabrika programı bu işi bilmiyor; programı güncelleyin."
         )
-    olay_id = _kimlik(istek.get("olay_id"))
+
+
+def _rapordaki_ihlal(rapor: dict, olay_id_ham: object) -> dict:
+    """Sitenin son raporunda bu kimlikli ihlal; yoksa (ya da ihlal değilse) 400 olay."""
+    olay_id = _kimlik(olay_id_ham)
     olaylar = {
         o["id"]: o
         for o in _liste(rapor.get("son_olaylar"), OLAY_EN_COK)
         if isinstance(o, dict) and o.get("id")
     }
-    olay = olaylar.get(olay_id)
+    olay = olaylar.get(olay_id) if olay_id else None
     if olay is None or olay.get("tur") != "ihlal":
         raise PanoHatasi(
             400,
             "olay",
             "Bu olay fabrikanın son raporunda yok ya da ihlal değil; sayfayı yenileyin.",
         )
+    return olay
+
+
+def _incele_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
+    """olay_incele: olay son raporda, ihlal ve durumu 'new' olmalı (docs/19 §3.5)."""
+    _mudahale_kapisi(rapor, "olay_incele")
+    olay = _rapordaki_ihlal(rapor, istek.get("olay_id"))
+    olay_id = olay["id"]
     if olay.get("durum") != "new":
         raise PanoHatasi(
             409, "olay_incelenmis", "Bu olay fabrikada zaten incelenmiş; sayfayı yenileyin."
@@ -4047,10 +4107,9 @@ def _incele_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
     return {"olay_id": olay_id, "olay_zaman": olay.get("zaman") or "", "karar": karar}, ozet
 
 
-def _yonetim_komutu(rapor: dict, tur: str) -> tuple[dict, str]:
-    """teshis / yeniden_baslat / guncelle / bilgisayari_yeniden_baslat: yönetim
-    açık, iş destekli ve (ağır işlerde) fabrika yapılabilir demiş olmalı (docs/19
-    §3.5). Ağır işin yükünde türünden başka alan yoktur."""
+def _yonetim_kapisi(rapor: dict, tur: str) -> dict:
+    """Yönetim işinin rapordan kapısı: yönetim açık ve iş programın bildirdiği
+    işler arasında (eski program yeni işi bilmez: 409 is_desteklenmiyor)."""
     yonetim = _sozluk(rapor.get("yonetim"))
     if yonetim.get("acik") is not True:
         raise PanoHatasi(
@@ -4063,8 +4122,51 @@ def _yonetim_komutu(rapor: dict, tur: str) -> tuple[dict, str]:
         raise PanoHatasi(
             409, "is_desteklenmiyor", "Fabrika programı bu işi bilmiyor; programı güncelleyin."
         )
+    return yonetim
+
+
+def _dondur_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
+    """olay_dondur (G70): müdahale açık, iş destekli; olay son raporun
+    son_olaylar'ında ve ihlal (durumu serbest: incelenmiş ihlal de saklanır).
+    Fabrikaya olay kimliği ve sitenin son raporundaki zamanı gider (program
+    olayın gerçek zamanıyla karşılaştırır); panonun gönderdiği zaman okunmaz."""
+    _mudahale_kapisi(rapor, "olay_dondur")
+    olay = _rapordaki_ihlal(rapor, istek.get("olay_id"))
+    yer = olay.get("yer") or ""
+    ozet = f"Kalıcı saklama: “{olay.get('baslik') or 'Olay'}” · {yer}"
+    return {"olay_id": olay["id"], "olay_zaman": olay.get("zaman") or ""}, ozet
+
+
+def _kamera_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
+    """kamera_yeniden_bagla (G70): yönetim açık, iş destekli; kamera sitenin son
+    raporunda (kimliğiyle) ve pasif değil. Fabrikaya yalnız sayısal kimlik gider."""
+    _yonetim_kapisi(rapor, "kamera_yeniden_bagla")
+    kamera_id = _kimlik(istek.get("kamera_id"))
+    kameralar = {
+        k["id"]: k
+        for k in _liste(rapor.get("kameralar"), KAMERA_EN_COK)
+        if isinstance(k, dict) and _kimlik(k.get("id"))
+    }
+    kamera = kameralar.get(kamera_id) if kamera_id else None
+    if kamera is None:
+        raise PanoHatasi(
+            400, "kamera", "Bu kamera fabrikanın son raporunda yok; sayfayı yenileyin."
+        )
+    if kamera.get("durum") == "pasif":
+        raise PanoHatasi(409, "kamera_pasif", "Bu kamera fabrikada kapalı; yeniden bağlanamaz.")
+    return {"kamera_id": kamera_id}, f"Kamerayı yeniden bağla · {kamera.get('ad') or 'Kamera'}"
+
+
+def _yonetim_komutu(rapor: dict, tur: str) -> tuple[dict, str]:
+    """teshis / yeniden_baslat / guncelle / bilgisayari_yeniden_baslat / yedek_al:
+    yönetim açık, iş destekli ve (ağır işlerde) fabrika yapılabilir demiş olmalı
+    (docs/19 §3.5). Yükte türünden başka alan yoktur: yedeğin adını program
+    saatten kurar (G70)."""
+    yonetim = _yonetim_kapisi(rapor, tur)
     if tur == "teshis":
         return {}, "Teşhis"
+    if tur == "yedek_al":
+        return {}, "Veritabanı yedeği"
     kapi = _sozluk(yonetim.get(AGIR_KAPILARI[tur]))
     if kapi.get("mumkun") is not True:
         raise PanoHatasi(409, "yapilamaz", kapi.get("sebep") or "Bu iş şu an yapılamıyor.")
@@ -4135,16 +4237,19 @@ def _agir_kilit_al(depo: UpstashDepo | BellekDepo, kimlik: str, tur: str, simdi:
 
 
 def _grup_siniri(depo: UpstashDepo | BellekDepo, tur: str) -> None:
-    """Grup başına sıklık sınırı (ses, inceleme, teşhis; docs/19 §3.5)."""
+    """Grup başına sıklık sınırı (ses, inceleme, teşhis 5 dakikada; saklama,
+    kamera, yedek saatte; docs/19 §3.5). Pencere gruptan okunur, 429 metni o
+    pencereyi yazar."""
     grup = KOMUT_GRUPLARI.get(tur)
     if grup is None:
         return
-    if depo.say(KOMUT_SAYAC_ONEKI + grup, KOMUT_SINIR_PENCERESI_SN) > KOMUT_GRUP_SINIRLARI[grup]:
+    pencere = KOMUT_GRUP_PENCERELERI.get(grup, KOMUT_SINIR_PENCERESI_SN)
+    if depo.say(KOMUT_SAYAC_ONEKI + grup, pencere) > KOMUT_GRUP_SINIRLARI[grup]:
+        sure = f"{pencere // 3600} saat" if pencere % 3600 == 0 else f"{pencere // 60} dakika"
         raise PanoHatasi(
             429,
             "cok_sik",
-            f"Kısa sürede çok fazla komut gönderildi. {KOMUT_SINIR_PENCERESI_SN // 60} dakika "
-            "sonra yeniden deneyin.",
+            f"Kısa sürede çok fazla komut gönderildi. {sure} sonra yeniden deneyin.",
         )
 
 
@@ -4173,6 +4278,10 @@ def komut_olustur(
         yuk, ozet = _ses_komutu(rapor, tur, istek)
     elif tur == "olay_incele":
         yuk, ozet = _incele_komutu(rapor, istek)
+    elif tur == "olay_dondur":
+        yuk, ozet = _dondur_komutu(rapor, istek)
+    elif tur == "kamera_yeniden_bagla":
+        yuk, ozet = _kamera_komutu(rapor, istek)
     else:
         yuk, ozet = _yonetim_komutu(rapor, tur)
     kimlik = secrets.token_hex(8)
@@ -4307,6 +4416,13 @@ def _komut_yuku(ham: object) -> dict | None:
             yuk.get("olay_zaman") if isinstance(yuk.get("olay_zaman"), str) else ""
         )
         temiz["karar"] = _secim(yuk.get("karar"), ("reviewed", "false_alarm"))
+    elif tur == "olay_dondur":
+        temiz["olay_id"] = _kimlik(yuk.get("olay_id"))
+        temiz["olay_zaman"] = (
+            yuk.get("olay_zaman") if isinstance(yuk.get("olay_zaman"), str) else ""
+        )
+    elif tur == "kamera_yeniden_bagla":
+        temiz["kamera_id"] = _kimlik(yuk.get("kamera_id"))
     return temiz
 
 
@@ -5144,8 +5260,9 @@ def _onay_hatasi_isle(
 def onay_sifresi_dogrula(
     depo: UpstashDepo | BellekDepo, ayar: Ayar, oturum: Oturum, istek: Isleyici, sifre_ham: object
 ) -> None:
-    """Ağır işler ve hesap işleri işi yapanın KENDİ şifresini ister (kurucuda
-    PANO_SIFRESI). Yanlışsa 400 onay_sifresi ve kilit sayaçlarına girer."""
+    """Ağır işler, G70'in üç işi (ONAYLI_TURLER) ve hesap işleri işi yapanın KENDİ
+    şifresini ister (kurucuda PANO_SIFRESI). Yanlışsa 400 onay_sifresi ve kilit
+    sayaçlarına girer."""
     sifre = sifre_ham if isinstance(sifre_ham, str) else ""
     if oturum.kurucu:
         dogru = bool(ayar.pano_sifresi) and hmac.compare_digest(
@@ -5812,9 +5929,10 @@ def _durum_degistiren(
 
 
 def mudahale(istek: Isleyici) -> tuple[int, dict, str | None]:
-    """POST /api/mudahale - anons, ses_dene, olay_incele (operatör+); teshis,
-    yeniden_baslat, guncelle, bilgisayari_yeniden_baslat (yönetici). Ağır işler onay
-    şifresi ister."""
+    """POST /api/mudahale - anons, ses_dene, olay_incele, olay_dondur (operatör+);
+    teshis, yeniden_baslat, guncelle, bilgisayari_yeniden_baslat,
+    kamera_yeniden_bagla, yedek_al (yönetici). Ağır işler ve G70'in üç işi
+    (ONAYLI_TURLER) onay şifresi ister."""
     # Kaba kapı: hiç komut yetkisi olmayan oturum gövde okunmadan 403 alır
     # (sıra docs/19 §3.4). İşe özgü yetki gövde okununca aşağıda denetlenir.
     ayar, simdi, oturum, govde = _durum_degistiren(istek, MUDAHALE_YETKILERI, "müdahale")
@@ -5830,7 +5948,7 @@ def mudahale(istek: Isleyici) -> tuple[int, dict, str | None]:
     if not oturum.yetkili("komut." + tur):
         _komut_red_yaz(depo, oturum, f"Yetki yetmedi: {tur}", simdi)
         raise PanoHatasi(403, "yetki", "Bu iş için yetkiniz yok.")
-    if tur in AGIR_TURLERI:
+    if tur in ONAYLI_TURLER:
         onay_sifresi_dogrula(depo, ayar, oturum, istek, govde.get("sifre"))
     kim = {"ad": oturum.ad, "rol": oturum.rol}
     komut = komut_olustur(depo, pano_verisi(depo, ayar, simdi), govde, simdi, kim, oturum.yetkiler)

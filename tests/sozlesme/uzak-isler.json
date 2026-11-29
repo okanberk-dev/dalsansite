@@ -1,0 +1,290 @@
+{
+  "aciklama": "Üç sabit iş (sahibinin kararı 29.11.2026, G70; docs/19 §4.11). 'komutlar' sitenin /api/komut cevabında teslim ettiği biçimdir: olay_dondur olay_id ve olay_zaman (site son rapordaki olayın zamanını koyar), kamera_yeniden_bagla kamera_id taşır, yedek_al ek alan taşımaz. Siteden gelen hiçbir değer komut satırına ya da dosya yoluna girmez. 'reddedilenler'i program tanımaz ve yürütmez. 'yok_sayilan_alanlar' sitenin hiç göndermediği, fazladan alanlı bir yedek_al'dır: program kabul eder ama alanları okumaz (yedeğin adını kendi saatinden kurar). 'mudahale_isler' ve 'yonetim' raporun iş listeleridir. 'en_az_rol' işi isteyebilecek en düşük roldür. 'sinirlar' grup başına [en çok, pencere saniyesi]: üçü de 'saatte 3 ağır iş' sınırına ve tek ağır iş kilidine girmez, Kontrol Paneli'ne gitmez. 'sonuclar' programın bu işler için siteye gönderdiği metinlerin tamamıdır (olay 1234, sayılar örnek). 'bilinmeyen_komut' programın henüz tanımadığı yeni bir türdür: program onu yürütmez, 'sonuclar.bilmiyor' ile cevaplar.",
+  "komutlar": [
+    {
+      "id": "0c1b2c3d4e5f6071",
+      "tur": "olay_dondur",
+      "son_gecerlilik": 1793450120,
+      "kalan_sn": 117,
+      "kim": {
+        "ad": "ahmet.yilmaz",
+        "rol": "operator"
+      },
+      "olay_id": 1234,
+      "olay_zaman": "2026-10-31T09:15:02+00:00"
+    },
+    {
+      "id": "1c1b2c3d4e5f6071",
+      "tur": "kamera_yeniden_bagla",
+      "son_gecerlilik": 1793450120,
+      "kalan_sn": 117,
+      "kim": {
+        "ad": "mehmet",
+        "rol": "yonetici"
+      },
+      "kamera_id": 1
+    },
+    {
+      "id": "2c1b2c3d4e5f6071",
+      "tur": "yedek_al",
+      "son_gecerlilik": 1793450120,
+      "kalan_sn": 117,
+      "kim": {
+        "ad": "mehmet",
+        "rol": "yonetici"
+      }
+    }
+  ],
+  "reddedilenler": [
+    {
+      "neden": "kim yok (olay_dondur)",
+      "komut": {
+        "id": "3c1b2c3d4e5f6071",
+        "tur": "olay_dondur",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "olay_id": 1234,
+        "olay_zaman": "2026-10-31T09:15:02+00:00"
+      }
+    },
+    {
+      "neden": "kim yok (kamera_yeniden_bagla)",
+      "komut": {
+        "id": "4c1b2c3d4e5f6071",
+        "tur": "kamera_yeniden_bagla",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kamera_id": 1
+      }
+    },
+    {
+      "neden": "kim yok (yedek_al)",
+      "komut": {
+        "id": "5c1b2c3d4e5f6071",
+        "tur": "yedek_al",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117
+      }
+    },
+    {
+      "neden": "kamera_id komut satırı taşıyor",
+      "komut": {
+        "id": "6c1b2c3d4e5f6071",
+        "tur": "kamera_yeniden_bagla",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        },
+        "kamera_id": "4; shutdown"
+      }
+    },
+    {
+      "neden": "kamera_id dosya yolu taşıyor",
+      "komut": {
+        "id": "7c1b2c3d4e5f6071",
+        "tur": "kamera_yeniden_bagla",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        },
+        "kamera_id": "../veri"
+      }
+    },
+    {
+      "neden": "kamera_id doğru-yanlış değeri",
+      "komut": {
+        "id": "8c1b2c3d4e5f6071",
+        "tur": "kamera_yeniden_bagla",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        },
+        "kamera_id": true
+      }
+    },
+    {
+      "neden": "kamera_id yok",
+      "komut": {
+        "id": "9c1b2c3d4e5f6071",
+        "tur": "kamera_yeniden_bagla",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        }
+      }
+    },
+    {
+      "neden": "olay_id yok",
+      "komut": {
+        "id": "ac1b2c3d4e5f6071",
+        "tur": "olay_dondur",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "ahmet.yilmaz",
+          "rol": "operator"
+        },
+        "olay_zaman": "2026-10-31T09:15:02+00:00"
+      }
+    },
+    {
+      "neden": "saat dilimsiz olay_zaman",
+      "komut": {
+        "id": "bc1b2c3d4e5f6071",
+        "tur": "olay_dondur",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "ahmet.yilmaz",
+          "rol": "operator"
+        },
+        "olay_id": 1234,
+        "olay_zaman": "2026-10-31T09:15:02"
+      }
+    }
+  ],
+  "yok_sayilan_alanlar": {
+    "id": "cc1b2c3d4e5f6071",
+    "tur": "yedek_al",
+    "son_gecerlilik": 1793450120,
+    "kalan_sn": 117,
+    "kim": {
+      "ad": "mehmet",
+      "rol": "yonetici"
+    },
+    "yol": "../veri",
+    "ad": "C:\\Windows\\dalsan.db"
+  },
+  "bilinmeyen_komut": {
+    "id": "dc1b2c3d4e5f6071",
+    "tur": "gelecekteki_is",
+    "son_gecerlilik": 1793450120,
+    "kalan_sn": 117,
+    "kim": {
+      "ad": "mehmet",
+      "rol": "yonetici"
+    }
+  },
+  "mudahale_isler": [
+    "anons",
+    "ses_dene",
+    "olay_incele",
+    "olay_dondur"
+  ],
+  "yonetim": {
+    "acik": true,
+    "isler": [
+      "teshis",
+      "yeniden_baslat",
+      "guncelle",
+      "bilgisayari_yeniden_baslat",
+      "kamera_yeniden_bagla",
+      "yedek_al"
+    ]
+  },
+  "en_az_rol": {
+    "olay_dondur": "operator",
+    "kamera_yeniden_bagla": "yonetici",
+    "yedek_al": "yonetici"
+  },
+  "sinirlar": {
+    "saklama": [
+      10,
+      3600
+    ],
+    "kamera": [
+      6,
+      3600
+    ],
+    "yedek": [
+      2,
+      3600
+    ]
+  },
+  "sonuclar": {
+    "olay_dondur": [
+      {
+        "id": "0c1b2c3d4e5f6071",
+        "durum": "yapildi",
+        "mesaj": "Olay 1234 kalıcı saklamaya alındı; saklama süresi dolsa da fabrikada silinmez."
+      },
+      {
+        "id": "0c1b2c3d4e5f6071",
+        "durum": "yapildi",
+        "mesaj": "Olay 1234 zaten kalıcı saklamadaydı; değiştirilmedi."
+      },
+      {
+        "id": "0c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Olay 1234 fabrikada bulunamadı ya da ihlal değil; kalıcı saklamaya alınmadı."
+      }
+    ],
+    "kamera_yeniden_bagla": [
+      {
+        "id": "1c1b2c3d4e5f6071",
+        "durum": "yapildi",
+        "mesaj": "Kamera yeniden bağlanıyor; görüntü birkaç saniye içinde gelir."
+      },
+      {
+        "id": "1c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Bu kamera fabrikada yok; yeniden bağlanmadı."
+      },
+      {
+        "id": "1c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Bu kamera fabrikada kapalı; yeniden bağlanmadı."
+      },
+      {
+        "id": "1c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Bu bir test videosu; yeniden bağlanmaz."
+      },
+      {
+        "id": "1c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Fabrikada analiz çalışmıyor; kamera yeniden bağlanamadı."
+      },
+      {
+        "id": "1c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Kameranın okuyucusu şu an çalışmıyor; yeniden bağlanmadı. Biraz sonra yeniden deneyin."
+      }
+    ],
+    "yedek_al": [
+      {
+        "id": "2c1b2c3d4e5f6071",
+        "durum": "yapildi",
+        "mesaj": "Veritabanı yedeği alındı ve doğrulandı (0,42 GB); fabrikada siteden alınan son 3 yedek tutulur."
+      },
+      {
+        "id": "2c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Güncelleme ya da yeniden başlatma sürüyor; yedek alınmadı."
+      },
+      {
+        "id": "2c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Diskte yer yetmiyor (yedek yaklaşık 2,10 GB, boş 1,30 GB); yedek alınmadı."
+      },
+      {
+        "id": "2c1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Yedek alınamadı; sebep fabrikadaki Olaylar'da yazıyor."
+      }
+    ],
+    "bilmiyor": {
+      "id": "dc1b2c3d4e5f6071",
+      "durum": "hata",
+      "mesaj": "Fabrika programı bu işi bilmiyor; programı güncelleyin."
+    }
+  }
+}

@@ -12,8 +12,9 @@
 
    Üstteki demo bandından rol (İzleyici / Operatör / Yönetici) ve bağlantı
    durumu (canlı / haber yok / kapatıldı) değiştirilir. Anons, hoparlör
-   denemesi, olay inceleme, teşhis, yeniden başlatma ve güncelleme birkaç
-   saniyede "Sırada -> Fabrikada -> Yapıldı" diye ilerler; hesap işleri
+   denemesi, olay inceleme, kalıcı saklama, teşhis, yeniden başlatma,
+   güncelleme, kamerayı yeniden bağlama ve yedek birkaç saniyede
+   "Sırada -> Fabrikada -> Yapıldı" diye ilerler; hesap işleri
    kullanıcı listesini ve işlem kaydını değiştirir. Onay şifresi olarak her
    şey kabul edilir. */
 "use strict";
@@ -37,12 +38,15 @@
     "komut.anons",
     "komut.ses_dene",
     "komut.olay_incele",
+    "komut.olay_dondur",
     "veri.bilgisayar",
     "ekran.yonetim",
     "komut.teshis",
     "komut.yeniden_baslat",
     "komut.bilgisayari_yeniden_baslat",
     "komut.guncelle",
+    "komut.kamera_yeniden_bagla",
+    "komut.yedek_al",
     "ekran.tesisler",
     "ekran.kullanicilar",
     "hesap.yonet",
@@ -52,18 +56,21 @@
     "komut.anons": "Hazır anons çaldırma",
     "komut.ses_dene": "Hoparlör denemesi",
     "komut.olay_incele": "Olayı İncelendi / Yanlış alarm işaretleme",
+    "komut.olay_dondur": "Olayı kalıcı saklamaya alma",
     "veri.bilgisayar": "Bilgisayarın IP adresi, adı ve fabrika adresi",
     "ekran.yonetim": "Yönetim ekranını görme",
     "komut.teshis": "Teşhis alma",
     "komut.yeniden_baslat": "Programı yeniden başlatma",
     "komut.bilgisayari_yeniden_baslat": "Bilgisayarı yeniden başlatma",
     "komut.guncelle": "Programı güncelleme",
+    "komut.kamera_yeniden_bagla": "Kamerayı yeniden bağlama",
+    "komut.yedek_al": "Veritabanı yedeği alma",
     "ekran.tesisler": "Tesisler ekranını görme",
     "ekran.kullanicilar": "Kullanıcılar ve işlem kaydını görme",
     "hesap.yonet": "Hesap açma, rol, şifre, kapatma, silme",
   };
   const YETKI_GRUPLARI = [
-    ["Müdahale", ["ekran.mudahale", "komut.anons", "komut.ses_dene", "komut.olay_incele"]],
+    ["Müdahale", ["ekran.mudahale", "komut.anons", "komut.ses_dene", "komut.olay_incele", "komut.olay_dondur"]],
     ["Bilgi", ["veri.bilgisayar", "ekran.tesisler"]],
     [
       "Yönetim",
@@ -73,16 +80,29 @@
         "komut.yeniden_baslat",
         "komut.bilgisayari_yeniden_baslat",
         "komut.guncelle",
+        "komut.kamera_yeniden_bagla",
+        "komut.yedek_al",
       ],
     ],
     ["Hesaplar", ["ekran.kullanicilar", "hesap.yonet"]],
   ];
   const KILITLI_YETKILER = ["ekran.kullanicilar", "hesap.yonet"];
-  // Yalnız yöneticiye verilebilir (sunucunun YALNIZ_YONETICI_YETKILERI'i)
-  const YALNIZ_YONETICI_YETKILERI = ["komut.bilgisayari_yeniden_baslat"];
+  // Yalnız yöneticiye verilebilir (sunucunun YALNIZ_YONETICI_YETKILERI'i, sıralı)
+  const YALNIZ_YONETICI_YETKILERI = [
+    "komut.bilgisayari_yeniden_baslat",
+    "komut.kamera_yeniden_bagla",
+    "komut.yedek_al",
+  ];
   const VARSAYILAN_YETKILER = {
     izleyici: [],
-    operator: ["ekran.mudahale", "komut.anons", "komut.ses_dene", "komut.olay_incele", "veri.bilgisayar"],
+    operator: [
+      "ekran.mudahale",
+      "komut.anons",
+      "komut.ses_dene",
+      "komut.olay_incele",
+      "komut.olay_dondur",
+      "veri.bilgisayar",
+    ],
     yonetici: [...YETKILER],
   };
   /* Demoda ayarlanmış tanım (rol -> yetki listesi); başlangıçta varsayılan */
@@ -459,8 +479,17 @@
   komutlar.sort((a, b) => b.olusturulduMs - a.olusturulduMs);
 
   const AGIR = ["yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat"];
-  const YONETIM = ["teshis", "yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat"];
-  const MUDAHALE = ["anons", "ses_dene", "olay_incele"];
+  const YONETIM = [
+    "teshis",
+    "yeniden_baslat",
+    "guncelle",
+    "bilgisayari_yeniden_baslat",
+    "kamera_yeniden_bagla",
+    "yedek_al",
+  ];
+  const MUDAHALE = ["anons", "ses_dene", "olay_incele", "olay_dondur"];
+  // Onay şifresi isteyenler (sunucunun ONAYLI_TURLER'i): ağır işler ve G70'in üç işi
+  const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al"]);
 
   /* Yeni komutun yolu: Sırada (2,5 sn) -> Fabrikada (2,5 sn) -> Yapıldı.
      Yeniden başlatma ve güncelleme arada "sürüyor" der ve program bir süre
@@ -494,6 +523,15 @@
             olay.durum = k.karar;
             olay.durum_adi = DURUM_ADLARI[k.karar];
           }
+        }
+        // Kalıcı saklama (G70): programın metinleri; ikinci istek "zaten" der
+        if (k.tur === "olay_dondur") {
+          const olay = olaylar.find((o) => o.id === k.olayId);
+          k.mesaj =
+            olay && olay.saklamada
+              ? "Olay " + k.olayId + " zaten kalıcı saklamadaydı; değiştirilmedi."
+              : "Olay " + k.olayId + " kalıcı saklamaya alındı; saklama süresi dolsa da fabrikada silinmez.";
+          if (olay) olay.saklamada = true;
         }
       }
     }
@@ -827,7 +865,7 @@
       })),
       mudahale: {
         acik: true,
-        isler: ["anons", "ses_dene", "olay_incele"],
+        isler: [...MUDAHALE],
         mesajlar: MESAJLAR,
         kanallar: KANALLAR,
       },
@@ -859,7 +897,7 @@
       },
       yonetim: {
         acik: true,
-        isler: ["teshis", "yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat"],
+        isler: [...YONETIM],
         kurulum: "paket",
         yeniden_baslatma: { mumkun: true, sebep: "" },
         guncelleme: { mumkun: true, sebep: "" },
@@ -1311,7 +1349,7 @@
       kayitYaz(simdi, durum.ad, durum.rol, "komut_red", "Yetki yetmedi: " + tur, "red");
       throw new DemoHatasi(403, "yetki", "Bu iş için yetkiniz yok.");
     }
-    if (AGIR.includes(tur) && !govde.sifre) {
+    if (ONAYLI.includes(tur) && !govde.sifre) {
       throw new DemoHatasi(400, "onay_sifresi", "Şifreniz yanlış; işlem yapılmadı.");
     }
     if (panoVerisi(simdi, new URLSearchParams()).baglanti !== "canli") {
@@ -1366,6 +1404,38 @@
         "İnceleme: “" + olay.baslik + "” · " + olay.yer + " → " + kararAdi,
         "Olay " + olay.id + " " + kararAdi.toLocaleLowerCase("tr-TR") + " olarak işaretlendi.",
         { olayId: olay.id, karar: karar },
+      );
+    } else if (tur === "olay_dondur") {
+      // Durum serbest: incelenmiş ihlal de saklanır; sonuç metni ilerlet'te
+      const olay = olaylar.find((o) => o.id === govde.olay_id);
+      if (!olay || olay.tur !== "ihlal") {
+        throw new DemoHatasi(
+          400,
+          "olay",
+          "Bu olay fabrikanın son raporunda yok ya da ihlal değil; sayfayı yenileyin.",
+        );
+      }
+      k = komutKaydet(simdi, tur, "Kalıcı saklama: “" + olay.baslik + "” · " + olay.yer, "", {
+        olayId: olay.id,
+      });
+    } else if (tur === "kamera_yeniden_bagla") {
+      const kamera = KAMERALAR.find((x) => x.id === govde.kamera_id);
+      if (!kamera)
+        throw new DemoHatasi(400, "kamera", "Bu kamera fabrikanın son raporunda yok; sayfayı yenileyin.");
+      if (kamera.durum === "pasif")
+        throw new DemoHatasi(409, "kamera_pasif", "Bu kamera fabrikada kapalı; yeniden bağlanamaz.");
+      k = komutKaydet(
+        simdi,
+        tur,
+        "Kamerayı yeniden bağla · " + kamera.ad,
+        "Kamera yeniden bağlanıyor; görüntü birkaç saniye içinde gelir.",
+      );
+    } else if (tur === "yedek_al") {
+      k = komutKaydet(
+        simdi,
+        tur,
+        "Veritabanı yedeği",
+        "Veritabanı yedeği alındı ve doğrulandı (0,42 GB); fabrikada siteden alınan son 3 yedek tutulur.",
       );
     } else if (tur === "teshis") {
       k = komutKaydet(simdi, tur, "Teşhis", "Teşhis hazır.");

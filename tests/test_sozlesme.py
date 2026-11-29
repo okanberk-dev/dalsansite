@@ -4,7 +4,8 @@ Bu dosyalar iki depoda birebir aynıdır (DALSAN'dan kopyalanır); DÜZENLENMEZ.
 Site tarafı: _komut_yuku çıktısı teslim edilen komut biçimiyle, rapor_temizle
 yeni alanlarla, sonuclari_yaz sonuç biçimiyle ve rapor_kaydet'in cevabı
 rapor-cevabi-kare.json ile uyar; olaylari_kaydet ve rapor cevabının `olaylar` ile
-`foto.iste` alanları olaylar.json ile (29.11.2026).
+`foto.iste` alanları olaylar.json ile (29.11.2026); üç sabit işin komutları, iş
+listeleri, en az rolleri, sınırları ve sonuç metinleri uzak-isler.json ile (G70).
 """
 
 import json
@@ -319,3 +320,91 @@ def test_rapor_cevabi_olaylar_ve_istenen_fotograflarla_ornekteki_gibi():
     assert birikimli["birikim"] == ornek["rapor_birikim"]
     foto = _pano.rapor_kaydet(depo, birikimli, simdi + 30)["foto"]
     assert foto == {"var": [1234]}
+
+
+# ------------------------------------------ üç sabit iş (29.11.2026, G70)
+
+
+def test_uc_is_komutlari_alan_alan_okunur():
+    """uzak-isler.json: teslim edilen komut kalan_sn dışındaki her alanı aynen
+    taşır; olay_dondur olay_id ve olay_zaman, kamera_yeniden_bagla kamera_id,
+    yedek_al türünden başka alan taşımaz."""
+    ornek = _yukle("uzak-isler.json")
+    turler = []
+    for komut in ornek["komutlar"]:
+        beklenen = {k: v for k, v in komut.items() if k != "kalan_sn"}
+        assert _pano._komut_yuku(json.dumps(komut)) == beklenen, komut["tur"]
+        turler.append(komut["tur"])
+    assert turler == ["olay_dondur", "kamera_yeniden_bagla", "yedek_al"]
+    ozel = {
+        k["tur"]: set(k) - {"id", "tur", "son_gecerlilik", "kalan_sn", "kim"}
+        for k in ornek["komutlar"]
+    }
+    assert ozel == {
+        "olay_dondur": {"olay_id", "olay_zaman"},
+        "kamera_yeniden_bagla": {"kamera_id"},
+        "yedek_al": set(),
+    }
+
+
+def test_uc_isin_bozuk_degeri_sitenin_yukunden_gecmez():
+    """Programın reddettiği ve fazla alanını yok saydığı örnekler: sitenin yük
+    okuyucusu da metin ya da bool kimliği geçirmez (None olur), fazla alanı atar;
+    kimsiz komutun sahibi boştur (teslimde yetkisiz sayılır). Programın henüz
+    tanımadığı tür (bilinmeyen_komut) sitenin yük okuyucusundan hiç geçmez."""
+    ornek = _yukle("uzak-isler.json")
+    yok_sayilan = {"neden": "yok sayılan alanlar", "komut": ornek["yok_sayilan_alanlar"]}
+    for oge in [*ornek["reddedilenler"], yok_sayilan]:
+        komut = oge["komut"]
+        yuk = _pano._komut_yuku(json.dumps(komut))
+        assert yuk is not None, oge["neden"]
+        izinli = {"id", "tur", "son_gecerlilik", "kim"}
+        izinli |= {
+            "olay_dondur": {"olay_id", "olay_zaman"},
+            "kamera_yeniden_bagla": {"kamera_id"},
+        }.get(komut["tur"], set())
+        assert set(yuk) == izinli, oge["neden"]
+        if "kamera_id" in yuk:
+            assert yuk["kamera_id"] is None or yuk["kamera_id"] == komut["kamera_id"], oge["neden"]
+            assert not isinstance(yuk["kamera_id"], (str, bool)), oge["neden"]
+        if "kim" not in komut:
+            assert yuk["kim"] == {"ad": "", "rol": ""}
+    assert _pano._komut_yuku(json.dumps(ornek["bilinmeyen_komut"])) is None
+
+
+def test_uc_isin_rapor_bloklari_suzgecten_aynen_gecer():
+    ornek = _yukle("uzak-isler.json")
+    rapor = _yukle("rapor.json")["rapor"]
+    mudahale = {**rapor["mudahale"], "isler": ornek["mudahale_isler"]}
+    temiz = _pano.rapor_temizle({**rapor, "mudahale": mudahale, "yonetim": ornek["yonetim"]})
+    assert temiz["mudahale"]["isler"] == ornek["mudahale_isler"] == list(_pano.MUDAHALE_ISLERI)
+    assert temiz["yonetim"]["acik"] is ornek["yonetim"]["acik"] is True
+    assert temiz["yonetim"]["isler"] == ornek["yonetim"]["isler"] == list(_pano.YONETIM_TURLERI)
+
+
+def test_uc_isin_en_az_rolu_programinkiyle_ayni():
+    en_az = _yukle("uzak-isler.json")["en_az_rol"]
+    assert {tur: _pano.KOMUT_EN_AZ_ROL[tur] for tur in en_az} == en_az
+
+
+def test_uc_isin_sinirlari_programinkiyle_ayni():
+    sinirlar = _yukle("uzak-isler.json")["sinirlar"]
+    assert {
+        g: [_pano.KOMUT_GRUP_SINIRLARI[g], _pano.KOMUT_GRUP_PENCERELERI[g]] for g in sinirlar
+    } == (sinirlar)
+
+
+def test_uc_isin_sonuclari_degismeden_yazilir():
+    """Programın her metni (bilinmeyen iş dahil) sitenin süzgecinden değişmeden
+    geçer ve komutun kaydına yazılır."""
+    sonuclar = _yukle("uzak-isler.json")["sonuclar"]
+    assert set(sonuclar) == {"olay_dondur", "kamera_yeniden_bagla", "yedek_al", "bilmiyor"}
+    ornekler = [(tur, s) for tur in _pano.KOMUT_TURLERI for s in sonuclar.get(tur, [])]
+    for tur, sonuc in [*ornekler, ("yedek_al", sonuclar["bilmiyor"])]:
+        depo = _pano.BellekDepo()
+        kayit = {"id": sonuc["id"], "tur": tur, "durum": "iletildi", "guncellendi": 0}
+        depo.boru_hatti([["SET", _pano.KOMUT_KAYIT_ONEKI + sonuc["id"], json.dumps(kayit)]])
+        assert _pano.sonuclari_yaz(depo, [sonuc], 1000) == [sonuc["id"]]
+        (ham,) = depo.al_coklu([_pano.KOMUT_KAYIT_ONEKI + sonuc["id"]])
+        yazilan = json.loads(ham)
+        assert (yazilan["durum"], yazilan["mesaj"]) == (sonuc["durum"], sonuc["mesaj"])

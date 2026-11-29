@@ -99,10 +99,22 @@ function panoyuBaslat() {
   };
   // Telefonda sekme değil, Sistem'den açılan görünümler (üstte geri düğmesi)
   const SISTEM_ALTI = ["yonetim", "kullanicilar", "tesisler"];
-  const MUDAHALE_TURLERI = ["anons", "ses_dene", "olay_incele"];
-  const YONETIM_TURLERI = ["teshis", "yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat"];
+  // api/_pano.py MUDAHALE_ISLERI / YONETIM_TURLERI / AGIR_TURLERI / ONAYLI_TURLER'in
+  // aynısı (tests/test_uzak_isler.py karşılaştırır). G70 (29.11.2026): olay_dondur,
+  // kamera_yeniden_bagla, yedek_al.
+  const MUDAHALE_TURLERI = ["anons", "ses_dene", "olay_incele", "olay_dondur"];
+  const YONETIM_TURLERI = [
+    "teshis",
+    "yeniden_baslat",
+    "guncelle",
+    "bilgisayari_yeniden_baslat",
+    "kamera_yeniden_bagla",
+    "yedek_al",
+  ];
   // Ağır işler: aynı anda tek, saatte en çok 3 (docs/19 §3.5)
   const AGIR_TURLERI = ["yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat"];
+  // Onay şifresi isteyenler: ağır işler ve G70'in üç işi (üçü ağır iş değildir)
+  const ONAYLI_TURLER = AGIR_TURLERI.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al"]);
   const INCELE_BEKLEME_MS = 3 * 60 * 1000; // sonuç bu süre gelmezse düğmeler geri gelir
 
   // Komutun türe göre durum etiketi ve rozet sınıfı (docs/19 §3.6, O10).
@@ -114,12 +126,18 @@ function panoyuBaslat() {
     yeniden_baslat: "i-guc",
     guncelle: "i-indir",
     bilgisayari_yeniden_baslat: "i-guc",
+    olay_dondur: "i-kilit",
+    kamera_yeniden_bagla: "i-yenile",
+    yedek_al: "i-kopyala",
   };
   const ILETILDI_ETIKETI = {
     anons: "Çalınıyor",
     ses_dene: "Deneniyor",
     teshis: "Hazırlanıyor",
     olay_incele: "Fabrikada",
+    olay_dondur: "Fabrikada",
+    kamera_yeniden_bagla: "Bağlanıyor",
+    yedek_al: "Yedekleniyor",
   };
   const SURUYOR_ETIKETI = {
     yeniden_baslat: "Yeniden başlatılıyor",
@@ -128,15 +146,24 @@ function panoyuBaslat() {
   };
   const SINIF_TONU = { basari: "yesil", tehlike: "gul", uyari: "bal", bilgi: "mavi", "": "" };
 
+  // Satır içi şifreli onayların notları (G70, 29.11.2026)
+  const SAKLA_NOTU =
+    "Olay, kanıt fotoğrafı ve uyarı kaydı saklama süresi dolsa da fabrikada silinmez. " +
+    "Kaldırmak yalnız fabrikadaki ekrandan yapılır. Kalıcı saklamadaki olay siteden " +
+    "İncelendi işaretlenemez; önce işaretleyin.";
+  const KAMERA_NOTU =
+    "Kameranın görüntü bağlantısı kapatılıp hemen yeniden açılır; kamera ayarına " +
+    "dokunulmaz. Birkaç saniye görüntü gelmeyebilir.";
+
   // Ekleme ve rol formundaki rol açıklamaları (docs/19 §1, O10).
   const ROL_ACIKLAMALARI = {
     izleyici: "İzleyici - durumu, olayları ve kamera görüntülerini görür; hiçbir şey değiştiremez.",
     operator:
       "Operatör - izleyiciye ek olarak hazır anons çaldırır, hoparlörü dener, olayları " +
-      "İncelendi ya da Yanlış alarm diye işaretler.",
+      "İncelendi ya da Yanlış alarm diye işaretler, kalıcı saklamaya alır.",
     yonetici:
       "Yönetici - operatöre ek olarak programı yeniden başlatır, günceller, teşhis alır, " +
-      "hesapları ve işlem kaydını yönetir.",
+      "kamerayı yeniden bağlar, yedek alır, hesapları ve işlem kaydını yönetir.",
   };
   const ROL_ADLARI = { izleyici: "İzleyici", operator: "Operatör", yonetici: "Yönetici" };
   // İşlem kaydındaki iş kodlarının ekrandaki adı (docs/19 §3.3).
@@ -233,6 +260,8 @@ function panoyuBaslat() {
   const inceleKutulari = new Map(); // olay kimliği -> inceleme denetimi (tazelemede korunur)
   const inceleDurum = new Map(); // olay kimliği -> gönderildiği an (ms)
   const inceleGecti = new Set(); // sonucu 3 dakikada gelmeyen olay kimlikleri
+  const saklaKutulari = new Map(); // olay kimliği -> kalıcı saklama denetimi (tazelemede şifre silinmez)
+  const saklaDurum = new Map(); // olay kimliği -> kalıcı saklamaya gönderildiği an (ms)
   let arsivAcik = false; // Olaylar > Arşiv (son 90 gün; sunucudan sayfa sayfa)
   let arsivVerisi = null; // GET /api/durum?arsiv=1 cevabının "arsiv" bloğu
   let arsivSirasi = 0; // eski cevap yenisinin üstüne yazılmasın
@@ -1903,8 +1932,48 @@ function panoyuBaslat() {
         bos: kutu.bosMetni.textContent,
         detay: kareDetayi(kutu.kamera),
       });
+      // Kutu bir düğmedir: Yeniden bağla düğmesi kutuya değil pencereye konur
+      kameraEylemiCiz(kutu.kamera);
     });
     return kutu;
+  }
+
+  /* Kamerayı yeniden bağlama (G70, 29.11.2026) yalnız yetkisi olana (yalnız
+     Yönetici), bağlantı canlıyken, yönetim açık ve program işi bildiriyorsa,
+     kimlikli ve pasif olmayan kamerada çıkar. Eski program: çıkmaz. */
+  function kameraYenidenBaglanabilir(k) {
+    const y = sonVeri && sonVeri.rapor && sonVeri.rapor.yonetim;
+    return (
+      yetkili("komut.kamera_yeniden_bagla") &&
+      canliMi() &&
+      !!(y && y.acik && (y.isler || []).includes("kamera_yeniden_bagla")) &&
+      !!k.id &&
+      k.durum !== "pasif"
+    );
+  }
+
+  /* Büyütülmüş görüntünün altında "Yeniden bağla" (şifreli satır içi onay).
+     Pencere açılırken bir kez kurulur; tazeleme (kareKutusunuGuncelle) onu
+     yeniden kurmaz, yazılan şifre silinmez. */
+  function kameraEylemiCiz(k) {
+    const kap = $("foto-eylem");
+    temizle(kap);
+    if (kameraYenidenBaglanabilir(k)) {
+      const kutu = sifreliOnayKur({
+        kimlik: "kamera-baglan-" + k.id,
+        ikon: "i-yenile",
+        etiket: "Yeniden bağla",
+        not: KAMERA_NOTU,
+        evet: "Evet, yeniden bağla",
+        gonder: async function (sifre) {
+          await mudahaleGonder({ tur: "kamera_yeniden_bagla", kamera_id: k.id, sifre: sifre });
+          kutu.replaceWith(gonderildiDurumu("Fabrikaya gönderildi"));
+          setTimeout(yukle, 1500);
+        },
+      });
+      kap.appendChild(kutu);
+    }
+    kap.hidden = !kap.firstChild;
   }
 
   function kareDetayi(k) {
@@ -2093,6 +2162,10 @@ function panoyuBaslat() {
     const kap = $("foto-eylem");
     temizle(kap);
     if (o && inceleGosterilsin(o) && !inceleDurum.has(String(o.id))) kap.appendChild(inceleKutusuKur(o));
+    // Kalıcı saklama da (G70): pencere kendi kopyasını kurar
+    if (o && saklanabilir(o)) {
+      kap.appendChild(saklaGonderildi(o) ? gonderildiDurumu("Kalıcı saklamaya gönderildi") : saklaKutusuKur(o, "-pencere"));
+    }
     kap.hidden = !kap.firstChild;
   }
 
@@ -2201,9 +2274,12 @@ function panoyuBaslat() {
       satir.classList.add("fotolu");
       satir.appendChild(fotoKucuk(o));
     }
-    if (inceleGosterilsin(o)) {
+    const incele = inceleGosterilsin(o);
+    const sakla = saklanabilir(o);
+    if (incele || sakla) {
       const alti = el("div", "olay-alti");
-      alti.appendChild(inceleKontrolu(o));
+      if (incele) alti.appendChild(inceleKontrolu(o));
+      if (sakla) alti.appendChild(saklaKontrolu(o));
       satir.appendChild(alti);
     }
     return satir;
@@ -2324,6 +2400,153 @@ function panoyuBaslat() {
     }
   }
 
+  /* Kalıcı saklama (G70, 29.11.2026) yalnız son rapordaki ihlalde, yetkisi
+     olana, bağlantı canlıyken ve program işi bildiriyorsa çıkar. Durum serbest:
+     incelenmiş ihlal de saklanır. Eski program (isler'de yok): denetim çıkmaz. */
+  function saklanabilir(o) {
+    const m = sonVeri && sonVeri.rapor && sonVeri.rapor.mudahale;
+    return (
+      o.tur === "ihlal" &&
+      !!o.id &&
+      yetkili("komut.olay_dondur") &&
+      canliMi() &&
+      !!(m && m.acik && (m.isler || []).includes("olay_dondur"))
+    );
+  }
+
+  /* Rapor saklama durumunu taşımaz: gönderilen olay INCELE_BEKLEME_MS boyunca
+     "gönderildi" der, sonra düğme geri gelir (sonuç bildirimde ve Müdahale'de). */
+  function saklaGonderildi(o) {
+    const anahtar = String(o.id);
+    const an = saklaDurum.get(anahtar);
+    if (an === undefined) return false;
+    if (simdiMs() - an <= INCELE_BEKLEME_MS) return true;
+    saklaDurum.delete(anahtar);
+    return false;
+  }
+
+  function gonderildiDurumu(metin) {
+    const kutu = el("span", "incele-durum");
+    kutu.setAttribute("role", "status");
+    kutu.appendChild(simge("i-tamam"));
+    kutu.appendChild(el("span", "", metin));
+    return kutu;
+  }
+
+  /* Satırdaki denetim kimlikle önbellekte: liste yeniden kurulunca aynı öğe geri
+     takılır, yazılmakta olan şifre ve açık onay silinmez (inceleKontrolu gibi). */
+  function saklaKontrolu(o) {
+    const anahtar = String(o.id);
+    if (saklaGonderildi(o)) {
+      saklaKutulari.delete(anahtar);
+      return gonderildiDurumu("Kalıcı saklamaya gönderildi");
+    }
+    let kutu = saklaKutulari.get(anahtar);
+    if (kutu) return kutu;
+    kutu = saklaKutusuKur(o, "");
+    saklaKutulari.set(anahtar, kutu);
+    return kutu;
+  }
+
+  /* `ek`: fotoğraf penceresindeki kopyanın kimlik eki (şifre alanının kimliği
+     satırdakiyle çakışmasın). */
+  function saklaKutusuKur(o, ek) {
+    const kutu = sifreliOnayKur({
+      kimlik: "sakla-" + o.id + ek,
+      ikon: "i-kilit",
+      etiket: "Kalıcı sakla",
+      not: SAKLA_NOTU,
+      evet: "Evet, kalıcı sakla",
+      gonder: async function (sifre) {
+        await mudahaleGonder({ tur: "olay_dondur", olay_id: o.id, sifre: sifre });
+        saklaDurum.set(String(o.id), simdiMs());
+        saklaKutulari.delete(String(o.id));
+        // Penceredeki kopya yerinde "gönderildi" der; satır aşağıda yeniden kurulur
+        if (kutu.closest("#foto-penceresi")) kutu.replaceWith(gonderildiDurumu("Kalıcı saklamaya gönderildi"));
+        if (sonVeri && sonVeri.rapor) olaylariCiz(sonVeri.rapor);
+        setTimeout(yukle, 1500);
+      },
+    });
+    return kutu;
+  }
+
+  /* Satır içi şifreli onay (kalıcı saklama, kamerayı yeniden bağlama): düğme
+     formu açar; formda not, "Onaylamak için şifreniz", [Vazgeç] [Evet, ...].
+     `s.gonder(sifre)` hata atarsa metni formda yazılır. Bütün metinler
+     textContent ile (el); fabrikadan gelen hiçbir metin HTML olarak yazılmaz. */
+  function sifreliOnayKur(s) {
+    const kutu = el("div", "incele-kutusu sifreli-onay");
+    const ac = el("button", "dugme ikincil");
+    ac.type = "button";
+    ac.dataset.odak = s.kimlik;
+    ac.appendChild(simge(s.ikon));
+    ac.appendChild(el("span", "", s.etiket));
+    const form = el("div", "onay-formu");
+    form.hidden = true;
+    form.appendChild(el("p", "not", s.not));
+    const etiket = el("label", "", "Onaylamak için şifreniz");
+    etiket.htmlFor = s.kimlik + "-sifre";
+    const sifre = el("input");
+    sifre.id = s.kimlik + "-sifre";
+    sifre.type = "password";
+    sifre.autocomplete = "current-password";
+    sifre.maxLength = 200;
+    sifre.dataset.odak = s.kimlik + "-sifre";
+    const hata = el("p", "hata");
+    hata.id = s.kimlik + "-hata";
+    hata.setAttribute("role", "alert");
+    sifre.setAttribute("aria-describedby", hata.id);
+    const vazgec = el("button", "dugme ikincil", "Vazgeç");
+    vazgec.type = "button";
+    const evet = el("button", "dugme birincil", s.evet);
+    evet.type = "button";
+    const dugmeler = el("div", "dugmeler");
+    dugmeler.append(vazgec, evet);
+    form.append(etiket, sifre, hata, dugmeler);
+    kutu.append(ac, form);
+    ac.addEventListener("click", function () {
+      hata.textContent = "";
+      form.hidden = false;
+      ac.hidden = true;
+      sifre.focus();
+    });
+    vazgec.addEventListener("click", function () {
+      form.hidden = true;
+      ac.hidden = false;
+      sifre.value = "";
+      sifre.removeAttribute("aria-invalid");
+      hata.textContent = "";
+      ac.focus();
+    });
+    async function gonder() {
+      hata.textContent = "";
+      const deger = sifre.value;
+      sifre.toggleAttribute("aria-invalid", !deger);
+      if (!deger) {
+        hata.textContent = "Onaylamak için şifrenizi yazın.";
+        sifre.focus();
+        return;
+      }
+      evet.disabled = true;
+      try {
+        await s.gonder(deger);
+        sifre.value = "";
+      } catch (e) {
+        hata.textContent = e.message;
+      } finally {
+        evet.disabled = false;
+      }
+    }
+    evet.addEventListener("click", gonder);
+    sifre.addEventListener("keydown", function (olay) {
+      if (olay.key === "Enter") {
+        olay.preventDefault();
+        gonder();
+      }
+    });
+    return kutu;
+  }
+
   function olayGunu(o) {
     if (!o.zaman) return "Tarihsiz";
     const gun = gunEtiketi(o.zaman);
@@ -2349,7 +2572,7 @@ function panoyuBaslat() {
       gorunen.map((o) => [
         o.id, o.tur, o.durum, o.durum_adi, o.foto, o.suruyor, o.sure, o.onem, o.onem_adi,
         o.baslik, o.yer, o.ayrinti, o.zaman, olayGunu(o), inceleGosterilsin(o),
-        fotoHatasiTaze(o.id), fotoKucukleri.has(o.id),
+        fotoHatasiTaze(o.id), fotoKucukleri.has(o.id), saklanabilir(o), saklaGonderildi(o),
       ]),
     ]);
     if (kap.dataset.imza === imza) return;
@@ -2366,6 +2589,9 @@ function panoyuBaslat() {
     }
     for (const [anahtar, kutu] of inceleKutulari) {
       if (!kutu.isConnected) inceleKutulari.delete(anahtar);
+    }
+    for (const [anahtar, kutu] of saklaKutulari) {
+      if (!kutu.isConnected) saklaKutulari.delete(anahtar);
     }
     incelemeDugmesiniCiz();
     if (inceleme) incelemeyiCiz(false);
@@ -3086,6 +3312,9 @@ function panoyuBaslat() {
     } else if (!$("guncelle-onayi").hidden) {
       $("guncelle-dugmesi").focus();
       guncelleOnayiniKapat();
+    } else if (!$("yedek-onayi").hidden) {
+      $("yedek-dugmesi").focus();
+      yedekOnayiniKapat();
     } else if (acikHesap && hesapVerisi) {
       const ad = acikHesap;
       acikHesap = null;
@@ -3100,6 +3329,8 @@ function panoyuBaslat() {
   });
 
   async function mudahaleGonder(istek) {
+    // Onaylı iş şifresiz sunucuya gitmez: yanlış onay kilit sayacına girer
+    if (ONAYLI_TURLER.includes(istek.tur) && !istek.sifre) throw new Error("Onaylamak için şifrenizi yazın.");
     const yanit = await fetch("/api/mudahale", {
       method: "POST",
       credentials: "same-origin",
@@ -3535,6 +3766,14 @@ function panoyuBaslat() {
     $("guncelle-dugmesi").disabled = !guncelleVar;
     $("bilgisayar-karti").hidden = !bilgisayarYetkili;
     $("bilgisayar-dugmesi").disabled = !bilgisayarVar;
+    // Yedek al (G70): yalnız yetkisi olana (Yönetici) görünür; ağır iş değildir ama
+    // ağır iş sürerken kapalıdır (program da reddeder). Eski program işi bilmez:
+    // düğme kapalı, sebebi kartta.
+    const yedekYetkili = yetkili("komut.yedek_al");
+    const yedekVar = yedekYetkili && acik && !hal.agir && (y.isler || []).includes("yedek_al");
+    $("yedek-karti").hidden = !yedekYetkili;
+    $("yedek-dugmesi").disabled = !yedekVar;
+    sebepGoster("yedek-sebep", hal.agir ? "" : yonetimSebep(acik, y, "yedek_al", null));
     sebepGoster("yeniden-sebep", hal.agir ? "" : yonetimSebep(acik, y, "yeniden_baslat", yrb));
     sebepGoster("guncelle-sebep", hal.agir ? "" : yonetimSebep(acik, y, "guncelle", gnc));
     sebepGoster("bilgisayar-sebep", hal.agir ? "" : yonetimSebep(acik, y, "bilgisayari_yeniden_baslat", bil));
@@ -3545,6 +3784,7 @@ function panoyuBaslat() {
     if (!yenidenVar) yenidenOnayiniKapat();
     if (!guncelleVar) guncelleOnayiniKapat();
     if (!bilgisayarVar) bilgisayarOnayiniKapat();
+    if (!yedekVar) yedekOnayiniKapat();
     yonetimKomutlariCiz(veri);
   }
 
@@ -3572,6 +3812,14 @@ function panoyuBaslat() {
     $("bilgisayar-sifre").value = "";
     $("bilgisayar-sifre").removeAttribute("aria-invalid");
   }
+  function yedekOnayiniKapat() {
+    const icinde = $("yedek-onayi").contains(document.activeElement);
+    $("yedek-onayi").hidden = true;
+    $("yedek-dugmesi").hidden = false;
+    if (icinde) $("yedek-dugmesi").focus();
+    $("yedek-sifre").value = "";
+    $("yedek-sifre").removeAttribute("aria-invalid");
+  }
 
   $("yonetim-surdur").addEventListener("click", function () {
     sonEtkilesim = Date.now();
@@ -3592,13 +3840,14 @@ function panoyuBaslat() {
     }
   });
 
-  /* Ağır işler: düğme kartın içinde onay formunu açar, formda şifre istenir
-     (docs/19 §3.9). Form açıkken düğme gizlenir. */
+  /* Şifreli Yönetim işleri (ağır işler ve yedek): düğme kartın içinde onay
+     formunu açar, formda şifre istenir (docs/19 §3.9). Form açıkken düğme gizlenir. */
   function agirOnay(ac, kapat, sifreKimlik, hataKimlik, tur) {
     ac.addEventListener("click", function () {
       guncelleOnayiniKapat();
       yenidenOnayiniKapat();
       bilgisayarOnayiniKapat();
+      yedekOnayiniKapat();
       $(hataKimlik).textContent = "";
       kapat.onayi.hidden = false;
       ac.hidden = true;
@@ -3660,6 +3909,13 @@ function panoyuBaslat() {
     "guncelle-sifre",
     "guncelle-hatasi",
     "guncelle"
+  );
+  agirOnay(
+    $("yedek-dugmesi"),
+    { onayi: $("yedek-onayi"), vazgec: $("yedek-vazgec"), gonder: $("yedek-gonder") },
+    "yedek-sifre",
+    "yedek-hatasi",
+    "yedek_al"
   );
 
   // -------------------------------------------------------------- kullanıcılar

@@ -6,7 +6,7 @@ Vercel'de duran sitesi. İki sayfası var:
 | Adres | Ne |
 |---|---|
 | `/` | Tanıtım: sistemin ne yaptığı, nasıl çalıştığı, veri güvenliği notu |
-| `/pano` | **Kişisel hesapla** giren uzak izleme ve yönetim panosu: bugünün özeti, son 14 günün eğilimi, kameraların anlık görüntüsü, kanıt fotoğraflı son olaylar, kurulu olduğu bilgisayar ve role göre **Müdahale** (anons, hoparlör denemesi, olay inceleme) ile **Yönetim** (teşhis, yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma) |
+| `/pano` | **Kişisel hesapla** giren uzak izleme ve yönetim panosu: bugünün özeti, son 14 günün eğilimi, kameraların anlık görüntüsü, kanıt fotoğraflı son olaylar, kurulu olduğu bilgisayar ve role göre **Müdahale** (anons, hoparlör denemesi, olay inceleme, olayı kalıcı saklamaya alma) ile **Yönetim** (teşhis, yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma, kamerayı yeniden bağlama, veritabanı yedeği) |
 | `/demo` | Aynı pano, **örnek verilerle** ve girişsiz: tasarımı denetlemek için (aşağıda Demo) |
 
 ## Demo
@@ -18,8 +18,9 @@ saatlik dağılım, müdahale ve yönetim geçmişi, kullanıcılar, işlem kayd
 doğrulama da denenebilir: demoda kod olarak herhangi 6 hane kabul edilir.
 Üstteki demo bandından **rol** (Yönetici / Operatör / İzleyici) ve **bağlantı**
 (Canlı / Haber yok / Kapatıldı) seçilir; anons, hoparlör denemesi, olay
-inceleme, teşhis, yeniden başlatma, güncelleme ve hesap işleri birkaç saniyede
-sonuçlanır.
+inceleme, kalıcı saklama, teşhis, yeniden başlatma, güncelleme, kamerayı yeniden
+bağlama, yedek ve hesap işleri birkaç saniyede sonuçlanır (onay şifresi olarak
+her şey kabul edilir).
 
 Demo gerçek veriye **dokunmaz**: sayfadaki `/api/...` istekleri tarayıcıda
 `public/demo.js` tarafından karşılanır, siteye ve fabrikaya hiçbir istek gitmez,
@@ -64,8 +65,10 @@ olmayan bir iş hiçbir role açılmaz: varsayılan reddir.
 | Durum, özet, olaylar, kanıt fotoğrafı, kameraların anlık görüntüsü | var | var | var |
 | Kendi şifresini değiştirme, kendi iki adımlı doğrulamasını açma / kapatma, diğer cihazlardan çıkma | var | var | var |
 | Hazır anons, hoparlör denemesi, olay inceleme | | var | var |
+| Olayı kalıcı saklamaya alma (29.11.2026) | | var | var |
 | Teşhis, yeniden başlatma, güncelleme | | | var |
 | Bilgisayarı yeniden başlatma (18.11.2026; bu yetki başka role verilemez) | | | var |
+| Kamerayı yeniden bağlama, veritabanı yedeği (29.11.2026; bu yetkiler başka role verilemez) | | | var |
 | Hesap açma, rol, yeni şifre, girişi kapatma / açma, silme, iki adımı sıfırlama | | | var |
 | İşlem kaydını ve Kurulum denetimini görme | | | var |
 
@@ -74,10 +77,11 @@ olmayan bir iş hiçbir role açılmaz: varsayılan reddir.
   adresini göremez; kullanamayacağı müdahale seçenekleri (hazır anons metinleri,
   hoparlör kanalları ve bölümleri) ile yönetim bloğu cevaba hiç girmez.
 - **Operatör** - izleyiciye ek olarak hazır anons çaldırır, hoparlörü dener,
-  olayları İncelendi ya da Yanlış alarm diye işaretler.
+  olayları İncelendi ya da Yanlış alarm diye işaretler ve kalıcı saklamaya alır.
 - **Yönetici** - operatöre ek olarak programı yeniden başlatır, günceller, teşhis
-  alır, hesapları ve işlem kaydını yönetir; fabrika bilgisayarını da yeniden
-  başlatabilir (Windows; yalnız program kendiliğinden geri gelecekse).
+  alır, kamerayı yeniden bağlar, fabrikada veritabanı yedeği alır, hesapları ve
+  işlem kaydını yönetir; fabrika bilgisayarını da yeniden başlatabilir (Windows;
+  yalnız program kendiliğinden geri gelecekse).
 
 ### Roller ve yetkiler (kurucu ayarlar)
 
@@ -92,10 +96,11 @@ anons alınabilir.
 - **Kilitli iki satır** hiçbir ayarla taşınmaz: *Kullanıcılar ve işlem kaydını
   görme* ile *hesap açma, rol, şifre, kapatma, silme* yalnız yöneticide kalır.
   Taşınabilseydi kurucu dışında kimsenin açamayacağı bir site kalırdı.
-- **Yalnız yöneticiye verilebilen satır** (18.11.2026): *Bilgisayarı yeniden
-  başlatma* yöneticiden alınabilir ama Operatör ya da İzleyici'ye verilemez
+- **Yalnız yöneticiye verilebilen satırlar**: *Bilgisayarı yeniden başlatma*
+  (18.11.2026), *Kamerayı yeniden bağlama* ve *Veritabanı yedeği alma*
+  (29.11.2026) yöneticiden alınabilir ama Operatör ya da İzleyici'ye verilemez
   (kutusu kapalıdır; sunucu da yazmaz). Fabrika programı da yalnız Yönetici
-  rolündeki istekle yapar.
+  rolündeki istekle yapar. *Olayı kalıcı saklamaya alma* her role verilebilir.
 - Değişiklik **hemen** geçerlidir; açık oturumlar düşmez. Kuyrukta bekleyen bir
   komut, sahibinin yetkisi o arada alınırsa gönderilmez ("İsteyen hesabın
   yetkisi kalmadı").
@@ -292,12 +297,20 @@ sayılı iş istenebilir. Hepsi aşağıdaki tabloyla sınırlıdır:
 | Yeniden başlat (`yeniden_baslat`) | Yönetim | Yönetici | Programı yeniden başlatır (1-3 dakika kameralar izlenmez) | Kendi şifresi |
 | Güncelle (`guncelle`) | Yönetim | Yönetici | GitHub'daki resmi son sürüme günceller (önce veritabanı yedeklenir, açılmazsa eski sürüme dönülür) | Kendi şifresi |
 | Bilgisayarı yeniden başlat (`bilgisayari_yeniden_baslat`, 18.11.2026) | Yönetim | Yalnız Yönetici (yetkisi başka role verilemez) | Fabrika bilgisayarını (Windows) yeniden başlatır; birkaç dakika kameralar izlenmez. Fabrika programı yalnız bilgisayar kendiliğinden geri gelecekse (Windows açılışında kayıt + aynı hesaba otomatik oturum) kabul eder; değilse kartta sebebi yazar. Komut programda sabittir (DALSAN docs/19 §4.9) | Kendi şifresi |
+| Kalıcı sakla (`olay_dondur`, 29.11.2026) | Olaylar (ihlal satırı ve kanıt fotoğrafının penceresi) | Operatör | Son rapordaki bir ihlali fabrikada kalıcı saklamaya alır: olay, kanıt fotoğrafı ve uyarı kaydı saklama süresi dolsa da silinmez. İncelenmiş ihlalde de yapılır. Kaldırmak yalnız fabrikadaki ekrandan yapılır (siteden kaldırma yoktur); kalıcı saklamadaki olay siteden İncelendi işaretlenemez, önce işaretleyin | Kendi şifresi |
+| Kamerayı yeniden bağla (`kamera_yeniden_bagla`, 29.11.2026) | Kameralar (kutuya dokununca açılan pencere) | Yalnız Yönetici (yetkisi başka role verilemez) | Kameranın görüntü bağlantısını kapatıp hemen yeniden açar; kamera ayarına ve kamera kaydına dokunulmaz, birkaç saniye görüntü gelmeyebilir. Pasif kamerada çıkmaz; fabrikada kapalı kamerada ve test videosunda program yapmaz | Kendi şifresi |
+| Yedek al (`yedek_al`, 29.11.2026) | Yönetim | Yalnız Yönetici (yetkisi başka role verilemez) | Fabrikadaki bilgisayarda veritabanının anlık kopyasını alır ve doğrular (kanıt fotoğrafları dahil değildir); kameralar izlenmeye devam eder. Yedek fabrikada kalır, siteye gelmez; siteden alınan son 3 yedek tutulur, adını program verir. Güncelleme ya da yeniden başlatma sürerken yapılmaz | Kendi şifresi |
 
 **Hâlâ yapılamayanlar (sözleşme §0).** Serbest metin okutma; kural, kamera,
 bölge ya da ayar değiştirme; fabrikada keyfi komut ya da betik çalıştırma (bilgisayarı
 yeniden başlatma programın içindeki tek sabit komuttur; siteden komut satırına hiçbir
 değer gitmez); dosya yükleme; GitHub'daki resmi depo dışından kod ya da paket kurma;
-siteden fabrikaya bağlanma. Yeni bir iş eklemek ayrı karardır.
+siteden fabrikaya bağlanma. Yeni bir iş eklemek ayrı karardır. Üç sabit iş
+(29.11.2026, sahibinin kararı G70) bunları değiştirmez: siteden yalnız sayısal
+kimlik gider (olay ve kamera); olayın zamanını site kendi son raporundan koyar,
+yedeğin adını program kendi saatinden kurar; hiçbir değer komut satırına ya da
+dosya yoluna girmez. Kalıcı saklama yalnız uzatır (siteden kaldırılamaz), kamerayı
+yeniden bağlamak kamera kaydına yazmaz, yedek fabrikadan çıkmaz.
 
 Nasıl yürür:
 
@@ -310,18 +323,27 @@ Nasıl yürür:
 - Komut 2 dakika içinde alınmazsa düşer. Sınırlar (site ve program aynı sayıyla):
   anons ve hoparlör denemesi 5 dakikada 10; olay inceleme 5 dakikada 60; teşhis
   5 dakikada 3; yeniden başlatma, güncelleme ve bilgisayarı yeniden başlatma
-  birlikte saatte 3, aynı anda tek iş. Sonuç beklemesi yeniden başlatmada 10,
+  birlikte saatte 3, aynı anda tek iş. Kalıcı saklama saatte 10, kamerayı yeniden
+  bağlama saatte 6, yedek saatte 2 (29.11.2026); üçü ağır iş sayılmaz: saatte 3
+  penceresine ve tek iş kilidine girmez. Sonuç beklemesi yeniden başlatmada 10,
   bilgisayarı yeniden başlatmada 20, güncellemede 30 dakikadır; dolunca komut
   "Sonuç gelmedi" görünür.
-- Yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma ve her hesap işi,
-  işi yapanın **kendi şifresini** ister (cepte yanlışlıkla iş yapılmasın; çalınan açık bir oturum tek başına
-  fabrikayı yeniden başlatamasın).
+- Yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma, kalıcı saklama,
+  kamerayı yeniden bağlama, yedek ve her hesap işi, işi yapanın **kendi
+  şifresini** ister (cepte yanlışlıkla iş yapılmasın; çalınan açık bir oturum tek başına
+  fabrikayı yeniden başlatamasın). Kalıcı sakla ve Yeniden bağla şifreyi düğmenin
+  altında açılan satır içi onayda sorar.
 - Her müdahale ve yönetim işi fabrikadaki Olaylar'a ve sitedeki işlem kaydına
   kim yaptığıyla yazılır. Teşhis izleme ekranında bant göstermez (fabrikada bir
   şey değiştirmez).
 - Program tarafında ayrıca açılır: Müdahale için Ayarlar → Uzak izleme panosu →
-  "Uzaktan müdahale"; Yönetim için "Uzaktan yönetim" (varsayılan kapalı). Kapalı
-  bir program siteden açılamaz.
+  "Uzaktan müdahale" (kalıcı saklama da buna bağlı); Yönetim için "Uzaktan
+  yönetim" (kamerayı yeniden bağlama ve yedek de; varsayılan kapalı). Kapalı bir
+  program siteden açılamaz.
+- Üç sabit işi bilmeyen program (raporun `isler` listesinde yoksa) bugünkü gibi
+  işlenir: Kalıcı sakla ve Yeniden bağla düğmeleri çıkmaz, Yedek al kapalıdır ve
+  kartta "Fabrika programı bu işi bilmiyor; programı güncelleyin." yazar; istek
+  gelse de 409 `is_desteklenmiyor` döner.
 
 ## Kanıt fotoğrafı ve anlık görüntü
 
@@ -668,8 +690,8 @@ tanır; gerisini atar. Her alan tip ve uzunluk denetiminden geçer.
 | `saatlik` | bugünün 24 saati, ihlal sayısı |
 | `ogeler[]` | son 7 günün ihlal türleri `{ad, sayi}` |
 | `son_olaylar[]` | `{id, zaman, tur, baslik, yer, onem, onem_adi, durum_adi, durum, suruyor, sure, ayrinti}` (`id` kanıt fotoğrafının anahtarı; `ayrinti` sistem olayının açıklaması, en çok 300 karakter, adres ve dosya yolu çıkarılmış; `durum` = `new` / `reviewed` / `false_alarm`) |
-| `mudahale` | `{acik, isler, mesajlar[{id, metin}], kanallar[{id, ad, bolum}]}`; `isler` ⊆ (`anons`, `ses_dene`, `olay_incele`) |
-| `yonetim` | `{acik, isler, kurulum, yeniden_baslatma: {mumkun, sebep}, guncelleme: {mumkun, sebep}, bilgisayar_yeniden_baslatma: {mumkun, sebep}, otomatik_guncelleme}`; `isler` ⊆ (`teshis`, `yeniden_baslat`, `guncelle`, `bilgisayari_yeniden_baslat`), `kurulum` = `paket` / `git` / `diger`. `bilgisayar_yeniden_baslatma` 18.11.2026'da eklendi: eski programda yoktur, kapalı sayılır; programın ret metinleri `tests/sozlesme/bilgisayar-yeniden-baslatma.json`'da. `otomatik_guncelleme` (19.11.2026): fabrikanın Teşhis'indeki otomatik güncelleme satırı, başlıksız ("açık, her gün 04:30; son: ..."), en çok 200 karakter, adres ve dosya yolu çıkarılmış; Güncelle kartında "Otomatik güncelleme: ..." olarak görünür, eski programda yoktur (boş, satır çıkmaz); örnekler `tests/sozlesme/rapor-otomatik-guncelleme.json`'da |
+| `mudahale` | `{acik, isler, mesajlar[{id, metin}], kanallar[{id, ad, bolum}]}`; `isler` ⊆ (`anons`, `ses_dene`, `olay_incele`, `olay_dondur`) (`olay_dondur` 29.11.2026; eski programda yoktur) |
+| `yonetim` | `{acik, isler, kurulum, yeniden_baslatma: {mumkun, sebep}, guncelleme: {mumkun, sebep}, bilgisayar_yeniden_baslatma: {mumkun, sebep}, otomatik_guncelleme}`; `isler` ⊆ (`teshis`, `yeniden_baslat`, `guncelle`, `bilgisayari_yeniden_baslat`, `kamera_yeniden_bagla`, `yedek_al`), `kurulum` = `paket` / `git` / `diger`. `kamera_yeniden_bagla` ve `yedek_al` 29.11.2026'da eklendi (eski programda yoktur; örnekler `tests/sozlesme/uzak-isler.json`). `bilgisayar_yeniden_baslatma` 18.11.2026'da eklendi: eski programda yoktur, kapalı sayılır; programın ret metinleri `tests/sozlesme/bilgisayar-yeniden-baslatma.json`'da. `otomatik_guncelleme` (19.11.2026): fabrikanın Teşhis'indeki otomatik güncelleme satırı, başlıksız ("açık, her gün 04:30; son: ..."), en çok 200 karakter, adres ve dosya yolu çıkarılmış; Güncelle kartında "Otomatik güncelleme: ..." olarak görünür, eski programda yoktur (boş, satır çıkmaz); örnekler `tests/sozlesme/rapor-otomatik-guncelleme.json`'da |
 | `gunluk` | son 14 günün ihlal sayısı, en eskisi başta, sonuncusu bugün (Türkiye günü) |
 | `yedi_gun` | `{ihlal, incelenen, yanlis_alarm}`: son 7 gün |
 | `yerler[]` | son 7 gün, kamera başına `{ad, bolum, sayi}`, çoktan aza, en çok 10 |
@@ -713,8 +735,12 @@ program imzası ya da `nonce`'u tutmayan cevaptaki komutu yürütmez.
 - **Komut** alan alan kurulur; başka alan gitmez: `{id, tur, son_gecerlilik,
   kalan_sn, kim: {ad, rol}}` ve türe özgü alanlar (`anons` → `mesaj_id`,
   `kanal_id`; `ses_dene` → `kanal_id`; `olay_incele` → `olay_id`, `olay_zaman`,
-  `karar`; `teshis` / `yeniden_baslat` / `guncelle` / `bilgisayari_yeniden_baslat` →
-  yok).
+  `karar`; `olay_dondur` → `olay_id`, `olay_zaman` (zamanı site kendi son
+  raporundan koyar); `kamera_yeniden_bagla` → `kamera_id`; `teshis` /
+  `yeniden_baslat` / `guncelle` / `bilgisayari_yeniden_baslat` / `yedek_al` →
+  yok). Üç sabit işin (29.11.2026) komutları, programın reddettiği örnekler, iş
+  listeleri, sınırlar ve programın bütün sonuç metinleri `tests/sozlesme/uzak-isler.json`'dadır
+  (iki depoda birebir aynı).
 - **Sonuç:** `{id: "<16 hex>", durum: "yapildi" | "hata" | "suruyor", mesaj:
   "<tek satır, en çok 300>", ek: "<yalnız teshis; çok satır, en çok 8192 bayt>"}`.
   Site `mesaj`'ı tek satıra indirir; `ek`'teki denetim karakterlerini atar, kalan
@@ -1169,7 +1195,7 @@ tarayıcı ──(kişisel hesapla giriş, oturum çerezi)──> /api/durum, /a
 | `api/olaylar.py` | Kesintide biriken olaylar: fabrikadan imzalı `POST`, sayfa sayfa olay arşivine yazar (29.11.2026) |
 | `api/foto.py` | Kanıt fotoğrafı: fabrikadan imzalı `POST`, panoya oturumlu `GET` |
 | `api/kare.py` | Anlık görüntü: fabrikadan imzalı `POST`, panoya oturumlu `GET` |
-| `api/mudahale.py` | Panodan komut (anons, hoparlör denemesi, olay inceleme, teşhis, yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma); rol ve onay şifresi |
+| `api/mudahale.py` | Panodan komut (anons, hoparlör denemesi, olay inceleme, kalıcı saklama, teşhis, yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma, kamerayı yeniden bağlama, yedek); rol ve onay şifresi |
 | `api/komut.py` | Fabrika programının komut yoklaması (imzalı istek + `nonce`, imzalı cevap) |
 | `api/_pano.py` | Ortak çekirdek (adres değildir): imza, depo, hesap, rol, kilit, komut, rapor biçimi |
 | `public/` | Sayfalar: `index.html`, `pano.html`, `pano.js`, `pano.css` (pano), `stil.css` (tanıtım ve 404), `404.html`; `tema.js` açık / koyu tema (her sayfada); `demo.js` yalnız `/demo`'da örnek veri verir |

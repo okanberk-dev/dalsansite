@@ -2675,6 +2675,10 @@ a:hover {
   color: var(--metin-3);
   font-size: 12px;
 }
+/* Kalıcı sakla ve Yeniden bağla (G70): düğme içeriği kadar, onay formu tam genişlik */
+.sifreli-onay > .dugme {
+  justify-self: start;
+}
 /* İnceleme modu bandı: bekleyen ihlal varken listenin üstünde (operatör+) */
 .inceleme-bandi {
   display: flex;

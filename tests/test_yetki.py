@@ -295,8 +295,17 @@ def test_varsayilan_yetkiler_bugunku_davranisin_aynisi():
     v = _pano.VARSAYILAN_YETKILER
     assert set(v) == set(_pano.ROLLER)
     assert v["izleyici"] == frozenset()
+    # komut.olay_dondur (kalıcı saklama, G70): sahibinin kararı 29.11.2026 en az
+    # rolü Operatör; KOMUT_EN_AZ_ROL'den türer, ayar yapılmamış sitede operatöre açıktır
     assert v["operator"] == frozenset(
-        {"ekran.mudahale", "komut.anons", "komut.ses_dene", "komut.olay_incele", "veri.bilgisayar"}
+        {
+            "ekran.mudahale",
+            "komut.anons",
+            "komut.ses_dene",
+            "komut.olay_incele",
+            "komut.olay_dondur",
+            "veri.bilgisayar",
+        }
     )
     assert v["yonetici"] == frozenset(_pano.YETKILER)
     # Katalog ile tablolar örtüşür: her komut türünün ve yetki isteyen her
