@@ -1283,3 +1283,18 @@ def test_depo_hatasi_metnine_sifre_ve_kimlik_girmez(bozukluk):
     for gizli in (BAGLANTI["sifre"], BAGLANTI["kimlik"]):
         assert gizli not in str(e.value)
         assert e.value.__suppress_context__ or gizli not in str(e.value.__context__)
+
+
+def test_site_surumu_yenilemesi_tek_seferlik_sifreyi_kaybetmez():
+    """Şifre /api/durum'da bir kez gelir; site o istekte kayıttan siler. Aynı cevap
+    yeni bir site sürümü de taşırsa pano kendini yeniliyordu ve şifre okunmadan
+    kayboluyordu (bağımsız inceleme 30.11.2026). Şifre önce belleğe alınır ve
+    bellekte şifre varken sayfa kendiliğinden yenilenmez."""
+    js = (Path(__file__).resolve().parents[1] / "public" / "pano.js").read_text(encoding="utf-8")
+    yukle = js[js.index('if (typeof veri.sunucu_zamani !== "string")') :]
+    assert yukle.index("uzakBilgiyiAyir(veri,") < yukle.index(
+        "if (surumuDenetle(veri.surum)) return;"
+    )
+    denetle = js[js.index("function surumuDenetle(") :]
+    denetle = denetle[: denetle.index("\n  }\n")]
+    assert "if (surum === siteSurumu || uzakBilgi || !yenilemeGuvenli()) return false;" in denetle

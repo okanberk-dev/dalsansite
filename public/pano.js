@@ -5085,7 +5085,8 @@ function panoyuBaslat() {
       siteSurumu = surum;
       return false;
     }
-    if (surum === siteSurumu || !yenilemeGuvenli()) return false;
+    // Tek seferlik uzak masaüstü şifresi bellekteyse yenileme onu silerdi (G77)
+    if (surum === siteSurumu || uzakBilgi || !yenilemeGuvenli()) return false;
     try {
       const son = Number(sessionStorage.getItem(SURUM_YENILEME_ISARETI)) || 0;
       if (Date.now() - son < SURUM_YENILEME_ARASI_MS) return false;
@@ -5149,10 +5150,11 @@ function panoyuBaslat() {
         hataGoster("Siteden beklenmeyen bir cevap geldi; ağ bir giriş sayfası göstermiş olabilir. Pano son bilinen durumu gösteriyor.");
         return;
       }
+      // Uzak masaüstünün şifresi sonVeri'ye girmez: yalnız uzakBilgi'de durur (G77).
+      // Sürüm yenilemesinden ÖNCE alınır: site şifreyi bu cevapta bir kez verir.
+      uzakBilgiyiAyir(veri, adres === "/api/durum?yonetim=1");
       if (surumuDenetle(veri.surum)) return;
       saatFarkiMs = Date.parse(veri.sunucu_zamani) - Date.now();
-      // Uzak masaüstünün şifresi sonVeri'ye girmez: yalnız uzakBilgi'de durur (G77)
-      uzakBilgiyiAyir(veri, adres === "/api/durum?yonetim=1");
       sonVeri = veri;
       oturum = veri.oturum || null;
       onizleme = !!veri.onizleme;
