@@ -1,0 +1,202 @@
+{
+  "aciklama": "Uzak masaüstü: isteğe bağlı RustDesk (sahibinin kararı 30.11.2026, G77; docs/19 §4.12). İki depoda birebir aynı dosya. Şifreler ve kimlikler örnektir.",
+  "komutlar": {
+    "uzak_masaustu_ac": {
+      "id": "4a1b2c3d4e5f6071",
+      "tur": "uzak_masaustu_ac",
+      "son_gecerlilik": 1793450120,
+      "kalan_sn": 117,
+      "kim": {
+        "ad": "mehmet.kaya",
+        "rol": "yonetici"
+      }
+    },
+    "uzak_masaustu_kapat": {
+      "id": "5a1b2c3d4e5f6071",
+      "tur": "uzak_masaustu_kapat",
+      "son_gecerlilik": 1793450120,
+      "kalan_sn": 117,
+      "kim": {
+        "ad": "mehmet.kaya",
+        "rol": "yonetici"
+      }
+    }
+  },
+  "reddedilenler": {
+    "kimsiz": {
+      "id": "6a1b2c3d4e5f6071",
+      "tur": "uzak_masaustu_ac",
+      "son_gecerlilik": 1793450120,
+      "kalan_sn": 117
+    }
+  },
+  "yok_sayilan_alanlar": {
+    "id": "7a1b2c3d4e5f6071",
+    "tur": "uzak_masaustu_ac",
+    "son_gecerlilik": 1793450120,
+    "kalan_sn": 117,
+    "kim": {
+      "ad": "mehmet.kaya",
+      "rol": "yonetici"
+    },
+    "sifre": "SitedenGelenSifre1",
+    "komut": "cmd.exe /c del",
+    "yol": "..\\veri"
+  },
+  "yonetim": {
+    "isler": [
+      "teshis",
+      "yeniden_baslat",
+      "guncelle",
+      "bilgisayari_yeniden_baslat",
+      "kamera_yeniden_bagla",
+      "yedek_al",
+      "uzak_masaustu_ac",
+      "uzak_masaustu_kapat"
+    ],
+    "uzak_masaustu": {
+      "kapali": {
+        "mumkun": true,
+        "sebep": "",
+        "acik": false,
+        "kim": "",
+        "bitis": 0
+      },
+      "acik": {
+        "mumkun": true,
+        "sebep": "",
+        "acik": true,
+        "kim": "mehmet.kaya",
+        "bitis": 1793453720
+      },
+      "windows_degil": {
+        "mumkun": false,
+        "sebep": "Uzak masaüstü yalnız Windows'taki fabrika bilgisayarında açılır; bu kurulumda yapılamaz.",
+        "acik": false,
+        "kim": "",
+        "bitis": 0
+      },
+      "kurulu_degil": {
+        "mumkun": false,
+        "sebep": "RustDesk ya da uzak masaüstü görevi bu bilgisayarda kurulu değil; fabrikada Kontrol Paneli > Bakım > Fabrika bilgisayarını hazırla ile kurulur.",
+        "acik": false,
+        "kim": "",
+        "bitis": 0
+      }
+    }
+  },
+  "en_az_rol": {
+    "uzak_masaustu_ac": "yonetici",
+    "uzak_masaustu_kapat": "yonetici"
+  },
+  "onay_sifresi": {
+    "uzak_masaustu_ac": true,
+    "uzak_masaustu_kapat": false
+  },
+  "sinirlar": {
+    "uzak_masaustu": [
+      3,
+      3600
+    ],
+    "uzak_masaustu_kapat": [
+      10,
+      3600
+    ]
+  },
+  "gruplar": {
+    "uzak_masaustu_ac": "uzak_masaustu",
+    "uzak_masaustu_kapat": "uzak_masaustu_kapat"
+  },
+  "baglanti_bicimi": {
+    "kimlik": "^[0-9]{6,12}$",
+    "sifre": "^[A-Za-z0-9]{12,32}$",
+    "bitis_en_cok_sn": 3700
+  },
+  "sonuclar": {
+    "uzak_masaustu_ac": [
+      {
+        "id": "4a1b2c3d4e5f6071",
+        "durum": "yapildi",
+        "mesaj": "Uzak masaüstü açıldı; RustDesk kimliği ve şifresi yalnız sizin ekranınızda bir kez görünür. En çok 60 dakika açık kalır, bağlantı bitince 5 dakika sonra kapanır.",
+        "baglanti": {
+          "kimlik": "123456789",
+          "sifre": "Ab3dEf6hJk9mNp2q",
+          "bitis": 1793453720
+        }
+      },
+      {
+        "id": "4a1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Uzak masaüstü yalnız Windows'taki fabrika bilgisayarında açılır; bu kurulumda yapılamaz."
+      },
+      {
+        "id": "4a1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "RustDesk ya da uzak masaüstü görevi bu bilgisayarda kurulu değil; fabrikada Kontrol Paneli > Bakım > Fabrika bilgisayarını hazırla ile kurulur."
+      },
+      {
+        "id": "4a1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Uzak masaüstü zaten açık (mehmet.kaya); önce kapatın."
+      },
+      {
+        "id": "4a1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Uzak masaüstü görevi başlatılamadı; sebep fabrikadaki günlükte."
+      },
+      {
+        "id": "4a1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Uzak masaüstü açılamadı (RustDesk 120 sn içinde hazır olmadı); sebep fabrikadaki günlükte."
+      }
+    ],
+    "uzak_masaustu_kapat": [
+      {
+        "id": "5a1b2c3d4e5f6071",
+        "durum": "yapildi",
+        "mesaj": "Uzak masaüstü kapatıldı; şifre artık geçersiz."
+      },
+      {
+        "id": "5a1b2c3d4e5f6071",
+        "durum": "yapildi",
+        "mesaj": "Uzak masaüstü zaten kapalıydı."
+      },
+      {
+        "id": "5a1b2c3d4e5f6071",
+        "durum": "hata",
+        "mesaj": "Uzak masaüstü kapatılamadı; fabrikada bakılmalı (60 dakika sınırı yine işler)."
+      }
+    ]
+  },
+  "reddedilen_baglantilar": [
+    {
+      "kimlik": "123 456 789",
+      "sifre": "Ab3dEf6hJk9mNp2q",
+      "bitis": 1793453720
+    },
+    {
+      "kimlik": "123456789",
+      "sifre": "kisa1",
+      "bitis": 1793453720
+    },
+    {
+      "kimlik": "123456789",
+      "sifre": "Ab3dEf6h Jk9mNp2q",
+      "bitis": 1793453720
+    },
+    {
+      "kimlik": "123456789",
+      "sifre": "Ab3dEf6hJk9mNp2q",
+      "bitis": "yarin"
+    }
+  ],
+  "durum_bilgisi": {
+    "komut_id": "4a1b2c3d4e5f6071",
+    "kimlik": "123456789",
+    "sifre": "Ab3dEf6hJk9mNp2q",
+    "bitis": 1793453720
+  },
+  "site_hatalari": {
+    "uzak_masaustu_acik": "Uzak masaüstü zaten açık; önce kapatın."
+  }
+}

@@ -3931,6 +3931,37 @@ a:hover {
   color: var(--tehlike);
   font-weight: 500;
 }
+/* GitHub indirme anahtarının süresi dolmak üzere (G75): Güncelle kartında sarı satır */
+.islem-karti p.dikkat-notu {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--uyari-acik);
+  color: var(--uyari);
+  font-weight: 500;
+}
+/* Uzak masaüstü (G77): tek seferlik RustDesk kimliği ve şifresi */
+.uzak-bilgi {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--birincil-acik);
+  animation: giris 0.15s ease-out;
+}
+.uzak-bilgi code {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.uzak-bilgi > .dugme {
+  justify-self: start;
+}
+/* Kapat düğmesi ve çift dokunuşun geri sayım çizgisi düğme genişliğinde */
+.uzak-kapat {
+  display: grid;
+  gap: 4px;
+  justify-self: start;
+}
 
 /* Roller ve yetkiler ızgarası (Kullanıcılar › Roller ve yetkiler, docs/19 §1):
    solda yetkinin adı, sağda rol başına bir kutucuk. Telefonda da yan yana kalır

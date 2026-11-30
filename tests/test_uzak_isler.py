@@ -24,7 +24,15 @@ import _pano
 import pytest
 from _pano import PanoHatasi
 from test_hesap import _hazir_cerez, _kurucu, _post
-from test_uctan_uca import ANAHTAR, RAPOR, SIFRE, _istek, _rapor_gonder, imza_damgasi, site  # noqa: F401
+from test_uctan_uca import (  # noqa: F401
+    ANAHTAR,
+    RAPOR,
+    SIFRE,
+    _istek,
+    _rapor_gonder,
+    imza_damgasi,
+    site,
+)
 from test_yetki import _yetki_yaz
 
 YENI_ISLER = ("olay_dondur", "kamera_yeniden_bagla", "yedek_al")
@@ -113,6 +121,9 @@ def test_uc_is_komut_turlerinin_sonuna_eklenir_sira_korunur():
         "guncelle",
         "bilgisayari_yeniden_baslat",
         *YENI_ISLER,
+        # Uzak masaüstünün iki işi (30.11.2026, G77) sona eklendi: tests/test_uzak_masaustu.py
+        "uzak_masaustu_ac",
+        "uzak_masaustu_kapat",
     )
 
 
@@ -121,10 +132,16 @@ def test_roller_ve_is_listeleri():
     assert _pano.KOMUT_EN_AZ_ROL["kamera_yeniden_bagla"] == "yonetici"
     assert _pano.KOMUT_EN_AZ_ROL["yedek_al"] == "yonetici"
     assert _pano.MUDAHALE_ISLERI == tuple(MUDAHALE_YENI_ISLER)
-    assert _pano.YONETIM_TURLERI == tuple(YONETIM_YENI_ISLER)
-    # Ağır işler değişmez; onay şifresi isteyenler ağır işler + üç iş
+    # G77 (30.11.2026): uzak masaüstünün iki işi yönetim listesinin sonunda
+    assert _pano.YONETIM_TURLERI == (
+        *YONETIM_YENI_ISLER,
+        "uzak_masaustu_ac",
+        "uzak_masaustu_kapat",
+    )
+    # Ağır işler değişmez; onay şifresi isteyenler ağır işler + üç iş (+ G77'de
+    # uzak masaüstünü açma)
     assert _pano.AGIR_TURLERI == ("yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat")
-    assert _pano.ONAYLI_TURLER == (*_pano.AGIR_TURLERI, *YENI_ISLER)
+    assert _pano.ONAYLI_TURLER == (*_pano.AGIR_TURLERI, *YENI_ISLER, "uzak_masaustu_ac")
 
 
 def test_agir_olmayan_her_tur_bir_sinir_grubunda():
@@ -139,7 +156,14 @@ def test_agir_olmayan_her_tur_bir_sinir_grubunda():
     assert _pano.KOMUT_GRUPLARI["yedek_al"] == "yedek"
     sinir = {g: _pano.KOMUT_GRUP_SINIRLARI[g] for g in ("saklama", "kamera", "yedek")}
     assert sinir == {"saklama": 10, "kamera": 6, "yedek": 2}
-    assert _pano.KOMUT_GRUP_PENCERELERI == {"saklama": 3600, "kamera": 3600, "yedek": 3600}
+    # G77 (30.11.2026): uzak masaüstünün iki grubu da saatlik
+    assert _pano.KOMUT_GRUP_PENCERELERI == {
+        "saklama": 3600,
+        "kamera": 3600,
+        "yedek": 3600,
+        "uzak_masaustu": 3600,
+        "uzak_masaustu_kapat": 3600,
+    }
     # Bugünkü gruplar 5 dakikada kalır
     for grup in ("ses", "inceleme", "teshis"):
         assert grup not in _pano.KOMUT_GRUP_PENCERELERI
@@ -157,9 +181,16 @@ def test_yetki_katalogu_yeni_isleri_tasir():
     assert _pano.YETKI_ADLARI["komut.yedek_al"] == "Veritabanı yedeği alma"
     gruplar = dict(_pano.YETKI_GRUPLARI)
     assert gruplar["Müdahale"][-1] == "komut.olay_dondur"
-    assert gruplar["Yönetim"][-2:] == ("komut.kamera_yeniden_bagla", "komut.yedek_al")
+    # G77 (30.11.2026): uzak masaüstünün iki yetkisi yedekten sonra, yalnız yöneticide
+    assert gruplar["Yönetim"][-4:-2] == ("komut.kamera_yeniden_bagla", "komut.yedek_al")
     assert _pano.YALNIZ_YONETICI_YETKILERI == frozenset(
-        {"komut.bilgisayari_yeniden_baslat", "komut.kamera_yeniden_bagla", "komut.yedek_al"}
+        {
+            "komut.bilgisayari_yeniden_baslat",
+            "komut.kamera_yeniden_bagla",
+            "komut.yedek_al",
+            "komut.uzak_masaustu_ac",
+            "komut.uzak_masaustu_kapat",
+        }
     )
 
 
@@ -581,9 +612,10 @@ def test_pano_js_is_listeleri_arka_ucun_aynisi():
     assert _js_dizisi(PANO_JS, "MUDAHALE_TURLERI") == list(_pano.MUDAHALE_ISLERI)
     assert _js_dizisi(PANO_JS, "YONETIM_TURLERI") == list(_pano.YONETIM_TURLERI)
     assert _js_dizisi(PANO_JS, "AGIR_TURLERI") == list(_pano.AGIR_TURLERI)
+    # G77 (30.11.2026): uzak masaüstünü açma da onay şifresi ister
     assert (
         'const ONAYLI_TURLER = AGIR_TURLERI.concat(["olay_dondur", "kamera_yeniden_bagla", '
-        '"yedek_al"]);' in PANO_JS
+        '"yedek_al", "uzak_masaustu_ac"]);' in PANO_JS
     )
     # Şifresiz onaylı iş sunucuya hiç gitmez (yanlış onay kilit sayacına girmesin)
     assert "ONAYLI_TURLER.includes(istek.tur) && !istek.sifre" in _islev("mudahaleGonder")
@@ -851,8 +883,9 @@ def test_demo_raporu_yeni_isleri_bildirir_ve_listeler_aynidir():
     assert _js_dizisi(DEMO_JS, "MUDAHALE") == list(_pano.MUDAHALE_ISLERI)
     assert _js_dizisi(DEMO_JS, "YONETIM") == list(_pano.YONETIM_TURLERI)
     assert _js_dizisi(DEMO_JS, "AGIR") == list(_pano.AGIR_TURLERI)
-    assert 'const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al"]);' in (
-        DEMO_JS
+    assert (
+        'const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al", '
+        '"uzak_masaustu_ac"]);' in DEMO_JS
     )
 
 

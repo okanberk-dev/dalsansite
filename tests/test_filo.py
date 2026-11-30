@@ -60,8 +60,9 @@ def _bugunku_komutlar(rapor, simdi):
     """Tesis özelliğinden ÖNCEKİ rapor_kaydet'in gönderdiği komutlar (canlı site).
     Kameralar ekranında görünen kutucuklar (17.11.2026) aynı MGET'e iki anahtar
     ekledi ("hepsi" işareti ve seçim), olay arşivi (20.11.2026) son yazılan
-    olayları, kesintide biriken olaylar (29.11.2026) istenen fotoğraf listesini:
-    komut ve istek sayısı aynı kaldı."""
+    olayları, kesintide biriken olaylar (29.11.2026) istenen fotoğraf listesini,
+    uzak masaüstü (30.11.2026, G77) açık oturumun göstergesini: komut ve istek
+    sayısı aynı kaldı."""
     kayit = json.dumps({"rapor": rapor}, ensure_ascii=False, separators=(",", ":"))
     return [
         ["SET", "dalsan:durum", kayit, "EX", "604800"],
@@ -76,6 +77,7 @@ def _bugunku_komutlar(rapor, simdi):
             "dalsan:kare:secim",
             "dalsan:olay:arsiv:iz",
             "dalsan:fotolar:istenen",
+            "dalsan:uzak_masaustu_son",
         ],
     ]
 

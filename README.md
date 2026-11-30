@@ -6,7 +6,7 @@ Vercel'de duran sitesi. İki sayfası var:
 | Adres | Ne |
 |---|---|
 | `/` | Tanıtım: sistemin ne yaptığı, nasıl çalıştığı, veri güvenliği notu |
-| `/pano` | **Kişisel hesapla** giren uzak izleme ve yönetim panosu: bugünün özeti, son 14 günün eğilimi, kameraların anlık görüntüsü, kanıt fotoğraflı son olaylar, kurulu olduğu bilgisayar ve role göre **Müdahale** (anons, hoparlör denemesi, olay inceleme, olayı kalıcı saklamaya alma) ile **Yönetim** (teşhis, yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma, kamerayı yeniden bağlama, veritabanı yedeği) |
+| `/pano` | **Kişisel hesapla** giren uzak izleme ve yönetim panosu: bugünün özeti, son 14 günün eğilimi, kameraların anlık görüntüsü, kanıt fotoğraflı son olaylar, kurulu olduğu bilgisayar ve role göre **Müdahale** (anons, hoparlör denemesi, olay inceleme, olayı kalıcı saklamaya alma) ile **Yönetim** (teşhis, yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma, kamerayı yeniden bağlama, veritabanı yedeği, isteğe bağlı uzak masaüstü) |
 | `/demo` | Aynı pano, **örnek verilerle** ve girişsiz: tasarımı denetlemek için (aşağıda Demo) |
 
 ## Demo
@@ -303,6 +303,8 @@ sayılı iş istenebilir. Hepsi aşağıdaki tabloyla sınırlıdır:
 | Kalıcı sakla (`olay_dondur`, 29.11.2026) | Olaylar (ihlal satırı ve kanıt fotoğrafının penceresi) | Operatör | Son rapordaki bir ihlali fabrikada kalıcı saklamaya alır: olay, kanıt fotoğrafı ve uyarı kaydı saklama süresi dolsa da silinmez. İncelenmiş ihlalde de yapılır. Kaldırmak yalnız fabrikadaki ekrandan yapılır (siteden kaldırma yoktur); kalıcı saklamadaki olay siteden İncelendi işaretlenemez, önce işaretleyin | Kendi şifresi |
 | Kamerayı yeniden bağla (`kamera_yeniden_bagla`, 29.11.2026) | Kameralar (kutuya dokununca açılan pencere) | Yalnız Yönetici (yetkisi başka role verilemez) | Kameranın görüntü bağlantısını kapatıp hemen yeniden açar; kamera ayarına ve kamera kaydına dokunulmaz, birkaç saniye görüntü gelmeyebilir. Pasif kamerada çıkmaz; fabrikada kapalı kamerada ve test videosunda program yapmaz | Kendi şifresi |
 | Yedek al (`yedek_al`, 29.11.2026) | Yönetim | Yalnız Yönetici (yetkisi başka role verilemez) | Fabrikadaki bilgisayarda veritabanının anlık kopyasını alır ve doğrular (kanıt fotoğrafları dahil değildir); kameralar izlenmeye devam eder. Yedek fabrikada kalır, siteye gelmez; siteden alınan son 3 yedek tutulur, adını program verir. Güncelleme ya da yeniden başlatma sürerken yapılmaz | Kendi şifresi |
+| Uzak masaüstü aç (`uzak_masaustu_ac`, 30.11.2026) | Yönetim | Yalnız Yönetici (yetkisi başka role verilemez) | Fabrika bilgisayarında RustDesk'i o seferlik yeni bir şifreyle açar; RustDesk kimliği ve şifre yalnız açan yöneticinin ekranında bir kez görünür (aşağıda **Uzak masaüstü**) | Kendi şifresi |
+| Uzak masaüstünü kapat (`uzak_masaustu_kapat`, 30.11.2026) | Yönetim (yalnız açıkken) | Yalnız Yönetici (yetkisi başka role verilemez) | Açık oturumu hemen kapatır; şifre fabrikada geçersiz olur | Çift dokunuş |
 
 **Hâlâ yapılamayanlar (sözleşme §0).** Serbest metin okutma; kural, kamera,
 bölge ya da ayar değiştirme; fabrikada keyfi komut ya da betik çalıştırma (bilgisayarı
@@ -313,7 +315,9 @@ siteden fabrikaya bağlanma. Yeni bir iş eklemek ayrı karardır. Üç sabit i�
 kimlik gider (olay ve kamera); olayın zamanını site kendi son raporundan koyar,
 yedeğin adını program kendi saatinden kurar; hiçbir değer komut satırına ya da
 dosya yoluna girmez. Kalıcı saklama yalnız uzatır (siteden kaldırılamaz), kamerayı
-yeniden bağlamak kamera kaydına yazmaz, yedek fabrikadan çıkmaz.
+yeniden bağlamak kamera kaydına yazmaz, yedek fabrikadan çıkmaz. Uzak masaüstü
+(30.11.2026, sahibinin kararı G77) da siteden fabrikaya bağlanmaz: program yalnız
+iki sabit görevi başlatır, bağlantıyı sahibi kendi RustDesk uygulamasıyla kurar.
 
 Nasıl yürür:
 
@@ -327,13 +331,14 @@ Nasıl yürür:
   anons ve hoparlör denemesi 5 dakikada 10; olay inceleme 5 dakikada 60; teşhis
   5 dakikada 3; yeniden başlatma, güncelleme ve bilgisayarı yeniden başlatma
   birlikte saatte 3, aynı anda tek iş. Kalıcı saklama saatte 10, kamerayı yeniden
-  bağlama saatte 6, yedek saatte 2 (29.11.2026); üçü ağır iş sayılmaz: saatte 3
+  bağlama saatte 6, yedek saatte 2 (29.11.2026); uzak masaüstünü açma saatte 3,
+  kapatma saatte 10 (30.11.2026). Bunlar ağır iş sayılmaz: saatte 3
   penceresine ve tek iş kilidine girmez. Sonuç beklemesi yeniden başlatmada 10,
   bilgisayarı yeniden başlatmada 20, güncellemede 30 dakikadır; dolunca komut
   "Sonuç gelmedi" görünür.
 - Yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma, kalıcı saklama,
-  kamerayı yeniden bağlama, yedek ve her hesap işi, işi yapanın **kendi
-  şifresini** ister (cepte yanlışlıkla iş yapılmasın; çalınan açık bir oturum tek başına
+  kamerayı yeniden bağlama, yedek, uzak masaüstünü açma ve her hesap işi, işi
+  yapanın **kendi şifresini** ister (cepte yanlışlıkla iş yapılmasın; çalınan açık bir oturum tek başına
   fabrikayı yeniden başlatamasın). Kalıcı sakla ve Yeniden bağla şifreyi düğmenin
   altında açılan satır içi onayda sorar.
 - Her müdahale ve yönetim işi fabrikadaki Olaylar'a ve sitedeki işlem kaydına
@@ -346,7 +351,41 @@ Nasıl yürür:
 - Üç sabit işi bilmeyen program (raporun `isler` listesinde yoksa) bugünkü gibi
   işlenir: Kalıcı sakla ve Yeniden bağla düğmeleri çıkmaz, Yedek al kapalıdır ve
   kartta "Fabrika programı bu işi bilmiyor; programı güncelleyin." yazar; istek
-  gelse de 409 `is_desteklenmiyor` döner.
+  gelse de 409 `is_desteklenmiyor` döner. Uzak masaüstünü bilmeyen programda da
+  (30.11.2026) Uzak masaüstü kartının düğmeleri kapalıdır, kartta aynı cümle yazar.
+
+### Uzak masaüstü (isteğe bağlı RustDesk, 30.11.2026)
+
+Sahibinin kararı (G77, DALSAN docs/19 §4.12): Yönetici, Yönetim ekranındaki **Uzak
+masaüstü** kartında "Uzak masaüstü aç" der ve kendi şifresiyle onaylar. Fabrika
+programı RustDesk'i o seferlik yeni, rastgele bir şifreyle açar; sahibi fabrika
+bilgisayarını kendi RustDesk uygulamasıyla kullanır (fare, klavye, dosya aktarımı).
+Bağlantı RustDesk'in genel sunucularından geçer; site bağlantıya karışmaz.
+
+- **Yalnız Yönetici:** iki yetki başka role verilemez (kurucu operatöre verse de
+  düşer). Açma onay şifresi ister; kapatma şifresizdir (güvenli yön), çift
+  dokunuşla gider ve yalnız oturum açıkken görünür. Fabrikaya türünden başka hiçbir
+  alan gitmez: şifreyi program kendisi üretir.
+- **Sınırlar:** açma saatte 3, kapatma saatte 10; ağır iş değildir. Oturum en çok
+  60 dakika açık kalır, bağlantı bitince 5 dakika sonra kapanır; açıkken fabrika
+  ekranında bant görünür ve her açılış fabrikadaki Olaylar'a yazılır.
+- **Kapılar:** fabrika "yapılamaz" diyorsa (Windows değil, RustDesk ya da görev
+  kurulu değil) istek 409 `yapilamaz` ile programın sebebini alır; oturum zaten
+  açıksa 409 `uzak_masaustu_acik` "Uzak masaüstü zaten açık; önce kapatın.". Kartın
+  durum satırı "Kapalı", "Açık: ad, en geç SS:DD" ya da sebebi yazar.
+- **Şifre bir kez, yalnız isteyene:** RustDesk kimliği ve şifre YALNIZ açmanın
+  `yapildi` sonucunda (`baglanti: {kimlik, sifre, bitis}`) gelir. Site onları
+  komut kaydına, işlem kaydına ve günlüğe yazmaz; ayrı anahtarda
+  (`dalsan:uzak_masaustu:<komut_id>`) oturumun bitişine kadar (en az 60 sn, en çok
+  3700 sn) tutar. `GET /api/durum?yonetim=1` şifreyi yalnız açan hesaba (adı aynı,
+  rolü hâlâ Yönetici) bir kez verir ve aynı istekte kayıttan siler; sonra yalnız
+  kimlik ve bitiş gelir. Başka yönetici ve kurucu görmez. Rapor oturumun kapandığını
+  söyleyince ya da kapatmanın `yapildi` sonucu gelince kayıt silinir.
+- **Ekranda:** kimlik ve şifre "Kopyala" düğmeleriyle, "Bu şifre yalnız şimdi
+  görünür; sayfayı yenilerseniz bir daha gösterilmez" notuyla görünür; yalnız o
+  sekmenin belleğinde durur (tarayıcı deposuna, adrese, konsola yazılmaz). "Kutuyu
+  kapat" ikisini bellekten ve sayfadan siler. Şifre gösterildikten sonra kartta
+  yalnız kimlik satırı kalır.
 
 ## Kanıt fotoğrafı ve anlık görüntü
 
@@ -694,7 +733,7 @@ tanır; gerisini atar. Her alan tip ve uzunluk denetiminden geçer.
 | `ogeler[]` | son 7 günün ihlal türleri `{ad, sayi}` |
 | `son_olaylar[]` | `{id, zaman, tur, baslik, yer, onem, onem_adi, durum_adi, durum, suruyor, sure, ayrinti}` (`id` kanıt fotoğrafının anahtarı; `ayrinti` sistem olayının açıklaması, en çok 300 karakter, adres ve dosya yolu çıkarılmış; `durum` = `new` / `reviewed` / `false_alarm`) |
 | `mudahale` | `{acik, isler, mesajlar[{id, metin}], kanallar[{id, ad, bolum}]}`; `isler` ⊆ (`anons`, `ses_dene`, `olay_incele`, `olay_dondur`) (`olay_dondur` 29.11.2026; eski programda yoktur) |
-| `yonetim` | `{acik, isler, kurulum, yeniden_baslatma: {mumkun, sebep}, guncelleme: {mumkun, sebep}, bilgisayar_yeniden_baslatma: {mumkun, sebep}, otomatik_guncelleme}`; `isler` ⊆ (`teshis`, `yeniden_baslat`, `guncelle`, `bilgisayari_yeniden_baslat`, `kamera_yeniden_bagla`, `yedek_al`), `kurulum` = `paket` / `git` / `diger`. `kamera_yeniden_bagla` ve `yedek_al` 29.11.2026'da eklendi (eski programda yoktur; örnekler `tests/sozlesme/uzak-isler.json`). `bilgisayar_yeniden_baslatma` 18.11.2026'da eklendi: eski programda yoktur, kapalı sayılır; programın ret metinleri `tests/sozlesme/bilgisayar-yeniden-baslatma.json`'da. `otomatik_guncelleme` (19.11.2026): fabrikanın Teşhis'indeki otomatik güncelleme satırı, başlıksız ("açık, her gün 04:30; son: ..."), en çok 200 karakter, adres ve dosya yolu çıkarılmış; Güncelle kartında "Otomatik güncelleme: ..." olarak görünür, eski programda yoktur (boş, satır çıkmaz); örnekler `tests/sozlesme/rapor-otomatik-guncelleme.json`'da |
+| `yonetim` | `{acik, isler, kurulum, yeniden_baslatma: {mumkun, sebep}, guncelleme: {mumkun, sebep}, bilgisayar_yeniden_baslatma: {mumkun, sebep}, otomatik_guncelleme}`; `isler` ⊆ (`teshis`, `yeniden_baslat`, `guncelle`, `bilgisayari_yeniden_baslat`, `kamera_yeniden_bagla`, `yedek_al`), `kurulum` = `paket` / `git` / `diger`. `kamera_yeniden_bagla` ve `yedek_al` 29.11.2026'da eklendi (eski programda yoktur; örnekler `tests/sozlesme/uzak-isler.json`). `bilgisayar_yeniden_baslatma` 18.11.2026'da eklendi: eski programda yoktur, kapalı sayılır; programın ret metinleri `tests/sozlesme/bilgisayar-yeniden-baslatma.json`'da. `otomatik_guncelleme` (19.11.2026): fabrikanın Teşhis'indeki otomatik güncelleme satırı, başlıksız ("açık, her gün 04:30; son: ..."), en çok 200 karakter, adres ve dosya yolu çıkarılmış; Güncelle kartında "Otomatik güncelleme: ..." olarak görünür, eski programda yoktur (boş, satır çıkmaz); örnekler `tests/sozlesme/rapor-otomatik-guncelleme.json`'da. `uzak_masaustu` (30.11.2026): `{mumkun, sebep, acik, kim, bitis}` (şifre ve RustDesk kimliği YOK; `sebep` en çok 200 karakter, adres maskeli; `kim` hesap adı değilse boş; `bitis` epoch saniye ya da 0); `isler`'e `uzak_masaustu_ac` ve `uzak_masaustu_kapat` eklenir; eski programda yoktur (kapalı ve yapılamaz sayılır); örnekler `tests/sozlesme/uzak-masaustu.json`'da. `anahtar_uyarisi` (30.11.2026, isteğe bağlı): GitHub indirme anahtarının süresi dolmak üzereyse programın metni, en çok 200 karakter, adres maskeli; yoksa boş |
 | `gunluk` | son 14 günün ihlal sayısı, en eskisi başta, sonuncusu bugün (Türkiye günü) |
 | `yedi_gun` | `{ihlal, incelenen, yanlis_alarm}`: son 7 gün |
 | `yerler[]` | son 7 gün, kamera başına `{ad, bolum, sayi}`, çoktan aza, en çok 10 |
@@ -723,6 +762,10 @@ Güncelle kartında fabrikanın otomatik güncellemesi de görünür (19.11.2026
 onayı): "Otomatik güncelleme: açık, her gün 04:30; son: 04:31 - Zaten son sürüm ...".
 Metni program yazar ve süzer (gizli kelime taşıyan ayrıntı "ayrıntı gizlendi" olur);
 site yine süzer. Yönetim kapalıysa ya da eski program göndermiyorsa satır çıkmaz.
+GitHub indirme anahtarının süresi 14 gün içinde dolacaksa (30.11.2026, G75) aynı
+kartta sarı satır programın metnini gösterir: "GitHub indirme anahtarının süresi
+12.12.2026 tarihinde doluyor (12 gün kaldı); GitHub'da yenisini oluşturup Ayarlar'a
+yazın." Metin yalnız tarih ve gün taşır; uyarı yokken satır çıkmaz.
 
 ### Komut sözleşmesi (`/api/komut`)
 
@@ -740,14 +783,18 @@ program imzası ya da `nonce`'u tutmayan cevaptaki komutu yürütmez.
   `kanal_id`; `ses_dene` → `kanal_id`; `olay_incele` → `olay_id`, `olay_zaman`,
   `karar`; `olay_dondur` → `olay_id`, `olay_zaman` (zamanı site kendi son
   raporundan koyar); `kamera_yeniden_bagla` → `kamera_id`; `teshis` /
-  `yeniden_baslat` / `guncelle` / `bilgisayari_yeniden_baslat` / `yedek_al` →
-  yok). Üç sabit işin (29.11.2026) komutları, programın reddettiği örnekler, iş
+  `yeniden_baslat` / `guncelle` / `bilgisayari_yeniden_baslat` / `yedek_al` /
+  `uzak_masaustu_ac` / `uzak_masaustu_kapat` → yok). Üç sabit işin (29.11.2026) komutları, programın reddettiği örnekler, iş
   listeleri, sınırlar ve programın bütün sonuç metinleri `tests/sozlesme/uzak-isler.json`'dadır
-  (iki depoda birebir aynı).
+  (iki depoda birebir aynı); uzak masaüstününkiler (30.11.2026) `tests/sozlesme/uzak-masaustu.json`'da.
 - **Sonuç:** `{id: "<16 hex>", durum: "yapildi" | "hata" | "suruyor", mesaj:
   "<tek satır, en çok 300>", ek: "<yalnız teshis; çok satır, en çok 8192 bayt>"}`.
   Site `mesaj`'ı tek satıra indirir; `ek`'teki denetim karakterlerini atar, kalan
-  `xxx://` adreslerini "(adres)" yapar ve 8192 bayta keser.
+  `xxx://` adreslerini "(adres)" yapar ve 8192 bayta keser. Yalnız
+  `uzak_masaustu_ac`'ın `yapildi` sonucu `baglanti: {kimlik: 6-12 rakam, sifre:
+  12-32 harf ya da rakam, bitis: epoch, en çok 3700 sn ileride}` taşır; biçimi
+  tutmayan bağlantı atılır (sonuç yine yazılır), başka türde, başka durumda ya da
+  zaten bitmiş komutun yeniden gelen sonucunda okunmaz.
 
 Eski bir program `nonce` ve `kim` göndermez; site boş `nonce` ile cevap verir ve
 program yalnız `anons` ile `ses_dene`'yi kabul eder.
@@ -1285,7 +1332,8 @@ dosyaları hiç değişmediği için bir yıl önbellekte kalır (`vercel.json`)
   şifrenin cevabı bilinmeyen addaki sahte doğrulamanın süresine kadar bekletilir
   (hesabın varlığı zamanlamadan sızmaz). Kurucunun şifresi
   (`PANO_SIFRESI`) yalnız Vercel'dedir.
-- **Onay şifresi:** Yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma ve
+- **Onay şifresi:** Yeniden başlatma, güncelleme, bilgisayarı yeniden başlatma,
+  kalıcı saklama, kamerayı yeniden bağlama, yedek, uzak masaüstünü açma ve
   her hesap işi (ekleme, rol,
   yeni şifre, kapatma, silme) işi yapanın kendi şifresini ister; yanlış ya da
   eksikse iş yapılmaz ve kilit sayaçlarına girer. Aynı hesapta 15 dakikada 5

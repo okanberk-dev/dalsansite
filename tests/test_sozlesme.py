@@ -5,7 +5,9 @@ Site tarafı: _komut_yuku çıktısı teslim edilen komut biçimiyle, rapor_temi
 yeni alanlarla, sonuclari_yaz sonuç biçimiyle ve rapor_kaydet'in cevabı
 rapor-cevabi-kare.json ile uyar; olaylari_kaydet ve rapor cevabının `olaylar` ile
 `foto.iste` alanları olaylar.json ile (29.11.2026); üç sabit işin komutları, iş
-listeleri, en az rolleri, sınırları ve sonuç metinleri uzak-isler.json ile (G70).
+listeleri, en az rolleri, sınırları ve sonuç metinleri uzak-isler.json ile (G70);
+uzak masaüstünün iki işi, rapor bloğu, bağlantı biçimi, reddedilen bağlantılar,
+isteyene bir kez giden bilgi ve sitenin 409 metni uzak-masaustu.json ile (G77).
 """
 
 import json
@@ -76,6 +78,9 @@ def test_eski_rapor_guvenli_varsayilanlara_duser():
         "bilgisayar_yeniden_baslatma": {"mumkun": False, "sebep": ""},
         # 19.11.2026: otomatik güncelleme satırı boş (Yönetim kartında çıkmaz)
         "otomatik_guncelleme": "",
+        # 30.11.2026: uzak masaüstü kapalı ve yapılamaz (G77), anahtar uyarısı yok (G75)
+        "uzak_masaustu": {"mumkun": False, "sebep": "", "acik": False, "kim": "", "bitis": 0},
+        "anahtar_uyarisi": "",
     }
 
 
@@ -168,8 +173,14 @@ def test_bilgisayar_yonetim_ornegi_temizlenince_aynen_kalir():
     ornek = _yukle("bilgisayar-yeniden-baslatma.json")
     rapor = _yukle("rapor.json")["rapor"]
     temiz = _pano.rapor_temizle({**rapor, "yonetim": ornek["yonetim"]})
-    # Bu örneğin programı otomatik güncelleme satırını göndermez: boş gelir (19.11.2026)
-    assert temiz["yonetim"] == {**ornek["yonetim"], "otomatik_guncelleme": ""}
+    # Bu örneğin programı otomatik güncelleme satırını göndermez: boş gelir (19.11.2026);
+    # uzak masaüstü bloğunu ve anahtar uyarısını da (30.11.2026): kapalı ve boş
+    assert temiz["yonetim"] == {
+        **ornek["yonetim"],
+        "otomatik_guncelleme": "",
+        "uzak_masaustu": {"mumkun": False, "sebep": "", "acik": False, "kim": "", "bitis": 0},
+        "anahtar_uyarisi": "",
+    }
 
 
 def test_bilgisayar_ret_sebepleri_aynen_gosterilir():
@@ -232,7 +243,10 @@ def test_otomatik_guncelleme_satiri_suzgecten_bozulmadan_gecer():
         metin = durum["otomatik_guncelleme"]
         yonetim = {**tam_blok, "otomatik_guncelleme": metin}
         temiz = _pano.rapor_temizle({**rapor, "yonetim": yonetim})["yonetim"]
-        assert temiz == yonetim, ad
+        # Bu örneklerin programı uzak masaüstü bloğunu ve anahtar uyarısını
+        # göndermez (30.11.2026): kapalı ve boş eklenir, öteki alanlar aynen
+        kapali = {"mumkun": False, "sebep": "", "acik": False, "kim": "", "bitis": 0}
+        assert temiz == {**yonetim, "uzak_masaustu": kapali, "anahtar_uyarisi": ""}, ad
 
 
 def test_eski_programin_yonetimi_otomatik_guncelleme_satirini_bos_sayar():
@@ -379,7 +393,11 @@ def test_uc_isin_rapor_bloklari_suzgecten_aynen_gecer():
     temiz = _pano.rapor_temizle({**rapor, "mudahale": mudahale, "yonetim": ornek["yonetim"]})
     assert temiz["mudahale"]["isler"] == ornek["mudahale_isler"] == list(_pano.MUDAHALE_ISLERI)
     assert temiz["yonetim"]["acik"] is ornek["yonetim"]["acik"] is True
-    assert temiz["yonetim"]["isler"] == ornek["yonetim"]["isler"] == list(_pano.YONETIM_TURLERI)
+    # G77 (30.11.2026): bu örnek (DEĞİŞMEZ) G70'in listesidir ve sitenin listesinin
+    # başıdır; tam liste uzak-masaustu.json'dadır
+    g70 = list(_pano.YONETIM_TURLERI[: len(ornek["yonetim"]["isler"])])
+    assert temiz["yonetim"]["isler"] == ornek["yonetim"]["isler"] == g70
+    assert list(_pano.YONETIM_TURLERI) == _yukle("uzak-masaustu.json")["yonetim"]["isler"]
 
 
 def test_uc_isin_en_az_rolu_programinkiyle_ayni():
@@ -408,3 +426,184 @@ def test_uc_isin_sonuclari_degismeden_yazilir():
         (ham,) = depo.al_coklu([_pano.KOMUT_KAYIT_ONEKI + sonuc["id"]])
         yazilan = json.loads(ham)
         assert (yazilan["durum"], yazilan["mesaj"]) == (sonuc["durum"], sonuc["mesaj"])
+
+
+# ------------------------------------------ uzak masaüstü (30.11.2026, G77)
+
+
+def _uzak_masaustu() -> dict:
+    return _yukle("uzak-masaustu.json")
+
+
+def test_uzak_masaustu_komutlari_alan_alan_okunur():
+    """uzak-masaustu.json: iki işin teslim edilen komutu kalan_sn dışındaki her alanı
+    aynen taşır ve türünden başka alan taşımaz; kimsiz komutun sahibi boştur
+    (teslimde yetkisiz sayılır); fazladan alanlar (şifre, komut, yol) geçmez."""
+    ornek = _uzak_masaustu()
+    assert list(ornek["komutlar"]) == ["uzak_masaustu_ac", "uzak_masaustu_kapat"]
+    for tur, komut in ornek["komutlar"].items():
+        beklenen = {k: v for k, v in komut.items() if k != "kalan_sn"}
+        assert komut["tur"] == tur
+        assert _pano._komut_yuku(json.dumps(komut)) == beklenen, tur
+        assert set(beklenen) == {"id", "tur", "son_gecerlilik", "kim"}
+    kimsiz = _pano._komut_yuku(json.dumps(ornek["reddedilenler"]["kimsiz"]))
+    assert kimsiz is not None and kimsiz["kim"] == {"ad": "", "rol": ""}
+    fazla = ornek["yok_sayilan_alanlar"]
+    beklenen = {k: fazla[k] for k in ("id", "tur", "son_gecerlilik", "kim")}
+    assert _pano._komut_yuku(json.dumps(fazla)) == beklenen
+
+
+def test_uzak_masaustu_kimsiz_komut_fabrikaya_gitmez():
+    """Kimsiz komut kuyruğa girse de teslimde yetkisiz sayılır: gönderilmez."""
+    komut = _uzak_masaustu()["reddedilenler"]["kimsiz"]
+    simdi = komut["son_gecerlilik"] - komut["kalan_sn"]
+    depo = _pano.BellekDepo(lambda: simdi)
+    kayit = {"id": komut["id"], "tur": komut["tur"], "durum": "bekliyor", "guncellendi": 0}
+    depo.boru_hatti(
+        [
+            ["SET", _pano.KOMUT_KAYIT_ONEKI + komut["id"], json.dumps(kayit)],
+            ["RPUSH", _pano.KOMUT_SIRA_ANAHTARI, json.dumps(komut)],
+        ]
+    )
+    assert _pano.komutlari_teslim_et(depo, simdi)[0] == []
+    (ham,) = depo.al_coklu([_pano.KOMUT_KAYIT_ONEKI + komut["id"]])
+    assert json.loads(ham)["durum"] == "hata"
+
+
+def test_uzak_masaustu_is_listesi_ve_durumlari_suzgecten_aynen_gecer():
+    """Tam `yonetim.isler` sitenin YONETIM_TURLERI'dir (uzak-isler.json'unki onun
+    başıdır); `yonetim.uzak_masaustu`'nun dört durumu süzgeçten değişmeden geçer."""
+    ornek = _uzak_masaustu()["yonetim"]
+    g70 = _yukle("uzak-isler.json")["yonetim"]
+    assert ornek["isler"] == list(_pano.YONETIM_TURLERI)
+    assert ornek["isler"][: len(g70["isler"])] == g70["isler"]
+    assert set(ornek["uzak_masaustu"]) == {"kapali", "acik", "windows_degil", "kurulu_degil"}
+    for ad, durum in ornek["uzak_masaustu"].items():
+        yonetim = {**g70, "isler": ornek["isler"], "uzak_masaustu": durum}
+        temiz = _pano.rapor_temizle({**_yukle("rapor.json")["rapor"], "yonetim": yonetim})
+        assert temiz["yonetim"]["isler"] == ornek["isler"], ad
+        assert temiz["yonetim"]["uzak_masaustu"] == durum, ad
+        # Rapor şifre ve RustDesk kimliği taşımaz
+        assert set(durum) == {"mumkun", "sebep", "acik", "kim", "bitis"}, ad
+
+
+def test_uzak_masaustu_rol_onay_sinir_ve_gruplari_sitenin():
+    ornek = _uzak_masaustu()
+    assert {tur: _pano.KOMUT_EN_AZ_ROL[tur] for tur in ornek["en_az_rol"]} == ornek["en_az_rol"]
+    assert {tur: tur in _pano.ONAYLI_TURLER for tur in ornek["onay_sifresi"]} == (
+        ornek["onay_sifresi"]
+    )
+    assert {
+        g: [_pano.KOMUT_GRUP_SINIRLARI[g], _pano.KOMUT_GRUP_PENCERELERI[g]]
+        for g in ornek["sinirlar"]
+    } == ornek["sinirlar"]
+    assert {tur: _pano.KOMUT_GRUPLARI[tur] for tur in ornek["gruplar"]} == ornek["gruplar"]
+    assert set(ornek["gruplar"].values()) == set(ornek["sinirlar"])
+
+
+def test_uzak_masaustu_baglanti_bicimi_sitenin_desenleri():
+    bicim = _uzak_masaustu()["baglanti_bicimi"]
+    assert _pano.UZAK_MASAUSTU_KIMLIK_DESENI.pattern == bicim["kimlik"]
+    assert _pano.UZAK_MASAUSTU_SIFRE_DESENI.pattern == bicim["sifre"]
+    assert _pano.UZAK_MASAUSTU_BITIS_EN_COK_SN == bicim["bitis_en_cok_sn"]
+
+
+def _uzak_masaustu_acik(sonuc: dict, simdi: int) -> _pano.BellekDepo:
+    """Örnek açma komutunun kaydı kurulur (iletildi) ve sonucu yazılır."""
+    komut = _uzak_masaustu()["komutlar"]["uzak_masaustu_ac"]
+    depo = _pano.BellekDepo(lambda: simdi)
+    kayit = {
+        "id": komut["id"],
+        "tur": komut["tur"],
+        "ozet": "Uzak masaüstü aç",
+        "kim": komut["kim"],
+        "durum": "iletildi",
+        "guncellendi": 0,
+    }
+    depo.boru_hatti([["SET", _pano.KOMUT_KAYIT_ONEKI + komut["id"], json.dumps(kayit)]])
+    assert _pano.sonuclari_yaz(depo, [sonuc], simdi) == [komut["id"]]
+    (ham,) = depo.al_coklu([_pano.KOMUT_KAYIT_ONEKI + komut["id"]])
+    yazilan = json.loads(ham)
+    assert (yazilan["durum"], yazilan["mesaj"]) == (sonuc["durum"], sonuc["mesaj"])
+    assert "baglanti" not in yazilan
+    return depo
+
+
+def _bilgi_ve_gosterge(depo: _pano.BellekDepo) -> list:
+    komut_id = _uzak_masaustu()["komutlar"]["uzak_masaustu_ac"]["id"]
+    return depo.al_coklu([_pano.UZAK_MASAUSTU_ONEKI + komut_id, _pano.UZAK_MASAUSTU_SON_ANAHTARI])
+
+
+def test_uzak_masaustu_reddedilen_baglantilar_saklanmaz_sonuc_yazilir():
+    ornek = _uzak_masaustu()
+    acildi = ornek["sonuclar"]["uzak_masaustu_ac"][0]
+    simdi = ornek["komutlar"]["uzak_masaustu_ac"]["son_gecerlilik"]
+    # Örneğin kendi bağlantısı bu anda geçerlidir (aşağıdaki redler yalnız biçimden)
+    assert _pano.uzak_masaustu_baglantisi(acildi["baglanti"], simdi) == acildi["baglanti"]
+    for bozuk in ornek["reddedilen_baglantilar"]:
+        assert _pano.uzak_masaustu_baglantisi(bozuk, simdi) is None, bozuk
+        depo = _uzak_masaustu_acik({**acildi, "baglanti": bozuk}, simdi)
+        assert _bilgi_ve_gosterge(depo) == [None, None], bozuk
+
+
+def test_uzak_masaustu_sonuclari_degismeden_yazilir_bilgi_isteyene_bir_kez():
+    """Programın bütün sonuç metinleri kayda değişmeden yazılır. Açmanın `yapildi`
+    sonucundan sonra isteyen yönetici (örnekteki mehmet.kaya) durum_bilgisi'ni
+    birebir alır; şifre bir kez gelir, sonra yalnız kimlik ve bitiş."""
+    ornek = _uzak_masaustu()
+    simdi = ornek["komutlar"]["uzak_masaustu_ac"]["son_gecerlilik"]
+    assert set(ornek["sonuclar"]) == {"uzak_masaustu_ac", "uzak_masaustu_kapat"}
+    for sonuc in ornek["sonuclar"]["uzak_masaustu_ac"][1:]:  # hatalar: bilgi yok
+        assert sonuc["durum"] == "hata" and "baglanti" not in sonuc
+        assert _bilgi_ve_gosterge(_uzak_masaustu_acik(sonuc, simdi)) == [None, None]
+    depo = _uzak_masaustu_acik(ornek["sonuclar"]["uzak_masaustu_ac"][0], simdi)
+    oturum = _pano.Oturum(
+        "mehmet.kaya", "yonetici", "k", 0, False, False, "i", 0, False, frozenset()
+    )
+    (gosterge,) = depo.al_coklu([_pano.UZAK_MASAUSTU_SON_ANAHTARI])
+    bilgi = ornek["durum_bilgisi"]
+    assert _pano.uzak_masaustu_bilgisi(depo, oturum, gosterge, simdi) == bilgi
+    assert _pano.uzak_masaustu_bilgisi(depo, oturum, gosterge, simdi) == {
+        k: v for k, v in bilgi.items() if k != "sifre"
+    }
+    for sonuc in ornek["sonuclar"]["uzak_masaustu_kapat"]:
+        komut = ornek["komutlar"]["uzak_masaustu_kapat"]
+        kayit = {"id": komut["id"], "tur": komut["tur"], "durum": "iletildi", "guncellendi": 0}
+        depo.boru_hatti([["SET", _pano.KOMUT_KAYIT_ONEKI + komut["id"], json.dumps(kayit)]])
+        assert _pano.sonuclari_yaz(depo, [sonuc], simdi) == [komut["id"]]
+        (ham,) = depo.al_coklu([_pano.KOMUT_KAYIT_ONEKI + komut["id"]])
+        yazilan = json.loads(ham)
+        assert (yazilan["durum"], yazilan["mesaj"]) == (sonuc["durum"], sonuc["mesaj"])
+    # Kapatmanın yapildi sonucu bilgiyi sildi
+    assert _bilgi_ve_gosterge(depo) == [None, None]
+
+
+def test_uzak_masaustu_sitenin_409_metni():
+    hatalar = _uzak_masaustu()["site_hatalari"]
+    assert hatalar == {"uzak_masaustu_acik": _pano.UZAK_MASAUSTU_ACIK_METNI}
+    rapor = _pano.rapor_temizle(
+        {
+            **_yukle("rapor.json")["rapor"],
+            "yonetim": {
+                **_yukle("uzak-isler.json")["yonetim"],
+                "isler": _uzak_masaustu()["yonetim"]["isler"],
+                "uzak_masaustu": _uzak_masaustu()["yonetim"]["uzak_masaustu"]["acik"],
+            },
+        }
+    )
+    try:
+        _pano.komut_olustur(
+            _pano.BellekDepo(),
+            {"baglanti": "canli", "rapor": rapor},
+            {"tur": "uzak_masaustu_ac"},
+            1000,
+            {"ad": "kurucu", "rol": "yonetici"},
+        )
+    except _pano.PanoHatasi as hata:
+        assert (hata.kod, hata.hata, hata.mesaj) == (
+            409,
+            "uzak_masaustu_acik",
+            hatalar["uzak_masaustu_acik"],
+        )
+    else:
+        raise AssertionError("açıkken açma kuyruğa girdi")

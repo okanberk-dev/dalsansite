@@ -13,10 +13,11 @@
    Üstteki demo bandından rol (İzleyici / Operatör / Yönetici) ve bağlantı
    durumu (canlı / haber yok / kapatıldı) değiştirilir. Anons, hoparlör
    denemesi, olay inceleme, kalıcı saklama, teşhis, yeniden başlatma,
-   güncelleme, kamerayı yeniden bağlama ve yedek birkaç saniyede
+   güncelleme, kamerayı yeniden bağlama, yedek ve uzak masaüstü birkaç saniyede
    "Sırada -> Fabrikada -> Yapıldı" diye ilerler; hesap işleri
    kullanıcı listesini ve işlem kaydını değiştirir. Onay şifresi olarak her
-   şey kabul edilir. */
+   şey kabul edilir. Uzak masaüstünün RustDesk kimliği ve şifresi açıkça örnektir
+   (hiçbir bilgisayara bağlanmaz). */
 "use strict";
 
 (function () {
@@ -47,6 +48,8 @@
     "komut.guncelle",
     "komut.kamera_yeniden_bagla",
     "komut.yedek_al",
+    "komut.uzak_masaustu_ac",
+    "komut.uzak_masaustu_kapat",
     "ekran.tesisler",
     "ekran.kullanicilar",
     "hesap.yonet",
@@ -65,6 +68,8 @@
     "komut.guncelle": "Programı güncelleme",
     "komut.kamera_yeniden_bagla": "Kamerayı yeniden bağlama",
     "komut.yedek_al": "Veritabanı yedeği alma",
+    "komut.uzak_masaustu_ac": "Uzak masaüstünü açma",
+    "komut.uzak_masaustu_kapat": "Uzak masaüstünü kapatma",
     "ekran.tesisler": "Tesisler ekranını görme",
     "ekran.kullanicilar": "Kullanıcılar ve işlem kaydını görme",
     "hesap.yonet": "Hesap açma, rol, şifre, kapatma, silme",
@@ -82,6 +87,8 @@
         "komut.guncelle",
         "komut.kamera_yeniden_bagla",
         "komut.yedek_al",
+        "komut.uzak_masaustu_ac",
+        "komut.uzak_masaustu_kapat",
       ],
     ],
     ["Hesaplar", ["ekran.kullanicilar", "hesap.yonet"]],
@@ -91,6 +98,8 @@
   const YALNIZ_YONETICI_YETKILERI = [
     "komut.bilgisayari_yeniden_baslat",
     "komut.kamera_yeniden_bagla",
+    "komut.uzak_masaustu_ac",
+    "komut.uzak_masaustu_kapat",
     "komut.yedek_al",
   ];
   const VARSAYILAN_YETKILER = {
@@ -486,15 +495,44 @@
     "bilgisayari_yeniden_baslat",
     "kamera_yeniden_bagla",
     "yedek_al",
+    "uzak_masaustu_ac",
+    "uzak_masaustu_kapat",
   ];
   const MUDAHALE = ["anons", "ses_dene", "olay_incele", "olay_dondur"];
-  // Onay şifresi isteyenler (sunucunun ONAYLI_TURLER'i): ağır işler ve G70'in üç işi
-  const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al"]);
+  // Onay şifresi isteyenler (sunucunun ONAYLI_TURLER'i): ağır işler, G70'in üç işi ve
+  // uzak masaüstünü açma (G77)
+  const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al", "uzak_masaustu_ac"]);
+
+  /* Uzak masaüstü (G77, api/_pano.py ve DALSAN docs/19 §4.12): açılınca fabrika
+     RustDesk kimliğini ve o seferlik şifreyi verir; site şifreyi yalnız açan
+     yöneticiye bir kez gösterir. Buradaki kimlik ve şifre açıkça örnektir. En çok
+     60 dakika açık kalır. Programın metinleri tests/sozlesme/uzak-masaustu.json'daki. */
+  const UZAK_ORNEK = { kimlik: "123456789", sifre: "DemoOrnekSifre12" };
+  const UZAK_ACILDI =
+    "Uzak masaüstü açıldı; RustDesk kimliği ve şifresi yalnız sizin ekranınızda bir kez " +
+    "görünür. En çok 60 dakika açık kalır, bağlantı bitince 5 dakika sonra kapanır.";
+  const UZAK_ACIK_METNI = "Uzak masaüstü zaten açık; önce kapatın.";
+  const uzakMasaustu = { acik: false, kim: "", rol: "", bitisMs: 0, komutId: "", gosterildi: false };
+
+  function uzakMasaustuDurumu() {
+    return {
+      mumkun: true,
+      sebep: "",
+      acik: uzakMasaustu.acik,
+      kim: uzakMasaustu.acik ? uzakMasaustu.kim : "",
+      bitis: uzakMasaustu.acik ? Math.floor(uzakMasaustu.bitisMs / SN) : 0,
+    };
+  }
+
+  function uzakMasaustunuKapat() {
+    Object.assign(uzakMasaustu, { acik: false, kim: "", rol: "", bitisMs: 0, komutId: "", gosterildi: false });
+  }
 
   /* Yeni komutun yolu: Sırada (2,5 sn) -> Fabrikada (2,5 sn) -> Yapıldı.
      Yeniden başlatma ve güncelleme arada "sürüyor" der ve program bir süre
      kapanır (panoda "Fabrika programı kapatıldı"). */
   function ilerlet(simdi) {
+    if (uzakMasaustu.acik && simdi >= uzakMasaustu.bitisMs) uzakMasaustunuKapat();
     for (const k of komutlar) {
       if (k.bitti) continue;
       const yas = simdi - k.olusturulduMs;
@@ -532,6 +570,24 @@
               ? "Olay " + k.olayId + " zaten kalıcı saklamadaydı; değiştirilmedi."
               : "Olay " + k.olayId + " kalıcı saklamaya alındı; saklama süresi dolsa da fabrikada silinmez.";
           if (olay) olay.saklamada = true;
+        }
+        // Uzak masaüstü (G77): açılınca kim açtı ve en geç ne zaman kapanır; kapatma
+        // programın iki metninden birini söyler
+        if (k.tur === "uzak_masaustu_ac") {
+          Object.assign(uzakMasaustu, {
+            acik: true,
+            kim: k.kim.ad,
+            rol: k.kim.rol,
+            bitisMs: k.olusturulduMs + 5000 + 60 * DK,
+            komutId: k.id,
+            gosterildi: false,
+          });
+        }
+        if (k.tur === "uzak_masaustu_kapat") {
+          k.mesaj = uzakMasaustu.acik
+            ? "Uzak masaüstü kapatıldı; şifre artık geçersiz."
+            : "Uzak masaüstü zaten kapalıydı.";
+          uzakMasaustunuKapat();
         }
       }
     }
@@ -903,6 +959,18 @@
         guncelleme: { mumkun: true, sebep: "" },
         bilgisayar_yeniden_baslatma: { mumkun: true, sebep: "" },
         otomatik_guncelleme: "açık, her gün 04:30; son: 04:31 - Zaten son sürüm (abc1234); bir şey yapılmadı.",
+        // Uzak masaüstü (G77): şifre ve RustDesk kimliği raporda YOK
+        uzak_masaustu: uzakMasaustuDurumu(),
+        // GitHub indirme anahtarının süresi dolmak üzere (G75): Güncelle kartında sarı satır
+        anahtar_uyarisi:
+          "GitHub indirme anahtarının süresi " +
+          new Date(ACILIS + 12 * 24 * SA).toLocaleDateString("tr-TR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            timeZone: SAAT_DILIMI,
+          }) +
+          " tarihinde doluyor (12 gün kaldı); GitHub'da yenisini oluşturup Ayarlar'a yazın.",
       },
       // Bu ayın çalışma oranı (isteğe bağlı alan): ayın başından bu yana ölçülen saat
       calisma: {
@@ -1243,6 +1311,15 @@
         yoklama_yasi_sn: yoklama ? 2 : null,
       };
     }
+    // Uzak masaüstünün bilgisi yalnız açan yöneticiye, Yönetim ekranının sorgusunda;
+    // şifre bir kez (api/_pano.py uzak_masaustu_bilgisi)
+    const um = uzakMasaustu;
+    if (yonetimIster && um.acik && durum.ad === um.kim && durum.rol === "yonetici") {
+      veri.uzak_masaustu_bilgi = { komut_id: um.komutId, kimlik: UZAK_ORNEK.kimlik };
+      if (!um.gosterildi) veri.uzak_masaustu_bilgi.sifre = UZAK_ORNEK.sifre;
+      veri.uzak_masaustu_bilgi.bitis = Math.floor(um.bitisMs / SN);
+      um.gosterildi = true;
+    }
     if (sorgu.get("kare") === "1") {
       veri.kareler = {};
       if (veri.baglanti === "canli") {
@@ -1437,6 +1514,12 @@
         "Veritabanı yedeği",
         "Veritabanı yedeği alındı ve doğrulandı (0,42 GB); fabrikada siteden alınan son 3 yedek tutulur.",
       );
+    } else if (tur === "uzak_masaustu_ac") {
+      if (uzakMasaustu.acik) throw new DemoHatasi(409, "uzak_masaustu_acik", UZAK_ACIK_METNI);
+      k = komutKaydet(simdi, tur, "Uzak masaüstü aç", UZAK_ACILDI);
+    } else if (tur === "uzak_masaustu_kapat") {
+      // Sonuç metni ilerlet'te (açık mıydı)
+      k = komutKaydet(simdi, tur, "Uzak masaüstünü kapat", "");
     } else if (tur === "teshis") {
       k = komutKaydet(simdi, tur, "Teşhis", "Teşhis hazır.");
     } else {

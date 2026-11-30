@@ -163,10 +163,13 @@ def test_yetki_yalniz_yoneticinin():
     assert YETKI not in d(["komut.teshis"], "yonetici")
     assert YETKI in d([YETKI], "yonetici")
     # G70 (sahibinin kararı 29.11.2026): kamerayı yeniden bağlama ve yedek alma da
-    # yalnız yöneticiye verilebilir; bilgisayarı yeniden başlatma listede kalır
+    # yalnız yöneticiye verilebilir; bilgisayarı yeniden başlatma listede kalır. G77
+    # (30.11.2026): uzak masaüstünü açma ve kapatma da (liste sıralı)
     assert _pano.yetki_gorunumu(_pano.BellekDepo())["yalniz_yonetici"] == [
         YETKI,
         "komut.kamera_yeniden_bagla",
+        "komut.uzak_masaustu_ac",
+        "komut.uzak_masaustu_kapat",
         "komut.yedek_al",
     ]
 

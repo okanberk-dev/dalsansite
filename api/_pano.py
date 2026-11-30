@@ -139,7 +139,9 @@ EKRAN_YETKISI = {
 # sahibinin kararı 18.11.2026 (DALSAN docs/19 §4.9).
 # olay_dondur (olayı kalıcı saklamaya alır), kamera_yeniden_bagla (kameranın
 # görüntü bağlantısını yeniden açar), yedek_al (fabrikada veritabanı yedeği):
-# sahibinin kararı 29.11.2026, G70 (DALSAN docs/19 §4.11). Sıra programla aynı.
+# sahibinin kararı 29.11.2026, G70 (DALSAN docs/19 §4.11). uzak_masaustu_ac ve
+# uzak_masaustu_kapat (isteğe bağlı uzak masaüstü, RustDesk): sahibinin kararı
+# 30.11.2026, G77 (DALSAN docs/19 §4.12). Sıra programla aynı.
 KOMUT_TURLERI = (
     "anons",
     "ses_dene",
@@ -151,6 +153,8 @@ KOMUT_TURLERI = (
     "olay_dondur",
     "kamera_yeniden_bagla",
     "yedek_al",
+    "uzak_masaustu_ac",
+    "uzak_masaustu_kapat",
 )
 # Rol kapısı TEK yerde: komut türü başına gereken en az rol. KOMUT_TURLERI'ndeki
 # her tür burada olmak ZORUNDADIR; tabloda olmayan bir tür hiçbir role açılmaz
@@ -166,14 +170,26 @@ KOMUT_EN_AZ_ROL = {
     "olay_dondur": "operator",
     "kamera_yeniden_bagla": "yonetici",
     "yedek_al": "yonetici",
+    "uzak_masaustu_ac": "yonetici",
+    "uzak_masaustu_kapat": "yonetici",
 }
 # Yönetim işleri tablodan türer: ikinci bir liste elle tutulmaz.
 YONETIM_TURLERI = tuple(t for t in KOMUT_TURLERI if KOMUT_EN_AZ_ROL.get(t) == "yonetici")
 AGIR_TURLERI = ("yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat")
-# Onay şifresi isteyen işler: ağır işler ve G70'in üç işi. Üçü ağır iş DEĞİLDİR:
-# tek ağır iş kilidini almaz, saatte 3 ağır iş penceresine girmez; her birinin
-# kendi saatlik sınırı vardır (KOMUT_GRUP_SINIRLARI).
-ONAYLI_TURLER = (*AGIR_TURLERI, "olay_dondur", "kamera_yeniden_bagla", "yedek_al")
+# Onay şifresi isteyen işler: ağır işler, G70'in üç işi ve uzak masaüstünü açma
+# (G77). Bunlar ağır iş DEĞİLDİR: tek ağır iş kilidini almaz, saatte 3 ağır iş
+# penceresine girmez; her birinin kendi saatlik sınırı vardır
+# (KOMUT_GRUP_SINIRLARI). Uzak masaüstünü kapatmak şifre istemez: güvenli yöndür.
+ONAYLI_TURLER = (
+    *AGIR_TURLERI,
+    "olay_dondur",
+    "kamera_yeniden_bagla",
+    "yedek_al",
+    "uzak_masaustu_ac",
+)
+# Uzak masaüstünün iki işi (G77, DALSAN docs/19 §4.12): fabrikaya türünden başka
+# alan gitmez; açmanın sonucu tek seferlik bağlantı bilgisi taşır.
+UZAK_MASAUSTU_TURLERI = ("uzak_masaustu_ac", "uzak_masaustu_kapat")
 # Ağır işin raporda "yapılabilir mi" kapısı (yonetim bloğu, docs/19 §3.8) ve
 # komut listesinde görünen özeti.
 AGIR_KAPILARI = {
@@ -211,8 +227,8 @@ KOMUT_GOSTERILEN = 20
 # Çalınan bir şifreyle hoparlörler susturulamaz ama yağmur gibi anons da
 # yaptırılamasın. Grup başına kayan pencere (docs/19 §3.5 tablosu). Ağır
 # olmayan HER tür bir gruptadır (tests/test_uzak_isler.py kilitler): eşlemesi
-# olmayan tür sınırlanmazdı. G70'in üç işinin penceresi bir saattir; öteki
-# gruplar 5 dakika (KOMUT_SINIR_PENCERESI_SN).
+# olmayan tür sınırlanmazdı. G70'in üç işinin ve uzak masaüstünün (G77) penceresi
+# bir saattir; öteki gruplar 5 dakika (KOMUT_SINIR_PENCERESI_SN).
 KOMUT_SINIR_PENCERESI_SN = 300
 KOMUT_GRUP_SINIRLARI = {
     "ses": 10,
@@ -221,8 +237,16 @@ KOMUT_GRUP_SINIRLARI = {
     "saklama": 10,
     "kamera": 6,
     "yedek": 2,
+    "uzak_masaustu": 3,
+    "uzak_masaustu_kapat": 10,
 }
-KOMUT_GRUP_PENCERELERI = {"saklama": 3600, "kamera": 3600, "yedek": 3600}
+KOMUT_GRUP_PENCERELERI = {
+    "saklama": 3600,
+    "kamera": 3600,
+    "yedek": 3600,
+    "uzak_masaustu": 3600,
+    "uzak_masaustu_kapat": 3600,
+}
 KOMUT_GRUPLARI = {
     "anons": "ses",
     "ses_dene": "ses",
@@ -231,6 +255,8 @@ KOMUT_GRUPLARI = {
     "olay_dondur": "saklama",
     "kamera_yeniden_bagla": "kamera",
     "yedek_al": "yedek",
+    "uzak_masaustu_ac": "uzak_masaustu",
+    "uzak_masaustu_kapat": "uzak_masaustu_kapat",
 }
 # Eski ad (dış kodda kullanılmaz): ses grubunun sınırı.
 KOMUT_SINIRI = KOMUT_GRUP_SINIRLARI["ses"]
@@ -255,6 +281,27 @@ AGIR_ZAMANLAR_ANAHTARI = "dalsan:komut:agir:zamanlar"
 AGIR_PENCERE_SN = 3600
 AGIR_SINIR = 3
 AGIR_ZAMAN_TUT = 10  # pencerede saklanan damga sayısı
+
+# ---- uzak masaüstü: tek seferlik bağlantı bilgisi (G77, DALSAN docs/19 §4.12)
+# Açmanın `yapildi` sonucu RustDesk kimliğini ve o seferlik şifreyi taşır. İkisi
+# komut kaydına, işlem kaydına ve günlüğe ASLA girmez; yalnız bu anahtarda durur:
+# {kimlik, sifre, bitis, ad} (ad: isteyen hesap). Ömrü bitis - şimdi (en az 60, en
+# çok 3700 sn). İsteyen yönetici şifreyi /api/durum?yonetim=1'de bir kez alır; site
+# o anda kayıttan şifreyi siler (kimlik ve bitiş kalır).
+UZAK_MASAUSTU_ONEKI = "dalsan:uzak_masaustu:"
+# Açık oturumun şifresiz göstergesi: {komut_id, ad, alindi, son} (son: anahtarın
+# silineceği an). Rapor ve sonuç yolu bilgi anahtarını bununla bulur.
+UZAK_MASAUSTU_SON_ANAHTARI = "dalsan:uzak_masaustu_son"
+# Bağlantı bilgisinin biçimi (sözleşme: tests/sozlesme/uzak-masaustu.json)
+UZAK_MASAUSTU_KIMLIK_DESENI = re.compile(r"^[0-9]{6,12}$")
+UZAK_MASAUSTU_SIFRE_DESENI = re.compile(r"^[A-Za-z0-9]{12,32}$")
+UZAK_MASAUSTU_BITIS_EN_COK_SN = 3700  # bitiş en çok bu kadar ileride olabilir
+UZAK_MASAUSTU_SURE_EN_AZ_SN = 60
+# Rapor "kapalı" deyince bilgi silinir; ama sonuçtan önce üretilmiş bir rapor
+# (oturum açılmadan hemen önce) sonuçtan sonra gelebilir. Sonuçtan bu kadar
+# sonra gelen rapor sayılır (programın rapor isteği en çok 10 sn sürer).
+UZAK_MASAUSTU_RAPOR_PAYI_SN = 60
+UZAK_MASAUSTU_ACIK_METNI = "Uzak masaüstü zaten açık; önce kapatın."
 
 # ---- hesaplar, oturum, kilit, işlem kaydı (docs/19 §3.1-§3.3)
 AYRILMIS_ADLAR = frozenset({"kurucu", "fabrika", "sistem", "site"})
@@ -285,6 +332,8 @@ YETKILER = (
     "komut.guncelle",
     "komut.kamera_yeniden_bagla",
     "komut.yedek_al",
+    "komut.uzak_masaustu_ac",
+    "komut.uzak_masaustu_kapat",
     "ekran.tesisler",
     "ekran.kullanicilar",
     "hesap.yonet",
@@ -303,6 +352,8 @@ YETKI_ADLARI = {
     "komut.guncelle": "Programı güncelleme",
     "komut.kamera_yeniden_bagla": "Kamerayı yeniden bağlama",
     "komut.yedek_al": "Veritabanı yedeği alma",
+    "komut.uzak_masaustu_ac": "Uzak masaüstünü açma",
+    "komut.uzak_masaustu_kapat": "Uzak masaüstünü kapatma",
     "ekran.tesisler": "Tesisler ekranını görme",
     "ekran.kullanicilar": "Kullanıcılar ve işlem kaydını görme",
     "hesap.yonet": "Hesap açma, rol, şifre, kapatma, silme",
@@ -330,6 +381,8 @@ YETKI_GRUPLARI = (
             "komut.guncelle",
             "komut.kamera_yeniden_bagla",
             "komut.yedek_al",
+            "komut.uzak_masaustu_ac",
+            "komut.uzak_masaustu_kapat",
         ),
     ),
     ("Hesaplar", ("ekran.kullanicilar", "hesap.yonet")),
@@ -343,8 +396,16 @@ KILITLI_YETKILER = frozenset({"ekran.kullanicilar", "hesap.yonet"})
 # güvenlik sistemini birkaç dakika kapatır; fabrika programı da yalnız Yönetici
 # rolündeki istekle yapar. Kamerayı yeniden bağlama ve yedek alma da (sahibinin
 # kararı 29.11.2026, G70): fabrika programı ikisini de yalnız Yönetici'den kabul eder.
+# Uzak masaüstünü açma ve kapatma da (sahibinin kararı 30.11.2026, G77): fabrika
+# bilgisayarına tam masaüstü erişimi açar.
 YALNIZ_YONETICI_YETKILERI = frozenset(
-    {"komut.bilgisayari_yeniden_baslat", "komut.kamera_yeniden_bagla", "komut.yedek_al"}
+    {
+        "komut.bilgisayari_yeniden_baslat",
+        "komut.kamera_yeniden_bagla",
+        "komut.yedek_al",
+        "komut.uzak_masaustu_ac",
+        "komut.uzak_masaustu_kapat",
+    }
 )
 # /api/mudahale'nin kaba kapısı: hiçbir komut yetkisi olmayan oturum gövde
 # okunmadan 403 alır (docs/19 §3.4 sırası: yetki, sifre_degismeli'den önce).
@@ -1548,7 +1609,13 @@ def _yonetim(ham: object) -> dict:
     `otomatik_guncelleme` (19.11.2026, sahibinin onayı G46): fabrikanın Teşhis'indeki
     "Otomatik güncelleme" satırı, başlıksız ("açık, her gün 04:30; son: ..."). Program
     onu süzüp gönderir; site yine metin ve adres süzgecinden geçirir, en çok 200
-    karakter. Eski program göndermez: boş, Yönetim kartında satır çıkmaz."""
+    karakter. Eski program göndermez: boş, Yönetim kartında satır çıkmaz.
+
+    `uzak_masaustu` (30.11.2026, G77): uzak masaüstü açılabilir mi, açık mı, kim
+    açtı, en geç ne zaman kapanır (_uzak_masaustu). `anahtar_uyarisi` (30.11.2026,
+    G75): GitHub indirme anahtarının süresi dolmak üzereyse programın metni; yalnız
+    tarih ve gün taşır, otomatik güncelleme satırıyla aynı süzgeçten geçer. Eski
+    program ikisini de göndermez: kapalı ve boş döner, satır ve düğme çıkmaz."""
     ham = _sozluk(ham)
 
     def _is_kapisi(deger: object) -> dict:
@@ -1572,6 +1639,29 @@ def _yonetim(ham: object) -> dict:
         "otomatik_guncelleme": _metin(
             adres_maskele(_metin(ham.get("otomatik_guncelleme"), 400)), 200
         ),
+        "uzak_masaustu": _uzak_masaustu(ham.get("uzak_masaustu")),
+        "anahtar_uyarisi": _metin(adres_maskele(_metin(ham.get("anahtar_uyarisi"), 400)), 200),
+    }
+
+
+def _uzak_masaustu(ham: object) -> dict:
+    """Raporun `yonetim.uzak_masaustu`'su (G77, DALSAN docs/19 §4.12): {mumkun,
+    sebep, acik, kim, bitis}. Şifre ve RustDesk kimliği raporda YOKTUR; başka alan
+    geçmez. Komşu alanlar gibi alan alan süzülür: `mumkun` ve `acik` yalnız `true`
+    iken doğru (eksik ya da bozuk blok kapalı ve yapılamaz sayılır, açma düğmesi
+    çıkmaz; "açık değil" bilgiyi siler: güvenli yön), `sebep` tek satır, adres ve
+    dosya yolu maskeli, en çok 200 karakter, `kim` hesap adı değilse boş, `bitis`
+    0-10^12 arası tam sayı değilse 0."""
+    ham = _sozluk(ham)
+    kim, bitis = ham.get("kim"), ham.get("bitis")
+    if not (isinstance(bitis, int) and not isinstance(bitis, bool) and 0 <= bitis <= 10**12):
+        bitis = 0
+    return {
+        "mumkun": ham.get("mumkun") is True,
+        "sebep": _metin(adres_maskele(_metin(ham.get("sebep"), 400)), 200),
+        "acik": ham.get("acik") is True,
+        "kim": kim if kim == KURUCU_AD or _ad_gecerli_mi(kim) else "",
+        "bitis": bitis,
     }
 
 
@@ -1736,6 +1826,10 @@ def rapor_kaydet(
     eskiye); yalnız rapor `birikim` taşımıyorken ve liste boş değilken girer. İstenen
     liste aynı MGET'te okunur: rapor başına komut eklenmez.
 
+    Uzak masaüstü (30.11.2026, G77): açık oturumun göstergesi de aynı MGET'te
+    okunur; rapor oturumun açık olmadığını söylüyorsa tek seferlik bağlantı bilgisi
+    ikinci boru hattında silinir (uzak_masaustu_rapor_komutlari).
+
     Tesis taşıyan rapor (öneri 10) önce kütüğe yazılır. Ana tesis değilse panonun
     durumuna dokunmaz ve cevabı yalnız `{"filo": {"ana": false}}` olur: komut,
     kare ve fotoğraf anahtarı olmadığından program komut sormaz, görüntü
@@ -1756,6 +1850,7 @@ def rapor_kaydet(
         KARE_SECIM_ANAHTARI,
         ARSIV_IZ_ANAHTARI,  # olay arşivi: son yazılan olaylar (arsiv_komutlari)
         FOTO_ISTENEN_ANAHTARI,  # biriken ihlallerin istenen fotoğrafları
+        UZAK_MASAUSTU_SON_ANAHTARI,  # açık uzak masaüstü oturumunun göstergesi (G77)
     ]
     # Bekçi açıkken "sistemden haber yok" işareti aynı MGET'te okunur ve yalnız
     # varsa (kesintiden sonraki ilk taze rapor) silinir: düzelme, bir sonraki
@@ -1774,12 +1869,14 @@ def rapor_kaydet(
     sonuc = _mget_listesi(depo.boru_hatti(komutlar + ek_komutlar)[2], len(okunan))
     isaretler = sonuc or [None] * len(okunan)
     izleyen, komut_var, kare, ham_fotolar, kare_hepsi, ham_secim, ham_iz = isaretler[:7]
-    ham_istenen = isaretler[7]
+    ham_istenen, ham_masaustu = isaretler[7], isaretler[8]
     # Olay arşivi: yalnız olaylar değiştiyse (yeni olay, bitti, incelendi) bir boru
     # hattı daha; MGET okunamadıysa yazılmaz (iz bilinmeden yazmak çift üye bırakırdı)
     sonra = arsiv_komutlari(rapor, ham_iz, simdi) if sonuc is not None else []
-    if bekci and isaretler[8] is not None:
-        sonra += _donus_komutlari(BEKCI_UYARI_ANAHTARI, isaretler[8], simdi)
+    if bekci and isaretler[9] is not None:
+        sonra += _donus_komutlari(BEKCI_UYARI_ANAHTARI, isaretler[9], simdi)
+    # Uzak masaüstü kapandı (rapor "açık değil" diyor): tek seferlik bilgi silinir
+    sonra += uzak_masaustu_rapor_komutlari(rapor, ham_masaustu, simdi)
     if sonra:
         depo.boru_hatti(sonra)
     fotolar = foto_kimlikleri(ham_fotolar, simdi)
@@ -4282,6 +4379,8 @@ def komut_olustur(
         yuk, ozet = _dondur_komutu(rapor, istek)
     elif tur == "kamera_yeniden_bagla":
         yuk, ozet = _kamera_komutu(rapor, istek)
+    elif tur in UZAK_MASAUSTU_TURLERI:
+        yuk, ozet = _uzak_masaustu_komutu(rapor, tur)
     else:
         yuk, ozet = _yonetim_komutu(rapor, tur)
     kimlik = secrets.token_hex(8)
@@ -4333,8 +4432,14 @@ def sonuclari_yaz(depo: UpstashDepo | BellekDepo, ham: object, simdi: float) -> 
     """Fabrikanın bildirdiği sonuçlar (en çok 10). Yalnız bekleyen, iletilmiş ya
     da süren komutun sonucu yazılır; bitmiş bir komut yeniden açılmaz. Döner:
     `alinan` = yazılan ya da zaten bitmiş bulunan kimlikler (program kalıcı sonuç
-    dosyasını ancak burada görünce siler, docs/19 §3.7)."""
-    sonuclar: list[tuple[str, str, str, str]] = []
+    dosyasını ancak burada görünce siler, docs/19 §3.7).
+
+    Uzak masaüstü (G77, docs/19 §4.12): `baglanti` YALNIZ uzak_masaustu_ac'ın
+    `yapildi` sonucunda, kayıt bu sonuçla kapanırken ve biçimi tutuyorsa alınır;
+    komut kaydına girmez, ayrı anahtara konur (_uzak_masaustu_yaz). Başka türde,
+    başka durumda ya da yeniden gönderilen (zaten bitmiş) sonuçta okunmaz: şifre
+    ikinci kez gösterilmez. Kapatmanın `yapildi` sonucu bilgiyi siler."""
+    sonuclar: list[tuple[str, str, str, str, object]] = []
     for oge in _liste(ham, KOMUT_SONUC_EN_COK):
         if not isinstance(oge, dict) or not _komut_kimligi_mi(oge.get("id")):
             continue
@@ -4346,13 +4451,18 @@ def sonuclari_yaz(depo: UpstashDepo | BellekDepo, ham: object, simdi: float) -> 
                     durum,
                     _metin(adres_maskele(_metin(oge.get("mesaj"), 600)), 300),
                     _ek_temizle(oge.get("ek")),
+                    oge.get("baglanti"),
                 )
             )
     if not sonuclar:
         return []
-    kayitlar = depo.al_coklu([KOMUT_KAYIT_ONEKI + s[0] for s in sonuclar])
+    # Açık uzak masaüstünün göstergesi aynı okumada (ek istek yok)
+    *kayitlar, ham_masaustu = depo.al_coklu(
+        [KOMUT_KAYIT_ONEKI + s[0] for s in sonuclar] + [UZAK_MASAUSTU_SON_ANAHTARI]
+    )
+    masaustu = _uzak_masaustu_son(ham_masaustu)
     alinan, yazilacak, kayit_satirlari = [], [], []
-    for (kimlik, durum, mesaj, ek), ham_kayit in zip(sonuclar, kayitlar, strict=True):
+    for (kimlik, durum, mesaj, ek, baglanti), ham_kayit in zip(sonuclar, kayitlar, strict=True):
         kayit = _json_sozluk(ham_kayit)
         if kayit is None:
             alinan.append(kimlik)  # kaydı yok (süresi dolmuş): program dosyayı silebilir
@@ -4362,17 +4472,29 @@ def sonuclari_yaz(depo: UpstashDepo | BellekDepo, ham: object, simdi: float) -> 
             continue
         if kayit.get("durum") not in ("bekliyor", "iletildi", "suruyor"):
             continue
+        tur = _secim(kayit.get("tur"), KOMUT_TURLERI)
+        giris = None
+        if tur == "uzak_masaustu_ac" and durum == "yapildi":
+            giris = uzak_masaustu_baglantisi(baglanti, simdi)
+            if giris is not None:
+                # Program metne şifre ya da kimlik koymaz; koysa da kayda girmesin
+                for gizli in (giris["sifre"], giris["kimlik"]):
+                    mesaj = mesaj.replace(gizli, "(gizli)")
         kayit.update(durum=durum, mesaj=mesaj, guncellendi=int(simdi))
-        if ek and _secim(kayit.get("tur"), KOMUT_TURLERI) == "teshis":
+        if ek and tur == "teshis":
             kayit["ek"] = ek  # ek yalnız teşhis sonucunda tutulur (docs/19 §3.7)
         yazilacak.append(
             _set_komutu(KOMUT_KAYIT_ONEKI + kimlik, _kayit_metni(kayit), KOMUT_SAKLAMA_SN)
         )
         alinan.append(kimlik)
-        if (
-            durum in ("yapildi", "hata")
-            and _secim(kayit.get("tur"), KOMUT_TURLERI) in YONETIM_TURLERI
-        ):
+        ad = _kim_sakla(kayit.get("kim"))["ad"]
+        if giris is not None and ad:
+            komutlar, masaustu = _uzak_masaustu_yaz(kimlik, giris, ad, simdi, masaustu)
+            yazilacak += komutlar
+        elif tur == "uzak_masaustu_kapat" and durum == "yapildi":
+            yazilacak += _uzak_masaustu_sil(masaustu)
+            masaustu = None
+        if durum in ("yapildi", "hata") and tur in YONETIM_TURLERI:
             kayit_satirlari.append(
                 _islem_satiri(
                     simdi,
@@ -4388,6 +4510,157 @@ def sonuclari_yaz(depo: UpstashDepo | BellekDepo, ham: object, simdi: float) -> 
     for satir in kayit_satirlari:
         kayit_yaz(depo, KAYIT_ANAHTARI, satir, KAYIT_EN_COK)
     return alinan
+
+
+# ------------------------------------------- uzak masaüstü (G77, docs/19 §4.12)
+
+
+def _uzak_masaustu_komutu(rapor: dict, tur: str) -> tuple[dict, str]:
+    """uzak_masaustu_ac / uzak_masaustu_kapat (G77): yönetim açık ve iş destekli.
+    Açmada (docs/19 §3.5'in sırasıyla) fabrika "yapılabilir" demiş olmalı (değilse
+    409 yapilamaz, programın sebebiyle) ve oturum açık olmamalı (409
+    uzak_masaustu_acik); kapatmada başka kapı yok (kapatmak güvenli yöndür; zaten
+    kapalıysa program söyler). Yükte türünden başka alan yoktur: şifreyi program
+    kendisi üretir. Özetler sözleşmenin (docs/19 §3.5)."""
+    yonetim = _yonetim_kapisi(rapor, tur)
+    if tur == "uzak_masaustu_kapat":
+        return {}, "Uzak masaüstünü kapat"
+    durum = _sozluk(yonetim.get("uzak_masaustu"))
+    if durum.get("mumkun") is not True:
+        raise PanoHatasi(409, "yapilamaz", durum.get("sebep") or "Bu iş şu an yapılamıyor.")
+    if durum.get("acik") is True:
+        raise PanoHatasi(409, "uzak_masaustu_acik", UZAK_MASAUSTU_ACIK_METNI)
+    return {}, "Uzak masaüstü aç"
+
+
+def uzak_masaustu_baglantisi(ham: object, simdi: float) -> dict | None:
+    """Açma sonucunun `baglanti`'sı {kimlik, sifre, bitis}: kimlik 6-12 rakam, şifre
+    12-32 harf ya da rakam, bitiş tam sayı (epoch), geçmemiş ve en çok 3700 sn
+    ileride. Biri tutmazsa None: bilgi atılır, sonuç yine yazılır."""
+    ham = _sozluk(ham)
+    kimlik, sifre, bitis = ham.get("kimlik"), ham.get("sifre"), ham.get("bitis")
+    if (
+        not isinstance(kimlik, str)
+        or UZAK_MASAUSTU_KIMLIK_DESENI.fullmatch(kimlik) is None
+        or not isinstance(sifre, str)
+        or UZAK_MASAUSTU_SIFRE_DESENI.fullmatch(sifre) is None
+        or isinstance(bitis, bool)
+        or not isinstance(bitis, int)
+        or not simdi < bitis <= simdi + UZAK_MASAUSTU_BITIS_EN_COK_SN
+    ):
+        return None
+    return {"kimlik": kimlik, "sifre": sifre, "bitis": bitis}
+
+
+def _uzak_masaustu_son(ham: object) -> dict | None:
+    """Göstergenin değeri {komut_id, ad, alindi, son}; bozuksa None."""
+    kayit = _json_sozluk(ham)
+    if kayit is None or not _komut_kimligi_mi(kayit.get("komut_id")):
+        return None
+    ad, alindi, son = kayit.get("ad"), kayit.get("alindi"), kayit.get("son")
+    if not (ad == KURUCU_AD or _ad_gecerli_mi(ad)):
+        return None
+    if any(isinstance(d, bool) or not isinstance(d, int) for d in (alindi, son)):
+        return None
+    return {"komut_id": kayit["komut_id"], "ad": ad, "alindi": alindi, "son": son}
+
+
+def _uzak_masaustu_kaydi(ham: object) -> dict | None:
+    """Bilgi anahtarının değeri {kimlik, sifre, bitis, ad}; şifre gösterildiyse
+    `sifre` yoktur. Bozuksa None."""
+    kayit = _json_sozluk(ham)
+    if kayit is None:
+        return None
+    kimlik, bitis, ad = kayit.get("kimlik"), kayit.get("bitis"), kayit.get("ad")
+    if (
+        not isinstance(kimlik, str)
+        or UZAK_MASAUSTU_KIMLIK_DESENI.fullmatch(kimlik) is None
+        or isinstance(bitis, bool)
+        or not isinstance(bitis, int)
+        or not (ad == KURUCU_AD or _ad_gecerli_mi(ad))
+    ):
+        return None
+    temiz = {"kimlik": kimlik, "bitis": bitis, "ad": ad}
+    sifre = kayit.get("sifre")
+    if isinstance(sifre, str) and UZAK_MASAUSTU_SIFRE_DESENI.fullmatch(sifre) is not None:
+        temiz["sifre"] = sifre
+    return temiz
+
+
+def _uzak_masaustu_sil(son: dict | None) -> list[list[str]]:
+    """Bilgi anahtarını ve göstergeyi silen komut (gösterge yoksa hiçbiri)."""
+    if son is None:
+        return []
+    return [["DEL", UZAK_MASAUSTU_ONEKI + son["komut_id"], UZAK_MASAUSTU_SON_ANAHTARI]]
+
+
+def _uzak_masaustu_yaz(
+    komut_id: str, giris: dict, ad: str, simdi: float, onceki: dict | None
+) -> tuple[list[list[str]], dict]:
+    """Bağlantı bilgisini ve göstergeyi yazan komutlar; ikisinin ömrü bitis - şimdi
+    (en az 60, en çok 3700 sn). Önceki bir oturumun bilgisi kalmışsa silinir.
+    Döner: (komutlar, yeni gösterge)."""
+    simdi_sn = int(simdi)
+    sure = max(
+        UZAK_MASAUSTU_SURE_EN_AZ_SN,
+        min(UZAK_MASAUSTU_BITIS_EN_COK_SN, giris["bitis"] - simdi_sn),
+    )
+    son = {"komut_id": komut_id, "ad": ad, "alindi": simdi_sn, "son": simdi_sn + sure}
+    komutlar = []
+    if onceki is not None and onceki["komut_id"] != komut_id:
+        komutlar.append(["DEL", UZAK_MASAUSTU_ONEKI + onceki["komut_id"]])
+    bilgi = {"kimlik": giris["kimlik"], "sifre": giris["sifre"], "bitis": giris["bitis"], "ad": ad}
+    komutlar += [
+        _set_komutu(UZAK_MASAUSTU_ONEKI + komut_id, _kayit_metni(bilgi), sure),
+        _set_komutu(UZAK_MASAUSTU_SON_ANAHTARI, _kayit_metni(son), sure),
+    ]
+    return komutlar, son
+
+
+def uzak_masaustu_rapor_komutlari(rapor: dict, ham_son: object, simdi: float) -> list[list[str]]:
+    """Rapor uzak masaüstünün açık olmadığını söylüyorsa (kapandı, yönetim kapalı ya
+    da eski program) tek seferlik bilgi silinir. Oturum açılmadan hemen önce üretilen
+    rapor sonuçtan sonra gelebilir: sonuçtan sonraki ilk UZAK_MASAUSTU_RAPOR_PAYI_SN
+    içindeki "kapalı" sayılmaz. Rapor yolunun ikinci boru hattına eklenir."""
+    son = _uzak_masaustu_son(ham_son)
+    if son is None:
+        return []
+    durum = _sozluk(_sozluk(rapor.get("yonetim")).get("uzak_masaustu"))
+    if durum.get("acik") is True or simdi - son["alindi"] < UZAK_MASAUSTU_RAPOR_PAYI_SN:
+        return []
+    return _uzak_masaustu_sil(son)
+
+
+def uzak_masaustu_bilgisi(
+    depo: UpstashDepo | BellekDepo, oturum: Oturum, ham_son: object, simdi: float
+) -> dict | None:
+    """GET /api/durum?yonetim=1'in `uzak_masaustu_bilgi`'si: {komut_id, kimlik,
+    sifre?, bitis}. Yalnız uzak masaüstünü isteyen hesaba (ad aynı) ve rolü hâlâ
+    Yönetici ise; başkasına None. Şifre BİR KEZ gelir: site aynı istekte kayda
+    şifresiz hâlini yazar (ömür aynı kalır). Yazım `SET ... GET` ile tek adımdır:
+    aynı anda gelen iki istekten yalnız biri şifreyi alır. Gösterge yokken (açık
+    oturum yok) bu iş depoya hiç gitmez."""
+    son = _uzak_masaustu_son(ham_son)
+    if son is None or oturum.rol != "yonetici" or oturum.ad != son["ad"]:
+        return None
+    anahtar = UZAK_MASAUSTU_ONEKI + son["komut_id"]
+    (ham,) = depo.al_coklu([anahtar])
+    kayit = _uzak_masaustu_kaydi(ham)
+    if kayit is None or kayit["ad"] != oturum.ad:
+        return None
+    bilgi = {"komut_id": son["komut_id"], "kimlik": kayit["kimlik"], "bitis": kayit["bitis"]}
+    if "sifre" not in kayit:
+        return bilgi
+    sifresiz = _kayit_metni({k: kayit[k] for k in ("kimlik", "bitis", "ad")})
+    kalan = max(1, son["son"] - int(simdi))
+    (onceki,) = depo.boru_hatti([["SET", anahtar, sifresiz, "GET", "EX", str(kalan)]])
+    eski = _uzak_masaustu_kaydi(onceki)
+    if eski is None:
+        depo.sil(anahtar)  # arada silindi (oturum kapandı): yeniden kurulmasın
+        return None
+    if "sifre" in eski:
+        bilgi = {**bilgi, "sifre": eski["sifre"]}  # bu istek aldı: bir kez gösterilir
+    return {k: bilgi[k] for k in ("komut_id", "kimlik", "sifre", "bitis") if k in bilgi}
 
 
 def _komut_yuku(ham: object) -> dict | None:
@@ -5260,9 +5533,9 @@ def _onay_hatasi_isle(
 def onay_sifresi_dogrula(
     depo: UpstashDepo | BellekDepo, ayar: Ayar, oturum: Oturum, istek: Isleyici, sifre_ham: object
 ) -> None:
-    """Ağır işler, G70'in üç işi (ONAYLI_TURLER) ve hesap işleri işi yapanın KENDİ
-    şifresini ister (kurucuda PANO_SIFRESI). Yanlışsa 400 onay_sifresi ve kilit
-    sayaçlarına girer."""
+    """Ağır işler, G70'in üç işi, uzak masaüstünü açma (ONAYLI_TURLER) ve hesap
+    işleri işi yapanın KENDİ şifresini ister (kurucuda PANO_SIFRESI). Yanlışsa 400
+    onay_sifresi ve kilit sayaçlarına girer."""
     sifre = sifre_ham if isinstance(sifre_ham, str) else ""
     if oturum.kurucu:
         dogru = bool(ayar.pano_sifresi) and hmac.compare_digest(
@@ -5664,7 +5937,10 @@ def durum(istek: Isleyici) -> tuple[int, dict | Ikili, str | None]:
     `?filo=1` (yönetici): Tesisler ekranı açık; her tesisin özeti gelir (docs/20 §4).
     `?arsiv=1`: yalnız olay arşivi (arsiv_getir; `&bicim=csv` ile indirme).
     Oturum, panonun verisi ve kişinin son giriş zamanı (Sistem > hesap kartı;
-    kurucuda yok) tek MGET'te okunur (Kod maddesi 2)."""
+    kurucuda yok) tek MGET'te okunur (Kod maddesi 2).
+    `?yonetim=1`'de uzak masaüstünü isteyen yönetici `uzak_masaustu_bilgi`'yi alır
+    (RustDesk kimliği, bitiş; şifre yalnız bir kez: uzak_masaustu_bilgisi). Açık
+    oturumun göstergesi aynı MGET'te okunur."""
     if istek.sorgu("arsiv") == "1":
         return arsiv_getir(istek)
     ayar = ayar_oku()
@@ -5674,7 +5950,12 @@ def durum(istek: Isleyici) -> tuple[int, dict | Ikili, str | None]:
     cerez = istek.cerez_al(CEREZ_ADI)
     cozum = _cerez_coz(cerez)  # çözülemezse oturum_ve_oku zaten okumadan reddeder
     son_anahtari = SON_GIRIS_ONEKI + (cozum[0] if cozum else "")
-    oturum, okunan = oturum_ve_oku(depo, ayar, cerez, simdi, [*PANO_ANAHTARLARI, son_anahtari])
+    yonetim_sorgusu = istek.sorgu("yonetim") == "1"
+    ek = [*PANO_ANAHTARLARI, son_anahtari]
+    if yonetim_sorgusu:
+        ek.append(UZAK_MASAUSTU_SON_ANAHTARI)
+    oturum, okunan = oturum_ve_oku(depo, ayar, cerez, simdi, ek)
+    ham_masaustu = okunan.pop() if yonetim_sorgusu else None
     *okunan, son_giris = okunan
     istek.gunluk_rol = oturum.rol
     veri = pano_verisi(depo, ayar, simdi, okunan)
@@ -5701,9 +5982,13 @@ def durum(istek: Isleyici) -> tuple[int, dict | Ikili, str | None]:
         if isinstance(rapor, dict) and isinstance(rapor.get("mudahale"), dict):
             rapor["mudahale"].update(mesajlar=[], kanallar=[])
     istiyor_mudahale = istek.sorgu("mudahale") == "1" and mudahaleci
-    istiyor_yonetim = istek.sorgu("yonetim") == "1" and yonetici
+    istiyor_yonetim = yonetim_sorgusu and yonetici
     if istiyor_mudahale or istiyor_yonetim:
         veri["mudahale"] = mudahale_verisi(depo, simdi, oturum.yetkiler, izliyor=True)
+    if istiyor_yonetim:
+        bilgi = uzak_masaustu_bilgisi(depo, oturum, ham_masaustu, simdi)
+        if bilgi is not None:
+            veri["uzak_masaustu_bilgi"] = bilgi
     if istek.sorgu("kare") == "1":
         secim = kare_secimi_coz(istek.sorgu("kameralar"))
         if secim is None and istek.sorgu_var("kameralar") and not istek.sorgu("kameralar"):
@@ -5931,8 +6216,9 @@ def _durum_degistiren(
 def mudahale(istek: Isleyici) -> tuple[int, dict, str | None]:
     """POST /api/mudahale - anons, ses_dene, olay_incele, olay_dondur (operatör+);
     teshis, yeniden_baslat, guncelle, bilgisayari_yeniden_baslat,
-    kamera_yeniden_bagla, yedek_al (yönetici). Ağır işler ve G70'in üç işi
-    (ONAYLI_TURLER) onay şifresi ister."""
+    kamera_yeniden_bagla, yedek_al, uzak_masaustu_ac, uzak_masaustu_kapat
+    (yönetici). Ağır işler, G70'in üç işi ve uzak masaüstünü açma (ONAYLI_TURLER)
+    onay şifresi ister; uzak masaüstünü kapatma istemez."""
     # Kaba kapı: hiç komut yetkisi olmayan oturum gövde okunmadan 403 alır
     # (sıra docs/19 §3.4). İşe özgü yetki gövde okununca aşağıda denetlenir.
     ayar, simdi, oturum, govde = _durum_degistiren(istek, MUDAHALE_YETKILERI, "müdahale")

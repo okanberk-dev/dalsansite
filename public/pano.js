@@ -101,7 +101,8 @@ function panoyuBaslat() {
   const SISTEM_ALTI = ["yonetim", "kullanicilar", "tesisler"];
   // api/_pano.py MUDAHALE_ISLERI / YONETIM_TURLERI / AGIR_TURLERI / ONAYLI_TURLER'in
   // aynısı (tests/test_uzak_isler.py karşılaştırır). G70 (29.11.2026): olay_dondur,
-  // kamera_yeniden_bagla, yedek_al.
+  // kamera_yeniden_bagla, yedek_al. G77 (30.11.2026): uzak_masaustu_ac,
+  // uzak_masaustu_kapat (tests/test_uzak_masaustu.py).
   const MUDAHALE_TURLERI = ["anons", "ses_dene", "olay_incele", "olay_dondur"];
   const YONETIM_TURLERI = [
     "teshis",
@@ -110,11 +111,14 @@ function panoyuBaslat() {
     "bilgisayari_yeniden_baslat",
     "kamera_yeniden_bagla",
     "yedek_al",
+    "uzak_masaustu_ac",
+    "uzak_masaustu_kapat",
   ];
   // Ağır işler: aynı anda tek, saatte en çok 3 (docs/19 §3.5)
   const AGIR_TURLERI = ["yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat"];
-  // Onay şifresi isteyenler: ağır işler ve G70'in üç işi (üçü ağır iş değildir)
-  const ONAYLI_TURLER = AGIR_TURLERI.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al"]);
+  // Onay şifresi isteyenler: ağır işler, G70'in üç işi ve uzak masaüstünü açma (G77;
+  // bunlar ağır iş değildir). Uzak masaüstünü kapatmak şifre istemez.
+  const ONAYLI_TURLER = AGIR_TURLERI.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al", "uzak_masaustu_ac"]);
   const INCELE_BEKLEME_MS = 3 * 60 * 1000; // sonuç bu süre gelmezse düğmeler geri gelir
 
   // Komutun türe göre durum etiketi ve rozet sınıfı (docs/19 §3.6, O10).
@@ -129,6 +133,8 @@ function panoyuBaslat() {
     olay_dondur: "i-kilit",
     kamera_yeniden_bagla: "i-yenile",
     yedek_al: "i-kopyala",
+    uzak_masaustu_ac: "i-masaustu",
+    uzak_masaustu_kapat: "i-masaustu",
   };
   const ILETILDI_ETIKETI = {
     anons: "Çalınıyor",
@@ -138,6 +144,8 @@ function panoyuBaslat() {
     olay_dondur: "Fabrikada",
     kamera_yeniden_bagla: "Bağlanıyor",
     yedek_al: "Yedekleniyor",
+    uzak_masaustu_ac: "Açılıyor",
+    uzak_masaustu_kapat: "Kapatılıyor",
   };
   const SURUYOR_ETIKETI = {
     yeniden_baslat: "Yeniden başlatılıyor",
@@ -249,6 +257,10 @@ function panoyuBaslat() {
   let oturumDustu = false; // pano açıkken oturum düştü: giriş ekranı bunu söyler
   let ikiAdimKurulum = null; // {ad, sir, uri}: iki adımın kurulumu sürüyor (yalnız bu sekmede)
   let ikiAdimAsamasi = null; // null | "sifre" (açmak için şifre) | "kapat"
+  // Uzak masaüstünün tek seferlik bilgisi {komut_id, kimlik, sifre, bitis} (G77): YALNIZ
+  // bu değişkende ve kutunun metninde durur; tarayıcı deposuna, adrese, günlüğe
+  // yazılmaz. "Kutuyu kapat", oturumun kapanması ve bitiş onu siler.
+  let uzakBilgi = null;
   let onizleme = false; // önizleme yayını mı
   let hesapVerisi = null; // GET /api/hesap (kullanıcılar + işlem kaydı)
   let hesapIstekSuruyor = false;
@@ -3315,6 +3327,9 @@ function panoyuBaslat() {
     } else if (!$("yedek-onayi").hidden) {
       $("yedek-dugmesi").focus();
       yedekOnayiniKapat();
+    } else if (!$("uzak-masaustu-onayi").hidden) {
+      $("uzak-masaustu-dugmesi").focus();
+      uzakMasaustuOnayiniKapat();
     } else if (acikHesap && hesapVerisi) {
       const ad = acikHesap;
       acikHesap = null;
@@ -3780,12 +3795,121 @@ function panoyuBaslat() {
     // Otomatik güncellemenin ayarı ve son sonucu (19.11.2026, G46): programın
     // gönderdiği metin, sitede süzülmüş; eski program göndermez, satır çıkmaz
     sebepGoster("guncelle-otomatik", otomatikGuncellemeMetni(acik, y));
+    // GitHub indirme anahtarının süresi dolmak üzere (30.11.2026, G75): programın
+    // metni, sarı satır; uyarı yokken alan gelmez, satır çıkmaz
+    sebepGoster("guncelle-anahtar", anahtarUyarisiMetni(acik, y));
     $("islem-notu").hidden = !hal.agir;
     if (!yenidenVar) yenidenOnayiniKapat();
     if (!guncelleVar) guncelleOnayiniKapat();
     if (!bilgisayarVar) bilgisayarOnayiniKapat();
     if (!yedekVar) yedekOnayiniKapat();
+    // Uzak masaüstü (30.11.2026, G77): yalnız yetkisi olana (Yönetici) görünür; ağır iş
+    // değildir. Açma şifreli onayla, kapatma (yalnız açıkken) çift dokunuşla gider.
+    // Eski program iki işi bilmez: düğme kapalı, sebebi kartta.
+    const umAcYetkili = yetkili("komut.uzak_masaustu_ac");
+    const umKapatYetkili = yetkili("komut.uzak_masaustu_kapat");
+    const um = uzakMasaustuHali(acik, y, umAcYetkili, umKapatYetkili);
+    $("uzak-masaustu-karti").hidden = !umAcYetkili && !umKapatYetkili;
+    sebepGoster("uzak-masaustu-durumu", um.metin);
+    if (!um.ac) uzakMasaustuOnayiniKapat();
+    $("uzak-masaustu-dugmesi").hidden = !umAcYetkili || um.oturum || !$("uzak-masaustu-onayi").hidden;
+    $("uzak-masaustu-dugmesi").disabled = !um.ac;
+    $("uzak-masaustu-kapat-kutusu").hidden = !um.kapat;
+    uzakBilgiCiz(veri);
     yonetimKomutlariCiz(veri);
+  }
+
+  function anahtarUyarisiMetni(acik, y) {
+    return acik && y && typeof y.anahtar_uyarisi === "string" ? y.anahtar_uyarisi : "";
+  }
+
+  /* Bitiş anı (epoch saniye) ekranda "SS:DD", panonun öteki saatleri gibi fabrikanın
+     saatiyle; 0 ya da yoksa boş. */
+  function epochSaati(sn) {
+    return typeof sn === "number" && sn > 0 ? saatMetni(new Date(sn * 1000).toISOString()) : "";
+  }
+
+  /* Uzak masaüstü kartının hali (G77, docs/19 §4.12): durum satırı ("Kapalı" /
+     "Açık: ad, en geç SS:DD" / yapılamama sebebi / eski programın sebebi), açma
+     düğmesi açık mı, kapatma düğmesi görünür mü, oturum açık mı. Raporun
+     yonetim.uzak_masaustu'su şifre ve RustDesk kimliği taşımaz. */
+  function uzakMasaustuHali(acik, y, acYetkili, kapatYetkili) {
+    const kapali = { metin: "", ac: false, kapat: false, oturum: false };
+    if (!acik || !y) return kapali;
+    const isler = y.isler || [];
+    const um = y.uzak_masaustu || {};
+    if (!isler.includes("uzak_masaustu_ac") || !isler.includes("uzak_masaustu_kapat")) {
+      return { ...kapali, metin: "Fabrika programı bu işi bilmiyor; programı güncelleyin." };
+    }
+    if (um.acik) {
+      const saat = epochSaati(um.bitis);
+      return {
+        metin: "Açık" + (um.kim ? ": " + um.kim : "") + (saat ? ", en geç " + saat : ""),
+        ac: false,
+        kapat: !!kapatYetkili,
+        oturum: true,
+      };
+    }
+    if (!um.mumkun) return { ...kapali, metin: um.sebep || "Şu an açılamıyor." };
+    return { ...kapali, metin: "Kapalı", ac: !!acYetkili };
+  }
+
+  function uzakMasaustuOnayiniKapat() {
+    // Açık değilken dokunulmaz: oturum açıkken gizli duran Aç düğmesi geri gelmesin
+    if ($("uzak-masaustu-onayi").hidden) return;
+    const icinde = $("uzak-masaustu-onayi").contains(document.activeElement);
+    $("uzak-masaustu-onayi").hidden = true;
+    $("uzak-masaustu-dugmesi").hidden = false;
+    if (icinde) $("uzak-masaustu-dugmesi").focus();
+    $("uzak-masaustu-sifre").value = "";
+    $("uzak-masaustu-sifre").removeAttribute("aria-invalid");
+  }
+
+  /* /api/durum?yonetim=1'in uzak_masaustu_bilgi'si: şifre (yalnız bir kez gelir)
+     bellekteki değişkene alınır ve cevaptan silinir, sonVeri'de durmaz. Yönetim
+     sorgusunun cevabında bu oturumun bilgisi yoksa oturum kapanmış ya da yenisi
+     açılmıştır: eski şifre geçersizdir, kutu kapanır. */
+  function uzakBilgiyiAyir(veri, yonetimSorgusu) {
+    const b = veri.uzak_masaustu_bilgi;
+    if (b && typeof b.sifre === "string" && b.sifre) {
+      uzakBilgi = { komut_id: b.komut_id, kimlik: b.kimlik, sifre: b.sifre, bitis: b.bitis };
+      delete b.sifre;
+    } else if (yonetimSorgusu && uzakBilgi && (!b || b.komut_id !== uzakBilgi.komut_id)) {
+      uzakBilgiyiKapat();
+    }
+  }
+
+  /* Bilgi kutusu: şifre bellekteyse RustDesk kimliği ve şifre (yalnız textContent),
+     Kopyala düğmeleri ve bitiş. Şifre daha önce gösterildiyse (sayfa yenilendi ya
+     da kutu kapatıldı) yalnız kimlik satırı. */
+  function uzakBilgiCiz(veri) {
+    if (uzakBilgi && !(uzakBilgi.bitis * 1000 > simdiMs())) uzakBilgiyiKapat();
+    const yeni = !!uzakBilgi && $("uzak-bilgi").hidden;
+    if (uzakBilgi) {
+      yaz($("uzak-bilgi-kimlik"), uzakBilgi.kimlik);
+      yaz($("uzak-bilgi-sifre"), uzakBilgi.sifre);
+      yaz($("uzak-bilgi-bitis"), "En geç " + epochSaati(uzakBilgi.bitis) + " kapanır.");
+    }
+    $("uzak-bilgi").hidden = !uzakBilgi;
+    if (yeni) duyur("Uzak masaüstü açıldı; RustDesk kimliği ve şifresi Yönetim'deki kartta.");
+    const b = veri.uzak_masaustu_bilgi;
+    const kimlik =
+      !uzakBilgi && b && b.kimlik
+        ? "RustDesk kimliği: " + b.kimlik + ". Şifre bir kez gösterildi; gerekirse kapatıp yeniden açın."
+        : "";
+    sebepGoster("uzak-masaustu-kimligi", kimlik);
+  }
+
+  function uzakBilgiyiKapat() {
+    uzakBilgi = null;
+    for (const kimlik of ["uzak-bilgi-kimlik", "uzak-bilgi-sifre", "uzak-bilgi-bitis"]) {
+      $(kimlik).textContent = "";
+    }
+    kopyaDugmesiniSifirla($("uzak-bilgi-kimlik-kopyala"));
+    kopyaDugmesiniSifirla($("uzak-bilgi-sifre-kopyala"));
+    const icinde = $("uzak-bilgi").contains(document.activeElement);
+    $("uzak-bilgi").hidden = true;
+    if (icinde) $("uzak-masaustu-baslik").focus();
   }
 
   function yenidenOnayiniKapat() {
@@ -3848,6 +3972,7 @@ function panoyuBaslat() {
       yenidenOnayiniKapat();
       bilgisayarOnayiniKapat();
       yedekOnayiniKapat();
+      uzakMasaustuOnayiniKapat();
       $(hataKimlik).textContent = "";
       kapat.onayi.hidden = false;
       ac.hidden = true;
@@ -3917,6 +4042,44 @@ function panoyuBaslat() {
     "yedek-hatasi",
     "yedek_al"
   );
+  // Uzak masaüstünü aç (G77): onay şifresiyle; sonuç birkaç saniye ile 2 dakika
+  // arasında gelir, kimlik ve şifre Yönetim ekranının tazelemesiyle (?yonetim=1) gelir
+  agirOnay(
+    $("uzak-masaustu-dugmesi"),
+    { onayi: $("uzak-masaustu-onayi"), vazgec: $("uzak-masaustu-vazgec"), gonder: $("uzak-masaustu-gonder") },
+    "uzak-masaustu-sifre",
+    "uzak-masaustu-hatasi",
+    "uzak_masaustu_ac"
+  );
+
+  /* Uzak masaüstünü kapat (G77): şifresiz (güvenli yön), çift dokunuşla: ilki sorar,
+     ikincisi gönderir. Kapanınca şifre fabrikada geçersizdir. */
+  $("uzak-masaustu-kapat").addEventListener("click", async function () {
+    const dugme = this;
+    $("uzak-masaustu-kapat-hatasi").textContent = "";
+    if (!ciftDokunus(dugme, "Kapatılsın mı?", $("uzak-masaustu-kapat-kutusu"))) return;
+    dugme.disabled = true;
+    try {
+      await mudahaleGonder({ tur: "uzak_masaustu_kapat" });
+      setTimeout(yukle, 1500);
+    } catch (hata) {
+      $("uzak-masaustu-kapat-hatasi").textContent = hata.message;
+    } finally {
+      dugme.disabled = false;
+    }
+  });
+
+  $("uzak-bilgi-kimlik-kopyala").addEventListener("click", function () {
+    metniKopyala("uzak-bilgi-kimlik", this);
+  });
+  $("uzak-bilgi-sifre-kopyala").addEventListener("click", function () {
+    metniKopyala("uzak-bilgi-sifre", this);
+  });
+  // Kutu kapatılınca şifre bellekten ve sayfadan silinir; kimlik satırı kalır
+  $("uzak-bilgi-kapat").addEventListener("click", function () {
+    uzakBilgiyiKapat();
+    if (sonVeri) yonetimiCiz(sonVeri);
+  });
 
   // -------------------------------------------------------------- kullanıcılar
 
@@ -4988,6 +5151,8 @@ function panoyuBaslat() {
       }
       if (surumuDenetle(veri.surum)) return;
       saatFarkiMs = Date.parse(veri.sunucu_zamani) - Date.now();
+      // Uzak masaüstünün şifresi sonVeri'ye girmez: yalnız uzakBilgi'de durur (G77)
+      uzakBilgiyiAyir(veri, adres === "/api/durum?yonetim=1");
       sonVeri = veri;
       oturum = veri.oturum || null;
       onizleme = !!veri.onizleme;
