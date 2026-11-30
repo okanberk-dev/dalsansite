@@ -792,7 +792,8 @@ program imzası ya da `nonce`'u tutmayan cevaptaki komutu yürütmez.
   Site `mesaj`'ı tek satıra indirir; `ek`'teki denetim karakterlerini atar, kalan
   `xxx://` adreslerini "(adres)" yapar ve 8192 bayta keser. Yalnız
   `uzak_masaustu_ac`'ın `yapildi` sonucu `baglanti: {kimlik: 6-12 rakam, sifre:
-  12-32 harf ya da rakam, bitis: epoch, en çok 3700 sn ileride}` taşır; biçimi
+  12-32 harf ya da rakam, bitis: epoch, en çok 4000 sn ileride: oturum 3600 + programın
+  payı 60 + imzanın 300 sn saat farkı}` taşır; biçimi
   tutmayan bağlantı atılır (sonuç yine yazılır), başka türde, başka durumda ya da
   zaten bitmiş komutun yeniden gelen sonucunda okunmaz.
 

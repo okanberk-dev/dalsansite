@@ -295,7 +295,12 @@ UZAK_MASAUSTU_SON_ANAHTARI = "dalsan:uzak_masaustu_son"
 # Bağlantı bilgisinin biçimi (sözleşme: tests/sozlesme/uzak-masaustu.json)
 UZAK_MASAUSTU_KIMLIK_DESENI = re.compile(r"^[0-9]{6,12}$")
 UZAK_MASAUSTU_SIFRE_DESENI = re.compile(r"^[A-Za-z0-9]{12,32}$")
-UZAK_MASAUSTU_BITIS_EN_COK_SN = 3700  # bitiş en çok bu kadar ileride olabilir
+# Bitiş en çok bu kadar ileride olabilir: oturum 3600 + programın açılış payı 60 +
+# imzanın kabul ettiği saat farkı (ZAMAN_TOLERANSI_SN, 300) ve yuvarlama. Fabrikanın
+# saati biraz ileride olsa da şifre reddedilmesin (yoksa hiç gösterilmez).
+UZAK_MASAUSTU_BITIS_EN_COK_SN = 4000
+# Bilgi anahtarının ömrü yine en çok bu kadardır (bitis - şimdi, en az 60)
+UZAK_MASAUSTU_OMUR_EN_COK_SN = 3700
 UZAK_MASAUSTU_SURE_EN_AZ_SN = 60
 # Rapor "kapalı" deyince bilgi silinir; ama sonuçtan önce üretilmiş bir rapor
 # (oturum açılmadan hemen önce) sonuçtan sonra gelebilir. Sonuçtan bu kadar
@@ -4535,7 +4540,7 @@ def _uzak_masaustu_komutu(rapor: dict, tur: str) -> tuple[dict, str]:
 
 def uzak_masaustu_baglantisi(ham: object, simdi: float) -> dict | None:
     """Açma sonucunun `baglanti`'sı {kimlik, sifre, bitis}: kimlik 6-12 rakam, şifre
-    12-32 harf ya da rakam, bitiş tam sayı (epoch), geçmemiş ve en çok 3700 sn
+    12-32 harf ya da rakam, bitiş tam sayı (epoch), geçmemiş ve en çok 4000 sn
     ileride. Biri tutmazsa None: bilgi atılır, sonuç yine yazılır."""
     ham = _sozluk(ham)
     kimlik, sifre, bitis = ham.get("kimlik"), ham.get("sifre"), ham.get("bitis")
@@ -4603,7 +4608,7 @@ def _uzak_masaustu_yaz(
     simdi_sn = int(simdi)
     sure = max(
         UZAK_MASAUSTU_SURE_EN_AZ_SN,
-        min(UZAK_MASAUSTU_BITIS_EN_COK_SN, giris["bitis"] - simdi_sn),
+        min(UZAK_MASAUSTU_OMUR_EN_COK_SN, giris["bitis"] - simdi_sn),
     )
     son = {"komut_id": komut_id, "ad": ad, "alindi": simdi_sn, "son": simdi_sn + sure}
     komutlar = []
@@ -4631,6 +4636,19 @@ def uzak_masaustu_rapor_komutlari(rapor: dict, ham_son: object, simdi: float) ->
     return _uzak_masaustu_sil(son)
 
 
+def _gizli_oku(oku: Callable[[], list[object]]) -> list[object]:
+    """Şifreyi taşıyan değeri okuyan depo çağrısı. Ortak depo hata metinleri bozuk
+    cevabın ilk 200 karakterini taşır ve site onları günlüğe yazar (`Depo hatası:
+    ...`); burada cevap şifreyi ve kimliği taşıyabilir. Hata içeriksiz yeniden
+    kurulur, öncekine zincirlenmez (günlüğe şifre girmez, docs/19 §4.12)."""
+    try:
+        return oku()
+    except DepoHatasi:
+        raise DepoHatasi(
+            "Upstash uzak masaüstü bilgisini okurken beklenmeyen cevap verdi (içerik gizli)"
+        ) from None
+
+
 def uzak_masaustu_bilgisi(
     depo: UpstashDepo | BellekDepo, oturum: Oturum, ham_son: object, simdi: float
 ) -> dict | None:
@@ -4644,7 +4662,7 @@ def uzak_masaustu_bilgisi(
     if son is None or oturum.rol != "yonetici" or oturum.ad != son["ad"]:
         return None
     anahtar = UZAK_MASAUSTU_ONEKI + son["komut_id"]
-    (ham,) = depo.al_coklu([anahtar])
+    (ham,) = _gizli_oku(lambda: depo.al_coklu([anahtar]))
     kayit = _uzak_masaustu_kaydi(ham)
     if kayit is None or kayit["ad"] != oturum.ad:
         return None
@@ -4653,7 +4671,9 @@ def uzak_masaustu_bilgisi(
         return bilgi
     sifresiz = _kayit_metni({k: kayit[k] for k in ("kimlik", "bitis", "ad")})
     kalan = max(1, son["son"] - int(simdi))
-    (onceki,) = depo.boru_hatti([["SET", anahtar, sifresiz, "GET", "EX", str(kalan)]])
+    (onceki,) = _gizli_oku(
+        lambda: depo.boru_hatti([["SET", anahtar, sifresiz, "GET", "EX", str(kalan)]])
+    )
     eski = _uzak_masaustu_kaydi(onceki)
     if eski is None:
         depo.sil(anahtar)  # arada silindi (oturum kapandı): yeniden kurulmasın

@@ -110,7 +110,7 @@
   "baglanti_bicimi": {
     "kimlik": "^[0-9]{6,12}$",
     "sifre": "^[A-Za-z0-9]{12,32}$",
-    "bitis_en_cok_sn": 3700
+    "bitis_en_cok_sn": 4000
   },
   "sonuclar": {
     "uzak_masaustu_ac": [

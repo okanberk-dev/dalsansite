@@ -381,7 +381,7 @@ BOZUK_BAGLANTILAR = [
     {**BAGLANTI, "bitis": True},
     {**BAGLANTI, "bitis": float(T0 + 3600)},
     {**BAGLANTI, "bitis": T0},  # geçmiş (şimdi)
-    {**BAGLANTI, "bitis": T0 + 3701},  # 3700 sn'den ileri
+    {**BAGLANTI, "bitis": T0 + 4001},  # 4000 sn'den ileri (saat farkı payı dahil)
 ]
 
 
@@ -1232,3 +1232,54 @@ def test_demo_uzak_masaustunu_sunucu_gibi_yurutur():
     # Operatör (iki adımsız örnek hesap) iki işi de yapamaz
     assert sonuc["giris"] == 200
     assert sonuc["operator"] == [[403, "yetki"], [403, "yetki"]]
+
+
+def test_fabrikanin_saati_imza_payi_kadar_ileride_olsa_da_baglanti_alinir():
+    """Program bitişi kendi saatiyle yazar: açılış + 3600 sn, en çok isteğin 60 sn
+    sonrasına kadar. İmza fabrikanın saati 300 sn'ye kadar ileride olsa da kabul
+    edilir (ZAMAN_TOLERANSI_SN); bağlantı bilgisi de kabul edilmeli, yoksa şifre
+    hiç gösterilmez. Bilginin ömrü yine en çok 3700 sn'dir."""
+    simdi = 1_800_000_000
+    en_gec = simdi + 3600 + 60 + _pano.ZAMAN_TOLERANSI_SN
+    giris = {"kimlik": "123456789", "sifre": "Ab3dEf6hJk9mNp2q", "bitis": en_gec}
+    assert _pano.uzak_masaustu_baglantisi(giris, simdi) == giris
+    assert _pano.uzak_masaustu_baglantisi({**giris, "bitis": en_gec + 41}, simdi) is None
+    komutlar, _ = _pano._uzak_masaustu_yaz("a" * 16, giris, "ali.veli", simdi, None)
+    omurler = [int(k[k.index("EX") + 1]) for k in komutlar if k[0] == "SET"]
+    assert omurler == [3700, 3700]
+
+
+class _BozukUpstash(_pano.UpstashDepo):
+    """Upstash'in beklenmedik cevabı: tek seferlik okumada değer cevapta durur."""
+
+    def __init__(self, mget, boru):
+        super().__init__("https://upstash.example", "jeton")
+        self._mget, self._boru = mget, boru
+
+    def _istek(self, yol, govde):
+        return self._boru if yol == "/pipeline" else self._mget
+
+
+@pytest.mark.parametrize("bozukluk", ["mget_liste_degil", "boru_eksik", "boru_ogesi_bozuk"])
+def test_depo_hatasi_metnine_sifre_ve_kimlik_girmez(bozukluk):
+    """Site depo hatasını Vercel'in günlüğüne yazar (`Depo hatası: ...`). Ortak hata
+    metinleri cevabın ilk 200 karakterini taşır; şifreyi okuyan tek yerde Upstash
+    bozuk cevap verirse kayıt (şifre ve kimlik) günlüğe girerdi. O yerde hata
+    metni içeriksiz yeniden kurulur."""
+    depo, _, komut_id = _acik_oturum()
+    (gosterge,) = depo.al_coklu([_pano.UZAK_MASAUSTU_SON_ANAHTARI])
+    (bilgi,) = depo.al_coklu([_bilgi_anahtari(komut_id)])
+    assert BAGLANTI["sifre"] in bilgi
+    mget = {"result": [bilgi]}
+    boru = [{"result": bilgi}]
+    if bozukluk == "mget_liste_degil":
+        mget = {"result": bilgi}
+    elif bozukluk == "boru_eksik":
+        boru = [{"result": bilgi}, {"result": "OK"}]
+    else:
+        boru = [bilgi]
+    with pytest.raises(_pano.DepoHatasi) as e:
+        _pano.uzak_masaustu_bilgisi(_BozukUpstash(mget, boru), _oturum(), gosterge, T0)
+    for gizli in (BAGLANTI["sifre"], BAGLANTI["kimlik"]):
+        assert gizli not in str(e.value)
+        assert e.value.__suppress_context__ or gizli not in str(e.value.__context__)
