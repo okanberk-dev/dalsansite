@@ -81,6 +81,9 @@ def test_eski_rapor_guvenli_varsayilanlara_duser():
         # 30.11.2026: uzak masaüstü kapalı ve yapılamaz (G77), anahtar uyarısı yok (G75)
         "uzak_masaustu": {"mumkun": False, "sebep": "", "acik": False, "kim": "", "bitis": 0},
         "anahtar_uyarisi": "",
+        # 02.12.2026: sürüm seçimi yok (G79): ekranda sürüm listesi çıkmaz
+        "surum_secimi": False,
+        "surumler": [],
     }
 
 
@@ -180,6 +183,9 @@ def test_bilgisayar_yonetim_ornegi_temizlenince_aynen_kalir():
         "otomatik_guncelleme": "",
         "uzak_masaustu": {"mumkun": False, "sebep": "", "acik": False, "kim": "", "bitis": 0},
         "anahtar_uyarisi": "",
+        # ve sürüm seçimini (02.12.2026, G79): yok, liste boş
+        "surum_secimi": False,
+        "surumler": [],
     }
 
 
@@ -246,7 +252,9 @@ def test_otomatik_guncelleme_satiri_suzgecten_bozulmadan_gecer():
         # Bu örneklerin programı uzak masaüstü bloğunu ve anahtar uyarısını
         # göndermez (30.11.2026): kapalı ve boş eklenir, öteki alanlar aynen
         kapali = {"mumkun": False, "sebep": "", "acik": False, "kim": "", "bitis": 0}
-        assert temiz == {**yonetim, "uzak_masaustu": kapali, "anahtar_uyarisi": ""}, ad
+        # Sürüm seçimini de (02.12.2026, G79): yok, liste boş
+        bos = {"anahtar_uyarisi": "", "surum_secimi": False, "surumler": []}
+        assert temiz == {**yonetim, "uzak_masaustu": kapali, **bos}, ad
 
 
 def test_eski_programin_yonetimi_otomatik_guncelleme_satirini_bos_sayar():
@@ -607,3 +615,96 @@ def test_uzak_masaustu_sitenin_409_metni():
         )
     else:
         raise AssertionError("açıkken açma kuyruğa girdi")
+
+
+# ------------------------------------------- sürüm seçerek kurma (G79, DALSAN docs/19 §5.3a)
+
+
+def _surum_ornegi() -> dict:
+    return _yukle("surum-secimi.json")
+
+
+def _surum_raporu(yonetim: dict | None = None) -> dict:
+    ornek = _surum_ornegi()["yonetim"]
+    blok = {
+        **ornek,
+        "isler": list(_pano.YONETIM_TURLERI),
+        "yeniden_baslatma": {"mumkun": True, "sebep": ""},
+        **(yonetim or {}),
+    }
+    return {"yonetim": _pano._yonetim(blok)}
+
+
+def test_surum_listesi_degismeden_gecer():
+    ornek = _surum_ornegi()["yonetim"]
+    temiz = _pano._yonetim(ornek)
+    assert temiz["surum_secimi"] is True
+    assert temiz["surumler"] == ornek["surumler"]
+
+
+def test_bozuk_surum_satirlari_atlanir():
+    satir = _surum_ornegi()["yonetim"]["surumler"][0]
+    temiz = _pano._yonetim(
+        {
+            "surumler": [
+                {**satir, "secim": "../../x/y/z1"},
+                {**satir, "secim": "C3D4E5F6A7B8"},
+                {**satir, "calistirma": True},
+                {**satir, "kurulu": "evet", "tarih": "dün"},
+                "metin",
+            ]
+            + [satir] * 12
+        }
+    )
+    # Sınır ham listeye uygulanır: ilk 10 öğeden biçimi tutanlar kalır
+    assert temiz["surumler"][0] == {**satir, "kurulu": False, "tarih": ""}
+    assert len(temiz["surumler"]) == 6
+    assert len(_pano._yonetim({"surumler": [satir] * 12})["surumler"]) == 10
+
+
+def test_secilen_surum_komutu_sozlesmedeki_yukle_ayni():
+    """Sitenin kuyruğa koyduğu ve teslim ettiği komut örnekle aynı alanları taşır."""
+    ornek = _surum_ornegi()
+    yuk, ozet = _pano._yonetim_komutu(
+        _surum_raporu(), "guncelle", {"surum_secimi": ornek["komut"]["surum_secimi"]}
+    )
+    assert yuk == {"surum_secimi": ornek["komut"]["surum_secimi"]}
+    assert ozet == "Güncelleme (sürüm 0f1e2d3)"
+    yuk, ozet = _pano._yonetim_komutu(_surum_raporu(), "guncelle", {})
+    assert (yuk, ozet) == ({}, "Güncelleme")
+    beklenen = {k: v for k, v in ornek["komut"].items() if k != "kalan_sn"}
+    assert _pano._komut_yuku(json.dumps(ornek["komut"])) == beklenen
+    en_son = {k: v for k, v in ornek["en_son"].items() if k != "kalan_sn"}
+    assert _pano._komut_yuku(json.dumps(ornek["en_son"])) == en_son
+    for giris in ornek["reddedilenler"]:
+        yuk = _pano._komut_yuku(json.dumps(giris["komut"]))
+        assert yuk is not None and "surum_secimi" not in yuk, giris
+
+
+def test_secilen_surum_kapilari():
+    """Seçim yalnız seçimi okuyan programa ve listedeki kurulabilir sürüme gider."""
+    import pytest
+
+    rapor = _surum_raporu()
+    for secim, kod in (
+        ("a8271dd2b765", "surum_kurulu"),
+        ("b2c3d4e5f6a7", "surum_bozuk"),
+        ("9a07ffa1b2c3", "surum_secilemez"),
+        ("dddddddddddd", "surum_yok"),
+        ("../../x/y/z1", "surum"),
+        (180, "surum"),
+    ):
+        with pytest.raises(_pano.PanoHatasi) as hata:
+            _pano._yonetim_komutu(rapor, "guncelle", {"surum_secimi": secim})
+        assert hata.value.hata == kod, secim
+    bilmeyen = _surum_raporu({"surum_secimi": False})
+    with pytest.raises(_pano.PanoHatasi) as hata:
+        _pano._yonetim_komutu(bilmeyen, "guncelle", {"surum_secimi": "0f1e2d3c4b5a"})
+    assert hata.value.hata == "surum_secimi_yok"
+    # Seçimsiz güncelleme bilmeyen programda da bugünkü gibi en son sürüm
+    assert _pano._yonetim_komutu(bilmeyen, "guncelle", {"surum_secimi": ""}) == ({}, "Güncelleme")
+    # Güncelleme dışındaki işler alanı okumaz
+    assert _pano._yonetim_komutu(rapor, "teshis", {"surum_secimi": "0f1e2d3c4b5a"}) == (
+        {},
+        "Teşhis",
+    )

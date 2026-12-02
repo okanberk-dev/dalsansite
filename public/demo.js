@@ -514,6 +514,29 @@
   const UZAK_ACIK_METNI = "Uzak masaüstü zaten açık; önce kapatın.";
   const uzakMasaustu = { acik: false, kim: "", rol: "", bitisMs: 0, komutId: "", gosterildi: false };
 
+  /* Sürüm seçerek kurma (G79): yayındaki son sürümler, yeniden eskiye. Kurulan
+     sürüm komut bitince değişir; sayfa yenilenince başa döner. */
+  const DEMO_SURUMLER = [
+    ["c3d4e5f6a7b8", 186, 0.4],
+    ["b2c3d4e5f6a7", 185, 1.2],
+    ["a8271dd2b765", 184, 2.1],
+    ["0f1e2d3c4b5a", 183, 3.5],
+    ["5e6f708192a3", 182, 5],
+    ["4d5e6f708192", 181, 6.3],
+    ["9a07ffa1b2c3", 178, 9],
+  ].map(([secim, calistirma, gun]) => ({ secim, calistirma, tarih: iso(ACILIS - gun * 24 * SA) }));
+  let demoKuruluSurum = "a8271dd2b765";
+  const DEMO_BOZUK_SURUM = "b2c3d4e5f6a7"; // "daha önce açılmadı" örneği
+
+  function demoSurumListesi() {
+    return DEMO_SURUMLER.map((s) => ({
+      ...s,
+      kurulu: s.secim === demoKuruluSurum,
+      bozuk: s.secim === DEMO_BOZUK_SURUM,
+      secilebilir: s.calistirma >= 180,
+    }));
+  }
+
   function uzakMasaustuDurumu() {
     return {
       mumkun: true,
@@ -554,6 +577,7 @@
         k.durum = "yapildi";
         k.mesaj = k.sonucMesaji;
         k.bitti = true;
+        if (k.tur === "guncelle" && k.surum) demoKuruluSurum = k.surum;
         if (k.tur === "teshis") k.ek = teshisMetni(simdi);
         if (k.tur === "olay_incele") {
           const olay = olaylar.find((o) => o.id === k.olayId);
@@ -957,6 +981,9 @@
         kurulum: "paket",
         yeniden_baslatma: { mumkun: true, sebep: "" },
         guncelleme: { mumkun: true, sebep: "" },
+        // Sürüm seçerek kurma (G79): Güncelle kartında "Başka sürüm kur" listesi
+        surum_secimi: true,
+        surumler: demoSurumListesi(),
         bilgisayar_yeniden_baslatma: { mumkun: true, sebep: "" },
         otomatik_guncelleme: "açık, her gün 04:30; son: 04:31 - Zaten son sürüm (abc1234); bir şey yapılmadı.",
         // Uzak masaüstü (G77): şifre ve RustDesk kimliği raporda YOK
@@ -1526,12 +1553,39 @@
       if (komutlar.some((x) => AGIR.includes(x.tur) && !x.bitti)) {
         throw new DemoHatasi(409, "agir_suruyor", "Önceki güncelleme ya da yeniden başlatma henüz bitmedi.");
       }
-      if (tur === "guncelle") {
+      if (tur === "guncelle" && govde.surum_secimi) {
+        const s = demoSurumListesi().find((x) => x.secim === govde.surum_secimi);
+        if (!s) throw new DemoHatasi(409, "surum_yok", "Bu sürüm fabrikanın son listesinde yok; sayfayı yenileyin.");
+        if (s.kurulu) throw new DemoHatasi(409, "surum_kurulu", "Bu sürüm zaten kurulu.");
+        if (s.bozuk)
+          throw new DemoHatasi(
+            409,
+            "surum_bozuk",
+            "Bu sürüm daha önce fabrikada açılmadı; yeniden kurulmaz. Başka bir sürüm seçin.",
+          );
+        if (!s.secilebilir)
+          throw new DemoHatasi(
+            409,
+            "surum_secilemez",
+            "Bu sürüm sürüm seçmeyi bilmeyen eski bir sürüm; seçilerek kurulamaz.",
+          );
+        k = komutKaydet(
+          simdi,
+          tur,
+          "Güncelleme (sürüm " + s.secim.slice(0, 7) + ")",
+          "Sürüm " + s.calistirma + " (" + s.secim.slice(0, 7) + ") kuruldu; program yeni sürümle açıldı.",
+          { surum: s.secim },
+        );
+      } else if (tur === "guncelle") {
+        const enYeni = DEMO_SURUMLER[0];
         k = komutKaydet(
           simdi,
           tur,
           "Güncelleme",
-          "Program zaten son sürümde (v2.2 Keskin Göz); yeniden açıldı.",
+          enYeni.secim === demoKuruluSurum
+            ? "Program zaten son sürümde; yeniden açıldı."
+            : "Sürüm " + enYeni.calistirma + " (" + enYeni.secim.slice(0, 7) + ") kuruldu; program yeni sürümle açıldı.",
+          { surum: enYeni.secim },
         );
       } else if (tur === "bilgisayari_yeniden_baslat") {
         k = komutKaydet(

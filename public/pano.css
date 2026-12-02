@@ -2929,6 +2929,47 @@ a:hover {
 .islem-karti .onay-formu .dugmeler .dugme {
   white-space: nowrap;
 }
+/* Sürüm seçerek kurma (02.12.2026, G79): Güncelle kartındaki son 10 sürüm */
+.surum-listesi summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--metin-2);
+}
+.surum-listesi > p {
+  margin: 8px 0;
+}
+.surum-satirlari {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.surum-satiri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--cizgi);
+}
+.surum-bilgi {
+  display: grid;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.surum-bilgi b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.surum-bilgi > span:not(.rozetler) {
+  color: var(--metin-3);
+  font-size: 12px;
+}
+.surum-bilgi .rozetler {
+  margin-top: 4px;
+}
 .teshis-ek {
   margin-left: 44px;
 }

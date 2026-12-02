@@ -3473,6 +3473,15 @@ function panoyuBaslat() {
   /* Komut bildirimi: simge (sürerken döner), "Anons · Tüm fabrika · Çalınıyor",
      mesaj ve üç adımlı ilerleme çizgisi. Biten komut 6 sn sonra kapanır;
      yapılamayan komut kullanıcı kapatana kadar kalır. */
+  function agirIsBitti(k) {
+    duyur(
+      k.tur === "guncelle"
+        ? "Güncelleme bitti; program yeni sürümle açıldı. Pano yenileniyor."
+        : "Program yeniden açıldı. Pano yenileniyor."
+    );
+    setTimeout(yukle, 1000);
+  }
+
   function bildirimleriCiz() {
     const komutlar = tumKomutlar();
     const simdi = Date.now();
@@ -3486,7 +3495,12 @@ function panoyuBaslat() {
         continue;
       }
       b.goruldu = simdi;
-      if (!komutSuruyor(k) && !b.bitti) b.bitti = simdi;
+      if (!komutSuruyor(k) && !b.bitti) {
+        b.bitti = simdi;
+        // Güncelleme ya da yeniden başlatma bitti (G79): program yeni haliyle açıldı;
+        // pano beklemeden tazelenir, yeni sürüm ve kameralar hemen görünür
+        if (k.durum === "yapildi" && AGIR_TURLERI.includes(k.tur)) agirIsBitti(k);
+      }
       const hatali = k.durum === "hata" || k.durum === "sonuc_yok";
       if (b.bitti && !hatali && !b.uzerinde && simdi - b.bitti > BILDIRIM_KAPANIS_MS) bildirimler.splice(i, 1);
     }
@@ -3799,6 +3813,7 @@ function panoyuBaslat() {
     // metni, sarı satır; uyarı yokken alan gelmez, satır çıkmaz
     sebepGoster("guncelle-anahtar", anahtarUyarisiMetni(acik, y));
     $("islem-notu").hidden = !hal.agir;
+    surumListesiniCiz(acik, y, guncelleVar);
     if (!yenidenVar) yenidenOnayiniKapat();
     if (!guncelleVar) guncelleOnayiniKapat();
     if (!bilgisayarVar) bilgisayarOnayiniKapat();
@@ -3927,6 +3942,83 @@ function panoyuBaslat() {
     if (icinde) $("guncelle-dugmesi").focus();
     $("guncelle-sifre").value = "";
     $("guncelle-sifre").removeAttribute("aria-invalid");
+    surumSeciminiSifirla();
+  }
+
+  /* Sürüm seçerek kurma (02.12.2026, G79; DALSAN docs/19 §5.3a). Liste programın
+     raporundan gelir (yonetim.surumler, yeniden eskiye); yalnız sürüm seçmeyi bilen
+     programda (yonetim.surum_secimi) görünür: bilmeyen program seçimi okumaz, en
+     yenisini kurardı. "Bu sürümü kur" Güncelle'nin onay formunu seçilen sürümle açar;
+     komut aynı yoldan (onay şifresi, tek ağır iş, saatte 3 ağır iş) gider. */
+  let secilenSurum = null; // {secim, calistirma, ...} ya da null: en son sürüm
+
+  function surumEtiketi(s) {
+    return "Sürüm " + s.calistirma;
+  }
+
+  function surumSeciminiSifirla() {
+    secilenSurum = null;
+    $("guncelle-secim-notu").hidden = true;
+    $("guncelle-secim-notu").textContent = "";
+    $("guncelle-gonder").textContent = "Evet, güncelle";
+  }
+
+  function surumListesiniCiz(acik, y, guncelleVar) {
+    const liste = acik && y && y.surum_secimi === true && Array.isArray(y.surumler) ? y.surumler : [];
+    $("surum-listesi").hidden = liste.length === 0;
+    const ul = $("surum-satirlari");
+    const imza = JSON.stringify([liste, guncelleVar]);
+    if (ul.dataset.imza === imza) return; // her tazelemede yeniden kurulmaz (odak kalır)
+    ul.dataset.imza = imza;
+    const odaktaki = ul.contains(document.activeElement) ? document.activeElement.dataset.secim : "";
+    let odaklanacak = null;
+    temizle(ul);
+    liste.forEach(function (s, sira) {
+      const li = el("li", "surum-satiri");
+      const bilgi = el("div", "surum-bilgi");
+      bilgi.appendChild(el("b", "", surumEtiketi(s)));
+      const alt = [s.tarih ? tarihSaatMetni(s.tarih) : "", s.secim.slice(0, 7)].filter(Boolean);
+      bilgi.appendChild(el("span", "", alt.join(" · ")));
+      li.appendChild(bilgi);
+      const rozetler = el("span", "rozetler");
+      if (sira === 0) rozetler.appendChild(rozet("En yeni", "bilgi"));
+      if (s.kurulu) rozetler.appendChild(rozet("Kurulu", "basari"));
+      if (s.bozuk) rozetler.appendChild(rozet("Daha önce açılmadı", "tehlike"));
+      else if (!s.secilebilir && !s.kurulu) rozetler.appendChild(rozet("Seçilemez", ""));
+      if (rozetler.firstChild) bilgi.appendChild(rozetler);
+      if (!s.kurulu && !s.bozuk && s.secilebilir) {
+        const dugme = el("button", "dugme ikincil kucuk", "Bu sürümü kur");
+        dugme.type = "button";
+        dugme.dataset.secim = s.secim;
+        dugme.disabled = !guncelleVar;
+        dugme.setAttribute("aria-label", surumEtiketi(s) + " sürümünü kur");
+        dugme.addEventListener("click", function () {
+          surumOnayiniAc(s);
+        });
+        li.appendChild(dugme);
+        if (odaktaki === s.secim) odaklanacak = dugme;
+      }
+      ul.appendChild(li);
+    });
+    if (odaklanacak) odaklanacak.focus();
+  }
+
+  function surumOnayiniAc(s) {
+    $("guncelle-dugmesi").click(); // aynı onay formu; öteki formlar kapanır, seçim sıfırlanır
+    secilenSurum = s;
+    const y = sonVeri && sonVeri.rapor && sonVeri.rapor.yonetim;
+    const kurulu = ((y && y.surumler) || []).find((x) => x.kurulu);
+    const eski = !!kurulu && s.calistirma < kurulu.calistirma;
+    $("guncelle-secim-notu").textContent =
+      surumEtiketi(s) +
+      " (" +
+      s.secim.slice(0, 7) +
+      ") kurulacak." +
+      (eski
+        ? " Bu, kurulu sürümden eski: veritabanı korunur. Fabrikada gece otomatik güncelleme açıksa o gece en yeni sürüme çıkılır."
+        : "");
+    $("guncelle-secim-notu").hidden = false;
+    $("guncelle-gonder").textContent = "Evet, bu sürümü kur";
   }
   function bilgisayarOnayiniKapat() {
     const icinde = $("bilgisayar-onayi").contains(document.activeElement);
@@ -3966,7 +4058,10 @@ function panoyuBaslat() {
 
   /* Şifreli Yönetim işleri (ağır işler ve yedek): düğme kartın içinde onay
      formunu açar, formda şifre istenir (docs/19 §3.9). Form açıkken düğme gizlenir. */
-  function agirOnay(ac, kapat, sifreKimlik, hataKimlik, tur) {
+  function agirOnay(ac, kapat, sifreKimlik, hataKimlik, tur, secenek) {
+    // secenek (isteğe bağlı): {ek: () => ek alanlar, sifirla: () => void} (G79: seçilen sürüm)
+    const ek = (secenek && secenek.ek) || (() => ({}));
+    const sifirla = (secenek && secenek.sifirla) || (() => {});
     ac.addEventListener("click", function () {
       guncelleOnayiniKapat();
       yenidenOnayiniKapat();
@@ -3982,6 +4077,7 @@ function panoyuBaslat() {
       kapat.onayi.hidden = true;
       ac.hidden = false;
       $(sifreKimlik).value = "";
+      sifirla();
       ac.focus();
     });
     async function gonder() {
@@ -3995,10 +4091,11 @@ function panoyuBaslat() {
       }
       kapat.gonder.disabled = true;
       try {
-        await mudahaleGonder({ tur: tur, sifre: sifre });
+        await mudahaleGonder(Object.assign({ tur: tur, sifre: sifre }, ek()));
         kapat.onayi.hidden = true;
         ac.hidden = false;
         $(sifreKimlik).value = "";
+        sifirla();
         setTimeout(yukle, 1500);
       } catch (hata) {
         $(hataKimlik).textContent = hata.message;
@@ -4033,7 +4130,11 @@ function panoyuBaslat() {
     { onayi: $("guncelle-onayi"), vazgec: $("guncelle-vazgec"), gonder: $("guncelle-gonder") },
     "guncelle-sifre",
     "guncelle-hatasi",
-    "guncelle"
+    "guncelle",
+    {
+      ek: () => (secilenSurum ? { surum_secimi: secilenSurum.secim } : {}),
+      sifirla: surumSeciminiSifirla,
+    }
   );
   agirOnay(
     $("yedek-dugmesi"),

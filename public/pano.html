@@ -662,6 +662,8 @@
               <p id="guncelle-anahtar" class="dikkat-notu" role="status" hidden></p>
               <p id="guncelle-sebep" class="not" hidden></p>
               <div id="guncelle-onayi" class="onay-formu" hidden>
+                <!-- Seçilen sürüm (02.12.2026, G79): "Bu sürümü kur"la açılınca hangi sürümün kurulacağını yazar (pano.js) -->
+                <p id="guncelle-secim-notu" class="dikkat-notu" hidden></p>
                 <label for="guncelle-sifre">Onaylamak için şifreniz</label>
                 <input id="guncelle-sifre" type="password" autocomplete="current-password" maxlength="200" aria-describedby="guncelle-hatasi">
                 <p id="guncelle-hatasi" class="hata" role="alert"></p>
@@ -671,6 +673,12 @@
                 </div>
               </div>
               <button id="guncelle-dugmesi" class="dugme ikincil" type="button">Güncelle</button>
+              <!-- Sürüm seçerek kurma (02.12.2026, G79): fabrikanın bildirdiği son 10 sürüm; sürüm seçmeyi bilmeyen programda gizli (pano.js surumListesiniCiz) -->
+              <details id="surum-listesi" class="surum-listesi" hidden>
+                <summary>Başka sürüm kur</summary>
+                <p>Son 10 sürümden biri, eski olsa da kurulur. Önce veritabanı yedeklenir ve korunur; seçilen sürüm açılmazsa o anki sürüme dönülür.</p>
+                <ul id="surum-satirlari" class="surum-satirlari"></ul>
+              </details>
             </section>
             <!-- Yedek al (29.11.2026, G70): yalnız yetkisi olana görünür; ağır iş değildir (pano.js) -->
             <section id="yedek-karti" class="kart islem-karti" aria-labelledby="yedek-baslik" hidden>

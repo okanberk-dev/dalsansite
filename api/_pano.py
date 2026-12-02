@@ -1646,7 +1646,42 @@ def _yonetim(ham: object) -> dict:
         ),
         "uzak_masaustu": _uzak_masaustu(ham.get("uzak_masaustu")),
         "anahtar_uyarisi": _metin(adres_maskele(_metin(ham.get("anahtar_uyarisi"), 400)), 200),
+        "surum_secimi": ham.get("surum_secimi") is True,
+        "surumler": _surumler(ham.get("surumler")),
     }
+
+
+# Rapordaki sürüm listesi (G79, DALSAN docs/19 §5.3a): yayın son 10 paketi tutar
+SURUM_LISTESI_EN_COK = 10
+SURUM_SECIMI_DESENI = re.compile(r"[0-9a-f]{12}")
+
+
+def _surumler(ham: object) -> list[dict]:
+    """Raporun `yonetim.surumler`'i: yayındaki son en çok 10 sürüm, yeniden eskiye.
+    Her satır {secim, calistirma, tarih, kurulu, bozuk, secilebilir}; `secim`
+    commit'in ilk 12 küçük onaltılık karakteri. Biçimi tutmayan satır atlanır,
+    bayraklar yalnız `true` iken doğrudur, tarih okunamazsa boş. Eski program
+    göndermez: boş liste, ekranda sürüm listesi çıkmaz."""
+    liste = []
+    for oge in _liste(ham, SURUM_LISTESI_EN_COK):
+        if not isinstance(oge, dict):
+            continue
+        secim, sira = oge.get("secim"), oge.get("calistirma")
+        if not (isinstance(secim, str) and SURUM_SECIMI_DESENI.fullmatch(secim)):
+            continue
+        if isinstance(sira, bool) or not isinstance(sira, int) or not 0 < sira < 10**9:
+            continue
+        liste.append(
+            {
+                "secim": secim,
+                "calistirma": sira,
+                "tarih": oge.get("tarih") if _zaman(oge.get("tarih")) else "",
+                "kurulu": oge.get("kurulu") is True,
+                "bozuk": oge.get("bozuk") is True,
+                "secilebilir": oge.get("secilebilir") is True,
+            }
+        )
+    return liste
 
 
 def _uzak_masaustu(ham: object) -> dict:
@@ -4259,11 +4294,12 @@ def _kamera_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
     return {"kamera_id": kamera_id}, f"Kamerayı yeniden bağla · {kamera.get('ad') or 'Kamera'}"
 
 
-def _yonetim_komutu(rapor: dict, tur: str) -> tuple[dict, str]:
+def _yonetim_komutu(rapor: dict, tur: str, istek: dict | None = None) -> tuple[dict, str]:
     """teshis / yeniden_baslat / guncelle / bilgisayari_yeniden_baslat / yedek_al:
     yönetim açık, iş destekli ve (ağır işlerde) fabrika yapılabilir demiş olmalı
     (docs/19 §3.5). Yükte türünden başka alan yoktur: yedeğin adını program
-    saatten kurar (G70)."""
+    saatten kurar (G70). Tek istisna güncellemenin isteğe bağlı `surum_secimi`'dir
+    (G79, _surum_secimi)."""
     yonetim = _yonetim_kapisi(rapor, tur)
     if tur == "teshis":
         return {}, "Teşhis"
@@ -4272,7 +4308,50 @@ def _yonetim_komutu(rapor: dict, tur: str) -> tuple[dict, str]:
     kapi = _sozluk(yonetim.get(AGIR_KAPILARI[tur]))
     if kapi.get("mumkun") is not True:
         raise PanoHatasi(409, "yapilamaz", kapi.get("sebep") or "Bu iş şu an yapılamıyor.")
+    if tur == "guncelle":
+        secim = _surum_secimi(yonetim, _sozluk(istek).get("surum_secimi"))
+        if secim:
+            return {"surum_secimi": secim}, f"{AGIR_OZETLERI[tur]} (sürüm {secim[:7]})"
     return {}, AGIR_OZETLERI[tur]
+
+
+def _surum_secimi(yonetim: dict, ham: object) -> str:
+    """Güncellemede seçilen sürüm (G79, DALSAN docs/19 §5.3a). Boş ya da yoksa
+    en son sürüm (bugünkü gibi). Seçim yalnız seçimi okuyan programa
+    (`surum_secimi: true`; bilmeyen program seçimi atar, en yenisini kurardı) ve
+    yalnız fabrikanın son raporundaki listeden, seçilebilir, kurulu olmayan ve daha
+    önce açılmamış (bozuk) olmayan bir sürüm için gider. Program aynı kapıları
+    yeniden denetler; listeyi yayından kendisi okur."""
+    if ham is None or ham == "":
+        return ""
+    if not (isinstance(ham, str) and SURUM_SECIMI_DESENI.fullmatch(ham)):
+        raise PanoHatasi(400, "surum", "Seçilen sürüm okunamadı; sayfayı yenileyin.")
+    if yonetim.get("surum_secimi") is not True:
+        raise PanoHatasi(
+            409,
+            "surum_secimi_yok",
+            "Fabrika programı sürüm seçmeyi bilmiyor; önce en son sürüme güncelleyin.",
+        )
+    satir = next((s for s in _surumler(yonetim.get("surumler")) if s["secim"] == ham), None)
+    if satir is None:
+        raise PanoHatasi(
+            409, "surum_yok", "Bu sürüm fabrikanın son listesinde yok; sayfayı yenileyin."
+        )
+    if satir["kurulu"]:
+        raise PanoHatasi(409, "surum_kurulu", "Bu sürüm zaten kurulu.")
+    if satir["bozuk"]:
+        raise PanoHatasi(
+            409,
+            "surum_bozuk",
+            "Bu sürüm daha önce fabrikada açılmadı; yeniden kurulmaz. Başka bir sürüm seçin.",
+        )
+    if not satir["secilebilir"]:
+        raise PanoHatasi(
+            409,
+            "surum_secilemez",
+            "Bu sürüm sürüm seçmeyi bilmeyen eski bir sürüm; seçilerek kurulamaz.",
+        )
+    return ham
 
 
 def _zaman_listesi(ham: object) -> list[int]:
@@ -4387,7 +4466,7 @@ def komut_olustur(
     elif tur in UZAK_MASAUSTU_TURLERI:
         yuk, ozet = _uzak_masaustu_komutu(rapor, tur)
     else:
-        yuk, ozet = _yonetim_komutu(rapor, tur)
+        yuk, ozet = _yonetim_komutu(rapor, tur, istek)
     kimlik = secrets.token_hex(8)
     yuk["id"] = kimlik
     yuk["tur"] = tur
@@ -4716,6 +4795,11 @@ def _komut_yuku(ham: object) -> dict | None:
         )
     elif tur == "kamera_yeniden_bagla":
         temiz["kamera_id"] = _kimlik(yuk.get("kamera_id"))
+    elif tur == "guncelle":
+        # Seçilen sürüm (G79): yalnız biçimi tutuyorsa geçer; yoksa en son sürüm
+        secim = yuk.get("surum_secimi")
+        if isinstance(secim, str) and SURUM_SECIMI_DESENI.fullmatch(secim):
+            temiz["surum_secimi"] = secim
     return temiz
 
 

@@ -1,0 +1,133 @@
+{
+  "aciklama": "Sürüm seçerek kurma (G79, DALSAN docs/19 §5.3a; 02.12.2026). 'yonetim': paketli Windows kurulumunun rapor bloğundaki iki yeni alan: surum_secimi (true: program seçimi okur; bilmeyen eski program göndermez, site seçim göstermez) ve surumler (yayındaki son en çok 10 sürüm, yeniden eskiye; secim commit'in ilk 12 küçük onaltılık karakteri). 'komut': seçilen (eski) sürümle güncelle; 'en_son': seçimsiz güncelle (bugünkü gibi en yenisi). 'reddedilenler': surum_secimi biçimi bozuk komutlar, program hiç tanımaz.",
+  "yonetim": {
+    "acik": true,
+    "kurulum": "paket",
+    "guncelleme": {
+      "mumkun": true,
+      "sebep": ""
+    },
+    "surum_secimi": true,
+    "surumler": [
+      {
+        "secim": "c3d4e5f6a7b8",
+        "calistirma": 183,
+        "tarih": "2026-12-03T10:20:00+03:00",
+        "kurulu": false,
+        "bozuk": false,
+        "secilebilir": true
+      },
+      {
+        "secim": "b2c3d4e5f6a7",
+        "calistirma": 182,
+        "tarih": "2026-12-02T22:10:00+03:00",
+        "kurulu": false,
+        "bozuk": true,
+        "secilebilir": true
+      },
+      {
+        "secim": "a8271dd2b765",
+        "calistirma": 181,
+        "tarih": "2026-12-02T13:45:10+03:00",
+        "kurulu": true,
+        "bozuk": false,
+        "secilebilir": true
+      },
+      {
+        "secim": "0f1e2d3c4b5a",
+        "calistirma": 180,
+        "tarih": "2026-12-02T09:05:00+03:00",
+        "kurulu": false,
+        "bozuk": false,
+        "secilebilir": true
+      },
+      {
+        "secim": "9a07ffa1b2c3",
+        "calistirma": 178,
+        "tarih": "2026-12-01T18:30:00+03:00",
+        "kurulu": false,
+        "bozuk": false,
+        "secilebilir": false
+      }
+    ]
+  },
+  "komut": {
+    "id": "8a1b2c3d4e5f6071",
+    "tur": "guncelle",
+    "son_gecerlilik": 1793450120,
+    "kalan_sn": 117,
+    "kim": {
+      "ad": "mehmet",
+      "rol": "yonetici"
+    },
+    "surum_secimi": "0f1e2d3c4b5a"
+  },
+  "en_son": {
+    "id": "9a1b2c3d4e5f6071",
+    "tur": "guncelle",
+    "son_gecerlilik": 1793450120,
+    "kalan_sn": 117,
+    "kim": {
+      "ad": "mehmet",
+      "rol": "yonetici"
+    }
+  },
+  "reddedilenler": [
+    {
+      "neden": "kısa",
+      "komut": {
+        "id": "aa1b2c3d4e5f6071",
+        "tur": "guncelle",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        },
+        "surum_secimi": "0f1e2d3"
+      }
+    },
+    {
+      "neden": "büyük harf",
+      "komut": {
+        "id": "ab1b2c3d4e5f6071",
+        "tur": "guncelle",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        },
+        "surum_secimi": "0F1E2D3C4B5A"
+      }
+    },
+    {
+      "neden": "yol",
+      "komut": {
+        "id": "ac1b2c3d4e5f6071",
+        "tur": "guncelle",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        },
+        "surum_secimi": "../../x/y/z1"
+      }
+    },
+    {
+      "neden": "sayı",
+      "komut": {
+        "id": "ad1b2c3d4e5f6071",
+        "tur": "guncelle",
+        "son_gecerlilik": 1793450120,
+        "kalan_sn": 117,
+        "kim": {
+          "ad": "mehmet",
+          "rol": "yonetici"
+        },
+        "surum_secimi": 180
+      }
+    }
+  ]
+}
