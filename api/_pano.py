@@ -4796,9 +4796,13 @@ def _komut_yuku(ham: object) -> dict | None:
     elif tur == "kamera_yeniden_bagla":
         temiz["kamera_id"] = _kimlik(yuk.get("kamera_id"))
     elif tur == "guncelle":
-        # Seçilen sürüm (G79): yalnız biçimi tutuyorsa geçer; yoksa en son sürüm
-        secim = yuk.get("surum_secimi")
-        if isinstance(secim, str) and SURUM_SECIMI_DESENI.fullmatch(secim):
+        # Seçilen sürüm (G79): alan yoksa ya da boşsa en son sürüm. Varsa ve biçimi
+        # tutmuyorsa komut HİÇ teslim edilmez: seçimi atıp en yenisini kurdurmak
+        # niyetin tersidir (program da böyle komutu tanımaz; inceleme 02.12.2026)
+        secim = yuk.get("surum_secimi", "")
+        if secim != "":
+            if not (isinstance(secim, str) and SURUM_SECIMI_DESENI.fullmatch(secim)):
+                return None
             temiz["surum_secimi"] = secim
     return temiz
 

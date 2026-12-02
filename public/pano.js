@@ -3476,7 +3476,7 @@ function panoyuBaslat() {
   function agirIsBitti(k) {
     duyur(
       k.tur === "guncelle"
-        ? "Güncelleme bitti; program yeni sürümle açıldı. Pano yenileniyor."
+        ? "Güncelleme bitti. Pano yenileniyor."
         : "Program yeniden açıldı. Pano yenileniyor."
     );
     setTimeout(yukle, 1000);

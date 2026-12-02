@@ -676,9 +676,9 @@ def test_secilen_surum_komutu_sozlesmedeki_yukle_ayni():
     assert _pano._komut_yuku(json.dumps(ornek["komut"])) == beklenen
     en_son = {k: v for k, v in ornek["en_son"].items() if k != "kalan_sn"}
     assert _pano._komut_yuku(json.dumps(ornek["en_son"])) == en_son
+    # Biçimi bozuk seçim en yeniye çevrilmez: komut hiç teslim edilmez
     for giris in ornek["reddedilenler"]:
-        yuk = _pano._komut_yuku(json.dumps(giris["komut"]))
-        assert yuk is not None and "surum_secimi" not in yuk, giris
+        assert _pano._komut_yuku(json.dumps(giris["komut"])) is None, giris
 
 
 def test_secilen_surum_kapilari():
