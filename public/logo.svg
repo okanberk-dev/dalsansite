@@ -1,13 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NextGen Detector">
-  <!-- NextGen Detector logosu ("Eşik", 04.11.2026; DALSAN'ın logosunun ince
-       ayarlı sürümü). Koyu mürekkep zemin üstünde köşeden bakan kameranın
-       görüş alanı (çeyrek daire), içinde ince bir bölge aralığı; görüş
-       alanının dışında, eşikte duran kişi (nokta). Kameranın köşesi
-       yuvarlatıldı. 24 px ve altında aralıksız sade sürüm kullanılır:
-       logo-kucuk.svg. <img> ile yüklenir: yazı tipi ve dış kaynak yok. -->
-  <rect width="64" height="64" rx="14.5" fill="#0C0E1B"/>
+  <!-- NextGen Detector logosu (03.12.2026): NextGen Yazılım'ın "N" işareti
+       (Odak). İki dik ayak, aralarında mercek, merceğin ortasında göz bebeği:
+       kameranın gören gözü. Mor kare zemin NextGen markasının rengidir
+       (#5a3bff); kırmızı arayüzde ihlal, kritik durum, arıza ve geri
+       alınamaz eylem için ayrılmıştır, markada kullanılmaz (arayuz-tasarimi,
+       alarm-konsolu.md §3). Harf, kutunun 0,56'sı boyundadır (NextGen
+       uygulama simgesinin oranı). İnce açık kenar, koyu temada ve koyu görev
+       çubuğunda kareyi zeminden ayırır. 24 px ve altında piksel ızgaralı sade
+       sürüm kullanılır: logo-kucuk.svg. <img> ile yüklenir: yazı tipi ve dış
+       kaynak yok. Bu açıklamada iki tire yan yana yazılmaz: XML onu bozuk
+       sayar, logo kırılır. -->
+  <rect width="64" height="64" rx="14.5" fill="#5a3bff"/>
   <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.75" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>
-  <path d="M18 21V42A2 2 0 0 0 20.25 44A26 26 0 0 0 44 20.25A2 2 0 0 0 42 18H21A3 3 0 0 0 18 21Z" fill="#fff"/>
-  <path d="M18 35A17 17 0 0 0 35 18" fill="none" stroke="#0C0E1B" stroke-width="3"/>
-  <circle cx="42.75" cy="42.75" r="6" fill="#fff"/>
+  <path fill="#fff" fill-rule="evenodd" transform="translate(14.08 14.08) scale(.896)" d="M1 40V0H7.6A44.658 44.658 0 0 1 32.4 40V0H39V40H32.4A44.658 44.658 0 0 1 7.6 0V40ZM16.7 20A3.3 3.3 0 1 0 23.3 20A3.3 3.3 0 1 0 16.7 20Z"/>
 </svg>

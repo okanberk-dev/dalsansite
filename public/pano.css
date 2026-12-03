@@ -1100,10 +1100,6 @@ a:hover {
   background: var(--yuzey);
 }
 .marka-paneli {
-  --halka: 520px;
-  --merkez: -40px;
-  --nokta: 9px;
-  --nokta-uzak: 395px; /* (R + 52) / kök 2 - nokta yarıçapı */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1111,68 +1107,31 @@ a:hover {
   min-height: 0;
   padding: 40px 48px;
   overflow: hidden;
-  background: var(--marka-zemin);
+  background: #050506;
   color: #ffffff;
+  isolation: isolate;
+  --marka-vurgu: #b9adff;
 }
-.halka {
+/* NextGen'in üç boyutlu "N" sahnesi (fabrika bilgisayarının duvar kâğıdıyla
+   aynı görsel). Üstte ve altta yazı okunsun diye koyu geçiş; sahne çok yavaş
+   yaklaşıp uzaklaşır (derinlik hissi), "hareketi azalt" açıksa durur. */
+.sahne {
   position: absolute;
-  left: var(--merkez);
-  top: var(--merkez);
-  border-radius: 50%;
+  inset: -3%;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(5, 5, 6, 0.7) 0%, rgba(5, 5, 6, 0) 26%, rgba(5, 5, 6, 0) 52%, rgba(5, 5, 6, 0.92) 100%),
+    radial-gradient(120% 70% at 50% 45%, rgba(90, 59, 255, 0) 40%, rgba(5, 5, 6, 0.55) 100%),
+    url(/sahne-3d.jpg) center 36% / cover no-repeat;
+  animation: sahne-derinlik 18s ease-in-out infinite alternate;
   pointer-events: none;
 }
-.halka-alan,
-.halka-cizgi {
-  width: calc(var(--halka) * 2);
-  height: calc(var(--halka) * 2);
-  margin: calc(var(--halka) * -1) 0 0 calc(var(--halka) * -1);
+@keyframes sahne-derinlik {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.05) translate3d(-1%, -1.2%, 0); }
 }
-.halka-alan {
-  background: radial-gradient(
-    circle,
-    rgba(47, 88, 247, 0.42) 0%,
-    rgba(47, 88, 247, 0.16) 62%,
-    rgba(47, 88, 247, 0) 71%
-  );
-}
-.halka-cizgi {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-}
-.halka-ic {
-  width: calc(var(--halka) * 1.16);
-  height: calc(var(--halka) * 1.16);
-  margin: calc(var(--halka) * -0.58) 0 0 calc(var(--halka) * -0.58);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.halka-dis {
-  width: calc(var(--halka) * 2.8);
-  height: calc(var(--halka) * 2.8);
-  margin: calc(var(--halka) * -1.4) 0 0 calc(var(--halka) * -1.4);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.halka-en-dis {
-  width: calc(var(--halka) * 3.7);
-  height: calc(var(--halka) * 3.7);
-  margin: calc(var(--halka) * -1.85) 0 0 calc(var(--halka) * -1.85);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-.esik {
-  position: absolute;
-  left: calc(var(--merkez) + var(--nokta-uzak));
-  top: calc(var(--merkez) + var(--nokta-uzak));
-  width: calc(var(--nokta) * 2);
-  height: calc(var(--nokta) * 2);
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow:
-    0 0 0 10px rgba(255, 255, 255, 0.06),
-    0 0 32px rgba(124, 152, 255, 0.55);
-}
-.esik-nefes {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: none;
-  animation: nefes 3.2s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  .sahne { animation: none; }
 }
 .marka-adi {
   position: relative;
@@ -1473,10 +1432,6 @@ a:hover {
     grid-template-rows: auto minmax(0, 1fr);
   }
   .marka-paneli {
-    --halka: 196px;
-    --merkez: -30px;
-    --nokta: 7px;
-    --nokta-uzak: 156px;
     min-height: 220px;
     padding: calc(20px + env(safe-area-inset-top)) 20px 52px;
   }
