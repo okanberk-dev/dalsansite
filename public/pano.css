@@ -1,10 +1,11 @@
 /* NextGen Detector - uzak izleme panosu (3. tasarım, Atrium Design Kit'in
    masaüstü uygulama dili, 03.12.2026; docs/tasarim-planlari/atrium-uyarlama.md).
 
-   Masaüstü (1024 px ve üstü): kâğıt zemin (#EDEDEF), solda 72 px simge rayı,
+   Masaüstü (1024 px ve üstü): kâğıt zemin (#f2f1fa), solda 72 px simge rayı,
    üstte küçük tarih satırının altında büyük ince başlık; kartlar köşe 24,
    içte 1 px beyaz cam çizgisi ve yumuşak gölge; iç satırlar beyaz, köşe 16.
-   Sayılar Doto (nokta matrisi), kimlik ve kodlar Geist Mono, metin Geist.
+   Yazı Space Grotesk (asilpos.com'un yazısı), kimlik ve kodlar sistemin eş
+   aralıklı yazısı. Renkler NextGen markası, koyu tema asilpos'un koyu teması.
    Düğmeler hap biçimli: birincil mürekkep (koyu temada beyaz). Durum çipleri
    nokta + yazı: lime canlı, mavi çalışıyor, mor inceleme bekliyor, amber
    uyarı, kırmızı ihlal / kopuk, yeşil tamam. Telefon (1024 px altı): aynı
@@ -20,157 +21,58 @@
    metnin kendisiyle yazılır (text-transform Türkçe i'yi I yapar).
    Tanıtım sayfası ve 404 kendi stil dosyasını (stil.css) kullanır. */
 
-/* ---------------------------------------------------------------- yazı tipi
-   Geist ve Geist Mono (Vercel), Doto ve Instrument Serif: hepsi SIL Open Font
-   License 1.1, public/fonts/ altında (OFL metinleri yanında, LISANSLAR.md).
-   Geist dosyaları latin + latin-ext'i birlikte taşır (Türkçe ş, ğ, İ dahil);
-   Doto iki altkümedir, ek harfler yalnız gerekince iner. */
+/* ---------------------------------------------------------------- yazı tipi */
 @font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("/fonts/Geist-Light.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/Geist-Regular.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/Geist-Medium.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-weight: 600 700;
-  font-display: swap;
-  src: url("/fonts/Geist-SemiBold.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Geist Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/GeistMono-Regular.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Geist Mono";
-  font-style: normal;
-  font-weight: 500 600;
-  font-display: swap;
-  src: url("/fonts/GeistMono-Medium.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Doto";
-  font-style: normal;
-  font-weight: 600 700;
-  font-display: swap;
-  src: url("/fonts/doto-latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Doto";
-  font-style: normal;
-  font-weight: 600 700;
-  font-display: swap;
-  src: url("/fonts/doto-latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Doto";
-  font-style: normal;
-  font-weight: 800 900;
-  font-display: swap;
-  src: url("/fonts/doto-latin-800-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Doto";
-  font-style: normal;
-  font-weight: 800 900;
-  font-display: swap;
-  src: url("/fonts/doto-latin-ext-800-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/instrument-serif-latin-ext-400-italic.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  /* Space Grotesk: asilpos.com'un yazısı (sahibinin isteği 03.12.2026), SIL OFL
+     1.1 (fonts/OFL-SpaceGrotesk.txt). Tek değişken dosya 300-700, Türkçe harfler
+     içinde. Eş aralıklı yazı asilpos'taki gibi sistemin kendisinindir. */
+  font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url("/fonts/SpaceGrotesk-Variable.woff2") format("woff2");
 }
 
 :root {
-  --yazi: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --es-aralikli: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --sayi-yazi: "Doto", "Geist Mono", ui-monospace, monospace;
-  --serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --yazi: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --es-aralikli: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sayi-yazi: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Yüzeyler (kit: canvas, card, raised, sunken) */
-  --zemin: #ededef;
-  --yuzey: #f6f6f7;
+  --zemin: #f2f1fa;
+  --yuzey: #ffffff;
   --kuyu: #ffffff;
-  --panel: #ececee;
-  --ray: #e9e9eb;
+  --panel: #e6e4f0;
+  --ray: #ebe9f3;
   --karanlik: #181b24; /* görüntü kutusu */
   --karanlik-2: #22252e;
-  --karanlik-metin: #c3c3c6;
+  --karanlik-metin: #c9c7d6;
 
   /* Çizgiler */
-  --cizgi: rgba(15, 17, 21, 0.08);
-  --cizgi-guclu: rgba(15, 17, 21, 0.14);
-  --ayrac: rgba(15, 17, 21, 0.06);
-  --alan-kenari: #8a8a8e;
+  --cizgi: rgba(0, 0, 0, 0.08);
+  --cizgi-guclu: rgba(0, 0, 0, 0.14);
+  --ayrac: rgba(0, 0, 0, 0.06);
+  --alan-kenari: #8a8896;
   --cam-cizgi: rgba(255, 255, 255, 0.72);
 
   /* Mürekkep */
-  --metin: #0f1115;
-  --metin-2: #4b4b4f;
-  --metin-3: #6e6f74;
-  --koyu-hover: #2a2d33;
+  --metin: #000000;
+  --metin-2: #2c2a3a;
+  --metin-3: #5f5d6b;
+  --koyu-hover: #2c2a3a;
 
   /* Birincil eylem: mürekkep (koyu temada beyaz) */
-  --birincil: #0f1115;
-  --birincil-koyu: #2a2d33;
-  --birincil-acik: #fff3eb;
+  --birincil: #000000;
+  --birincil-koyu: #2c2a3a;
+  --birincil-acik: #efebff;
   --birincil-yazi: #ffffff;
-  --odak-golgesi: 0 0 0 2px #f26b1d;
-  --ikincil: #ececee;
-  --ikincil-hover: #e3e3e6;
+  --odak-golgesi: 0 0 0 2px #5a3bff;
+  --ikincil: #e6e4f0;
+  --ikincil-hover: #dcd9ea;
 
   /* Marka renkleri (kit): Ember yalnız akıl / vurgu, Lime yalnız "şimdi, canlı" */
-  --ember: #f26b1d;
+  --ember: #5a3bff;
   --lime: #d7f45b;
-  --lime-metin: #0f1115;
-  --anahtar-acik: #0f1115;
+  --lime-metin: #000000;
+  --anahtar-acik: #000000;
 
   /* Durum: yazı / zemin (kitin durum üçlüleri) */
   --basari: #15803d;
@@ -209,11 +111,11 @@
   --mavi-acik: #eef4ff;
 
   /* Kitin öğe gradyanları ve kartları */
-  --orb: radial-gradient(circle at 30% 25%, #f0893f 0%, #d2631b 85%);
-  --golge-orb: 0 8px 24px rgba(242, 107, 29, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
+  --golge-orb: 0 8px 24px rgba(90, 59, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
   --ajan-arac: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
-  --ajan-kkd: linear-gradient(135deg, #f9c9ae 0%, #e46924 100%);
+  --ajan-kkd: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
   --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
   --ajan-sistem: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
   --ajan-tamam: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
@@ -221,56 +123,56 @@
     radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%),
     radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%),
     radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #d2c6d6 0%, transparent 60%),
-    radial-gradient(at 100% 0%, #f9bd96 0%, transparent 55%),
-    radial-gradient(at 0% 100%, #fc8d3c 0%, transparent 60%),
-    radial-gradient(at 100% 100%, #ff690f 0%, transparent 65%), linear-gradient(135deg, #d2c6d6, #ff690f);
-  --mesh-metin: #0f1115;
+  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%),
+    radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%),
+    radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%),
+    radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
+  --mesh-metin: #000000;
   --mesh-hap: rgba(255, 255, 255, 0.86);
 
   /* Grafik: mürekkep çubuk, "şimdi" Ember */
-  --cubuk: #2a2d33;
-  --cubuk-bos: #e1e1e4;
-  --cubuk-simdi: linear-gradient(180deg, #f0893f 0%, #d2631b 100%);
+  --cubuk: #2c2a3a;
+  --cubuk-bos: #e6e4f0;
+  --cubuk-simdi: linear-gradient(180deg, #8b73ff 0%, #3f1fe6 100%);
 
   /* Giriş ekranı */
-  --giris-kenar: rgba(15, 17, 21, 0.14);
-  --giris-ayrac: rgba(15, 17, 21, 0.06);
-  --marka-soluk: #c3c3c6;
-  --marka-vurgu: #f26b1d;
+  --giris-kenar: rgba(0, 0, 0, 0.14);
+  --giris-ayrac: rgba(0, 0, 0, 0.06);
+  --marka-soluk: #c9c7d6;
+  --marka-vurgu: #5a3bff;
 
   /* Yazı olarak vurgu (bağ) ve odak halkası (kitte Ember) */
-  --birincil-metin: #b9430e;
-  --birincil-metin-koyu: #8f330a;
-  --odak: #f26b1d;
+  --birincil-metin: #4a2be0;
+  --birincil-metin-koyu: #3f1fe6;
+  --odak: #5a3bff;
   /* Koyu dolu yüzeyin yazısı (koyu düğme, seçili çip, adım numarası) */
   --ters-metin: #ffffff;
-  --ters-metin-2: #c3c3c6;
+  --ters-metin-2: #c9c7d6;
   --segment-secili: #ffffff;
   --kritik-zemin: #c42a2a;
   --uyari-dolu: #a35a00;
-  --yer-tutucu: #8a8a8e;
-  --kod-dolu-kenar: #c3c3c6;
+  --yer-tutucu: #8a8896;
+  --kod-dolu-kenar: #c9c7d6;
   --kare-uyari: #fbd9a8; /* görüntü üstünde, iki temada aynı */
   --kare-cam: rgba(255, 255, 255, 0.58);
-  --kare-cam-metin: #0f1115;
-  --kare-cam-metin-2: #4b4b4f;
+  --kare-cam-metin: #000000;
+  --kare-cam-metin-2: #2c2a3a;
   --anahtar-topuz: #ffffff; /* açık anahtarın yuvarlağı, iki temada aynı */
-  --marka-zemin: #0f1115; /* giriş ekranının marka paneli, iki temada koyu */
-  --demo-zemin: #0f1115;
+  --marka-zemin: #000000; /* giriş ekranının marka paneli, iki temada koyu */
+  --demo-zemin: #000000;
   --demo-secici: #22252e;
-  --golge-xs: 0 1px 2px rgba(15, 17, 21, 0.04);
-  --golge-sm: 0 1px 2px rgba(15, 17, 21, 0.04), 0 4px 12px rgba(15, 17, 21, 0.04);
-  --golge-md: 0 2px 4px rgba(15, 17, 21, 0.04), 0 12px 32px rgba(15, 17, 21, 0.08);
-  --golge-lg: 0 4px 8px rgba(15, 17, 21, 0.04), 0 24px 64px rgba(15, 17, 21, 0.12);
-  --kart-golge: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 1px 2px rgba(15, 17, 21, 0.04),
-    0 4px 12px rgba(15, 17, 21, 0.04);
-  --perde: rgba(15, 17, 21, 0.56);
+  --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --golge-md: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
+  --golge-lg: 0 4px 8px rgba(0, 0, 0, 0.04), 0 24px 64px rgba(0, 0, 0, 0.12);
+  --kart-golge: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+  --perde: rgba(0, 0, 0, 0.56);
   --sekme-zemin: rgba(255, 255, 255, 0.72);
   --sekme-kenar: rgba(255, 255, 255, 0.72);
-  --sekme-golge: 0 2px 4px rgba(15, 17, 21, 0.04), 0 12px 32px rgba(15, 17, 21, 0.1);
+  --sekme-golge: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.1);
   --sekme-halka: #ffffff;
-  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(252, 210, 180, 0.55) 0%, rgba(252, 210, 180, 0) 70%);
+  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(201, 191, 255, 0.55) 0%, rgba(201, 191, 255, 0) 70%);
   --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(215, 244, 91, 0.28) 0%, rgba(215, 244, 91, 0) 70%);
 
   --kose: 24px;
@@ -282,89 +184,89 @@
   --icerik-ara: 24px;
   --gecis: 0.2s;
   --egri: cubic-bezier(0.2, 0, 0, 1);
-  --cam: rgba(237, 237, 239, 0.78);
+  --cam: rgba(242, 241, 250, 0.78);
   color-scheme: light;
 }
 
 /* Koyu tema: tema.js <html data-tema="koyu"> yazar (seçim Sistem ekranında,
    seçilmemişse cihazın ayarı). Yalnız renkler değişir; her rengin karşılığı
    burada olmalı (tests/test_sayfalar.py denetler). Değerler kitin koyu
-   belirteçleri: canvas #0F1115, kart #181B24, yükseltilmiş #22252E; birincil
+   belirteçleri: canvas #000000, kart #181B24, yükseltilmiş #22252E; birincil
    eylem beyaz, üstünde mürekkep yazı. */
 :root[data-tema="koyu"] {
   color-scheme: dark;
-  --zemin: #0f1115;
-  --yuzey: #181b24;
-  --kuyu: #22252e;
-  --panel: #22252e;
-  --ray: #13151b;
-  --karanlik: #0b0c10;
-  --karanlik-2: #13151b;
-  --karanlik-metin: #c3c3c6;
+  --zemin: #060a08;
+  --yuzey: #0d1012;
+  --kuyu: #1f2223;
+  --panel: #1f2223;
+  --ray: #050607;
+  --karanlik: #050607;
+  --karanlik-2: #050607;
+  --karanlik-metin: #cdd3cf;
 
-  --cizgi: rgba(255, 255, 255, 0.08);
-  --cizgi-guclu: rgba(255, 255, 255, 0.14);
-  --ayrac: rgba(255, 255, 255, 0.06);
-  --alan-kenari: #6e6f74;
-  --cam-cizgi: rgba(255, 255, 255, 0.06);
+  --cizgi: rgba(170, 200, 185, 0.08);
+  --cizgi-guclu: rgba(170, 200, 185, 0.14);
+  --ayrac: rgba(170, 200, 185, 0.06);
+  --alan-kenari: #5b6560;
+  --cam-cizgi: rgba(170, 200, 185, 0.06);
 
-  --metin: #ffffff;
-  --metin-2: #c3c3c6;
-  --metin-3: #9a9ba0;
-  --koyu-hover: #e9e9eb;
+  --metin: #eef0ec;
+  --metin-2: #cdd3cf;
+  --metin-3: #9aa59f;
+  --koyu-hover: #eef0ec;
 
   --birincil: #ffffff;
-  --birincil-koyu: #e9e9eb;
-  --birincil-acik: #2a1d15;
-  --birincil-yazi: #0f1115;
-  --odak-golgesi: 0 0 0 2px #f26b1d;
-  --ikincil: #30333d;
-  --ikincil-hover: #3a3d48;
+  --birincil-koyu: #eef0ec;
+  --birincil-acik: #1a1630;
+  --birincil-yazi: #0d1012;
+  --odak-golgesi: 0 0 0 2px #8b73ff;
+  --ikincil: #1f2223;
+  --ikincil-hover: #2a2e2d;
 
-  --ember: #f26b1d;
+  --ember: #8b73ff;
   --lime: #d7f45b;
-  --lime-metin: #0f1115;
-  --anahtar-acik: #f26b1d;
+  --lime-metin: #0d1012;
+  --anahtar-acik: #8b73ff;
 
-  --basari: #3ddc7a;
-  --basari-acik: #1b2727;
+  --basari: #3ee08a;
+  --basari-acik: #0f1f17;
   --basari-nokta: #22c55e;
   --uyari: #fbb735;
-  --uyari-acik: #272421;
+  --uyari-acik: #221e16;
   --uyari-nokta: #f59e0b;
-  --uyari-kenar: #4a3a1c;
-  --uyari-kenar-acik: #272421;
+  --uyari-kenar: #3a3020;
+  --uyari-kenar-acik: #221e16;
   --tehlike: #ff7a72;
-  --tehlike-acik: #241e24;
+  --tehlike-acik: #22161a;
   --tehlike-nokta: #ef4444;
-  --tehlike-kenar: #4a2426;
+  --tehlike-kenar: #3a2024;
   --tehlike-dolu: #ef4444;
-  --bilgi: #6aa2ff;
-  --bilgi-acik: #1b2130;
+  --bilgi: #2fd6ff;
+  --bilgi-acik: #0e1d24;
   --bilgi-nokta: #3b82f6;
-  --notr: #a6a9b0;
-  --notr-acik: #22252e;
+  --notr: #9aa59f;
+  --notr-acik: #1f2223;
   --notr-nokta: #9ca3af;
   --mor: #a98bff;
-  --mor-acik: #1e2130;
+  --mor-acik: #1a1b28;
   --mor-nokta: #8b5cf6;
   --mor-dolu: #7447ec;
   --amber: #fbb735;
 
   --gul: #ff7a72;
-  --gul-acik: #241e24;
+  --gul-acik: #22161a;
   --bal: #fbb735;
-  --bal-acik: #272421;
-  --yesil: #3ddc7a;
-  --yesil-acik: #1b2727;
-  --mavi: #6aa2ff;
-  --mavi-acik: #1b2130;
+  --bal-acik: #221e16;
+  --yesil: #3ee08a;
+  --yesil-acik: #0f1f17;
+  --mavi: #2fd6ff;
+  --mavi-acik: #0e1d24;
 
-  --orb: radial-gradient(circle at 30% 25%, #f0893f 0%, #d2631b 85%);
-  --golge-orb: 0 8px 24px rgba(242, 107, 29, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
+  --golge-orb: 0 8px 24px rgba(139, 115, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
   --ajan-arac: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
-  --ajan-kkd: linear-gradient(135deg, #f9c9ae 0%, #e46924 100%);
+  --ajan-kkd: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
   --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
   --ajan-sistem: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
   --ajan-tamam: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
@@ -372,40 +274,40 @@
     radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%),
     radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%),
     radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #d2c6d6 0%, transparent 60%),
-    radial-gradient(at 100% 0%, #f9bd96 0%, transparent 55%),
-    radial-gradient(at 0% 100%, #fc8d3c 0%, transparent 60%),
-    radial-gradient(at 100% 100%, #ff690f 0%, transparent 65%), linear-gradient(135deg, #d2c6d6, #ff690f);
-  --mesh-metin: #0f1115;
+  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%),
+    radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%),
+    radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%),
+    radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
+  --mesh-metin: #0d1012;
   --mesh-hap: rgba(255, 255, 255, 0.86);
 
-  --cubuk: #c3c3c6;
-  --cubuk-bos: #2a2d36;
-  --cubuk-simdi: linear-gradient(180deg, #f0893f 0%, #d2631b 100%);
+  --cubuk: #cdd3cf;
+  --cubuk-bos: #1f2223;
+  --cubuk-simdi: linear-gradient(180deg, #8b73ff 0%, #3f1fe6 100%);
 
-  --giris-kenar: rgba(255, 255, 255, 0.14);
-  --giris-ayrac: rgba(255, 255, 255, 0.06);
-  --marka-soluk: #c3c3c6;
-  --marka-vurgu: #f26b1d;
+  --giris-kenar: rgba(170, 200, 185, 0.14);
+  --giris-ayrac: rgba(170, 200, 185, 0.06);
+  --marka-soluk: #cdd3cf;
+  --marka-vurgu: #8b73ff;
 
-  --birincil-metin: #ff9a5c;
-  --birincil-metin-koyu: #ffbb8f;
-  --odak: #f26b1d;
-  --ters-metin: #0f1115;
-  --ters-metin-2: #4b4b4f;
-  --segment-secili: #30333d;
+  --birincil-metin: #a897ff;
+  --birincil-metin-koyu: #c9bfff;
+  --odak: #8b73ff;
+  --ters-metin: #0d1012;
+  --ters-metin-2: #5b6560;
+  --segment-secili: #1f2223;
   --kritik-zemin: #c42a2a;
   --uyari-dolu: #a35a00;
-  --yer-tutucu: #6e6f74;
-  --kod-dolu-kenar: #4b4b4f;
+  --yer-tutucu: #5b6560;
+  --kod-dolu-kenar: #5b6560;
   --kare-uyari: #fbd9a8;
-  --kare-cam: rgba(15, 17, 21, 0.4);
+  --kare-cam: rgba(13, 16, 18, 0.4);
   --kare-cam-metin: #ffffff;
-  --kare-cam-metin-2: #c3c3c6;
+  --kare-cam-metin-2: #cdd3cf;
   --anahtar-topuz: #ffffff;
-  --marka-zemin: #0f1115;
-  --demo-zemin: #22252e;
-  --demo-secici: #181b24;
+  --marka-zemin: #050607;
+  --demo-zemin: #1f2223;
+  --demo-secici: #0d1012;
   --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --golge-md: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -413,13 +315,13 @@
   --kart-golge: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.3),
     0 4px 12px rgba(0, 0, 0, 0.2);
   --perde: rgba(0, 0, 0, 0.72);
-  --sekme-zemin: rgba(34, 37, 46, 0.78);
-  --sekme-kenar: rgba(255, 255, 255, 0.08);
+  --sekme-zemin: rgba(13, 16, 18, 0.88);
+  --sekme-kenar: rgba(170, 200, 185, 0.08);
   --sekme-golge: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --sekme-halka: #22252e;
-  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(242, 107, 29, 0.12) 0%, rgba(242, 107, 29, 0) 70%);
+  --sekme-halka: #1f2223;
+  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(139, 115, 255, 0.12) 0%, rgba(139, 115, 255, 0) 70%);
   --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(215, 244, 91, 0.06) 0%, rgba(215, 244, 91, 0) 70%);
-  --cam: rgba(15, 17, 21, 0.78);
+  --cam: rgba(13, 16, 18, 0.88);
 }
 
 /* Telefonda ve dokunmatik ekranda dokunma hedefi en az 44 px */
@@ -449,6 +351,7 @@ html {
 }
 body {
   margin: 0;
+  font-synthesis: none;
   font-family: var(--yazi);
   font-size: 14px;
   line-height: 1.5;
@@ -4237,7 +4140,7 @@ a:hover {
 /* ===================================================== ATRIUM KATMANI
    3. tasarımın bileşen dili (kitin atrium.css'inden uyarlandı). Yukarıdaki
    yerleşim kuralları olduğu gibi durur; burada yalnız görünüş değişir:
-   hap düğmeler, cam kartlar, nokta + yazı çipleri, Doto sayılar, 72 px ray,
+   hap düğmeler, cam kartlar, nokta + yazı çipleri, büyük sayılar, 72 px ray,
    kamera karosu (tasarım planı §6), boş / yükleniyor / hata kalıpları. */
 
 body {
@@ -4680,7 +4583,7 @@ textarea {
 }
 
 /* ------------------------------------------------------------------- KPI
-   Kitin metrik kartı: beyaz hap etiket, Doto rakam, altta cetvel. Son 7 gün
+   Kitin metrik kartı: beyaz hap etiket, büyük rakam, altta cetvel. Son 7 gün
    turuncu ağ (kitin "runway" kartı), canlı kamera her şey yolundaysa yeşil
    ağ (kitin "health" kartı); sorun varsa düz kart ve kırmızı rakam. */
 .kpi {
@@ -4918,7 +4821,7 @@ textarea {
 
 /* --------------------------------------------------------- kamera karosu
    Plan §6: karo köşe 24, görüntü köşe 16; sol üstte durum hapı (canlı Lime),
-   sağ üstte Geist Mono "KAM 01", altta cam şerit (ad, bölüm, kare hızı). */
+   sağ üstte eş aralıklı "KAM 01", altta cam şerit (ad, bölüm, kare hızı). */
 .kare-izgarasi {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;

@@ -3,13 +3,15 @@
    Uzak izleme panosu kendi stil dosyasını kullanır (pano.css).
 
    Kitin web sitesi düzeni: yumuşak lime ve şeftali ışımalı açık zemin,
-   büyük ama hafif (400) Geist başlık ve içinde tek Instrument Serif italik
-   vurgu kelimesi, Geist Mono bölüm etiketi (kicker, solda Ember nokta),
+   büyük ama hafif (400) başlık ve içinde tek vurgu kelimesi, eş aralıklı
+   bölüm etiketi (kicker, solda mor nokta),
    Ink pill düğmeler, sakin cam kartlar. Kahramandaki pano görünümü resim
    değil, kitin bileşenleriyle çizilir (iki temada da keskin, birkaç KB).
    Veriler örnektir.
 
-   Değerler kitin tokens.css'inden, adlar DALSAN'ın anlamsal adlarıdır.
+   Renkler NextGen markasınındır (nextgencraft.com: lavanta beyazı zemin, siyah
+   mürekkep, NextGen moru #5A3BFF); koyu tema asilpos.com'un koyu temasıdır,
+   yazı Space Grotesk (sahibin isteği 03.12.2026). Adlar DALSAN'ın anlamsal adlarıdır.
    Renk yalnız :root'ta; koyu tema :root[data-tema="koyu"] (tema.js yazar).
    Satır içi stil YOK: güvenlik başlığı (vercel.json, Content-Security-Policy)
    style="" özniteliğini engeller. Büyük harf yazı CSS ile değil metnin
@@ -19,81 +21,61 @@
    Phosphor (MIT), sayfaya gömülü sprite. */
 
 /* ---------------------------------------------------------------- yazı tipi */
-@font-face { font-family: "Geist"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/Geist-Light.woff2") format("woff2"); }
-@font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/Geist-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/Geist-Medium.woff2") format("woff2"); }
-@font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/Geist-SemiBold.woff2") format("woff2"); }
-@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/GeistMono-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/GeistMono-Medium.woff2") format("woff2"); }
-/* Instrument Serif ve Doto: latin ve latin-ext iki alt küme (Türkçe harfler ext'te) */
 @font-face {
-  font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap;
-  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap;
-  src: url("/fonts/instrument-serif-latin-ext-400-italic.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Doto"; font-style: normal; font-weight: 800; font-display: swap;
-  src: url("/fonts/doto-latin-800-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Doto"; font-style: normal; font-weight: 800; font-display: swap;
-  src: url("/fonts/doto-latin-ext-800-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  /* Space Grotesk: asilpos.com'un yazısı (sahibinin isteği 03.12.2026), SIL OFL
+     1.1 (fonts/OFL-SpaceGrotesk.txt). Tek değişken dosya 300-700, Türkçe harfler
+     içinde. Eş aralıklı yazı asilpos'taki gibi sistemin kendisinindir. */
+  font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url("/fonts/SpaceGrotesk-Variable.woff2") format("woff2");
 }
 
 :root {
-  --yazi: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --es-aralikli: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --nokta-yazi: "Doto", "Geist Mono", ui-monospace, monospace;
+  --yazi: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --es-aralikli: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --serif: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nokta-yazi: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Yüzeyler (kit: bg-canvas, bg-page, surface-*) */
-  --zemin: #ededef;
-  --sayfa: #f7f8fa;
-  --kart: #f5f5f6;
+  --zemin: #f2f1fa;
+  --sayfa: #f5f4fb;
+  --kart: #ffffff;
   --yuzey: #ffffff;
-  --kuyu: #f3f3f4;
-  --ters: #0f1115;
+  --kuyu: #f5f4fb;
+  --ters: #000000;
   --cam: rgba(255, 255, 255, 0.58);
   --cam-kenar: rgba(255, 255, 255, 0.72);
 
   /* Metin */
-  --metin: #0f1115;
-  --metin-2: #4b4b4f;
-  --metin-3: #6e6f74;
-  --metin-soluk: #8a8a8e;
+  --metin: #000000;
+  --metin-2: #2c2a3a;
+  --metin-3: #5f5d6b;
+  --metin-soluk: #8a8896;
   --ters-metin: #ffffff;
-  --vurgu-metin: #f26b1d;
+  --vurgu-metin: #5a3bff;
 
   /* Çizgi */
-  --cizgi-ince: rgba(15, 17, 21, 0.06);
-  --cizgi: rgba(15, 17, 21, 0.1);
-  --cizgi-guclu: rgba(15, 17, 21, 0.18);
+  --cizgi-ince: rgba(0, 0, 0, 0.06);
+  --cizgi: rgba(0, 0, 0, 0.1);
+  --cizgi-guclu: rgba(0, 0, 0, 0.18);
 
   /* Eylem (Ink pill) */
-  --eylem: #0f1115;
-  --eylem-hover: #2a2d33;
+  --eylem: #000000;
+  --eylem-hover: #2c2a3a;
   --eylem-basili: #000000;
-  --eylem-pasif: #c3c3c6;
+  --eylem-pasif: #c9c7d6;
   --eylem-metin: #ffffff;
-  --ikincil: #f0f0f1;
-  --ikincil-hover: #e9e9eb;
-  --ikincil-basili: #dedee1;
-  --ikincil-metin: #0f1115;
+  --ikincil: #e6e4f0;
+  --ikincil-hover: #ebe9f3;
+  --ikincil-basili: #d2cfe3;
+  --ikincil-metin: #000000;
 
   /* Marka renkleri: her birinin tek işi var */
-  --ember: #f26b1d;
+  --ember: #5a3bff;
   --lime: #d7f45b;
   --mavi: #3b82f6;
   --mor: #8b5cf6;
-  --odak: #f26b1d;
-  --ink: #0f1115;
+  --odak: #5a3bff;
+  --ink: #000000;
 
   /* Durum (nokta / metin / zemin) */
   --calisiyor-nokta: #3b82f6; --calisiyor-metin: #1d5fd6; --calisiyor-zemin: #eef4ff;
@@ -107,28 +89,28 @@
   /* Ajan gradyanları (135°): öğe ve kural modülleri */
   --ajan-kkd: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
   --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
-  --ajan-mesafe: linear-gradient(135deg, #f9c9ae 0%, #e46924 100%);
+  --ajan-mesafe: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
   --ajan-forklift: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
   --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
   --ajan-arac: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
-  --orb: radial-gradient(circle at 30% 25%, #f0893f 0%, #d2631b 85%);
+  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
   --mesh-saglik: radial-gradient(at 0% 0%, #dcee9a 0%, transparent 60%), radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%), radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%), radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #d2c6d6 0%, transparent 60%), radial-gradient(at 100% 0%, #f9bd96 0%, transparent 55%), radial-gradient(at 0% 100%, #fc8d3c 0%, transparent 60%), radial-gradient(at 100% 100%, #ff690f 0%, transparent 65%), linear-gradient(135deg, #d2c6d6, #ff690f);
+  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%), radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%), radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%), radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
 
   /* Pazarlama ışıması (yalnız sayfa zemininde) */
   --isima-lime: rgba(214, 240, 120, 0.55);
-  --isima-seftali: rgba(249, 190, 150, 0.5);
-  --isima-sutun: rgba(246, 150, 96, 0.3);
+  --isima-seftali: rgba(201, 191, 255, 0.5);
+  --isima-sutun: rgba(139, 115, 255, 0.3);
   --isima-mavi: rgba(170, 196, 250, 0.35);
 
   /* Gölge (yarı saydam, yumuşak) */
-  --golge-xs: 0 1px 2px rgba(15, 17, 21, 0.04);
-  --golge-sm: 0 1px 2px rgba(15, 17, 21, 0.04), 0 4px 12px rgba(15, 17, 21, 0.04);
-  --golge-md: 0 2px 4px rgba(15, 17, 21, 0.04), 0 12px 32px rgba(15, 17, 21, 0.08);
-  --golge-lg: 0 4px 8px rgba(15, 17, 21, 0.04), 0 24px 64px rgba(15, 17, 21, 0.12);
-  --golge-orb: 0 8px 24px rgba(242, 107, 29, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --golge-md: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
+  --golge-lg: 0 4px 8px rgba(0, 0, 0, 0.04), 0 24px 64px rgba(0, 0, 0, 0.12);
+  --golge-orb: 0 8px 24px rgba(90, 59, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   --cerceve: #ffffff;
-  --cerceve-kenar: rgba(15, 17, 21, 0.06);
+  --cerceve-kenar: rgba(0, 0, 0, 0.06);
 
   --kose-sm: 16px;
   --kose: 24px;
@@ -144,73 +126,73 @@
    değişkeninin karşılığı burada (tests/test_sayfalar.py denetler). */
 :root[data-tema="koyu"] {
   color-scheme: dark;
-  --zemin: #0f1115;
-  --sayfa: #0f1115;
-  --kart: #181b24;
-  --yuzey: #22252e;
-  --kuyu: #13151b;
+  --zemin: #060a08;
+  --sayfa: #060a08;
+  --kart: #0d1012;
+  --yuzey: #1f2223;
+  --kuyu: #050607;
   --ters: #ffffff;
-  --cam: rgba(24, 27, 36, 0.62);
-  --cam-kenar: rgba(255, 255, 255, 0.1);
+  --cam: rgba(13, 16, 18, 0.88);
+  --cam-kenar: rgba(170, 200, 185, 0.1);
 
-  --metin: #ffffff;
-  --metin-2: #c4c6cc;
-  --metin-3: #9a9ca4;
-  --metin-soluk: #73767e;
-  --ters-metin: #0f1115;
-  --vurgu-metin: #ff8a45;
+  --metin: #eef0ec;
+  --metin-2: #cdd3cf;
+  --metin-3: #9aa59f;
+  --metin-soluk: #5b6560;
+  --ters-metin: #0d1012;
+  --vurgu-metin: #a897ff;
 
-  --cizgi-ince: rgba(255, 255, 255, 0.06);
-  --cizgi: rgba(255, 255, 255, 0.1);
-  --cizgi-guclu: rgba(255, 255, 255, 0.18);
+  --cizgi-ince: rgba(170, 200, 185, 0.06);
+  --cizgi: rgba(170, 200, 185, 0.1);
+  --cizgi-guclu: rgba(170, 200, 185, 0.18);
 
   --eylem: #ffffff;
-  --eylem-hover: #e9e9eb;
-  --eylem-basili: #d6d5d9;
-  --eylem-pasif: #3a3d46;
-  --eylem-metin: #0f1115;
-  --ikincil: #30333d;
-  --ikincil-hover: #3a3d48;
-  --ikincil-basili: #444753;
+  --eylem-hover: #eef0ec;
+  --eylem-basili: #d6dbd7;
+  --eylem-pasif: #2a302d;
+  --eylem-metin: #0d1012;
+  --ikincil: #1f2223;
+  --ikincil-hover: #2a2e2d;
+  --ikincil-basili: #353a38;
   --ikincil-metin: #ffffff;
 
-  --ember: #f26b1d;
+  --ember: #8b73ff;
   --lime: #d7f45b;
   --mavi: #3b82f6;
   --mor: #8b5cf6;
-  --odak: #f26b1d;
-  --ink: #0f1115;
+  --odak: #8b73ff;
+  --ink: #0d1012;
 
-  --calisiyor-nokta: #3b82f6; --calisiyor-metin: #6aa2ff; --calisiyor-zemin: #1b2130;
-  --onay-nokta: #8b5cf6; --onay-metin: #a98bff; --onay-zemin: #1e2130;
-  --uyari-nokta: #f59e0b; --uyari: #fbb735; --uyari-zemin: #272421;
-  --basari-nokta: #22c55e; --basari: #3ddc7a; --basari-zemin: #1b2727;
-  --karar-nokta: #d946ef; --karar-metin: #ee7bfb; --karar-zemin: #241e2d;
-  --tehlike-nokta: #ef4444; --tehlike: #ff7a72; --tehlike-zemin: #241e24;
-  --bos-nokta: #9ca3af; --bos-metin: #a6a9b0; --bos-zemin: #22252e;
+  --calisiyor-nokta: #3b82f6; --calisiyor-metin: #2fd6ff; --calisiyor-zemin: #0e1d24;
+  --onay-nokta: #8b5cf6; --onay-metin: #a98bff; --onay-zemin: #1a1b28;
+  --uyari-nokta: #f59e0b; --uyari: #fbb735; --uyari-zemin: #221e16;
+  --basari-nokta: #22c55e; --basari: #3ee08a; --basari-zemin: #0f1f17;
+  --karar-nokta: #d946ef; --karar-metin: #ee7bfb; --karar-zemin: #221a26;
+  --tehlike-nokta: #ef4444; --tehlike: #ff7a72; --tehlike-zemin: #22161a;
+  --bos-nokta: #9ca3af; --bos-metin: #9aa59f; --bos-zemin: #1f2223;
 
   --ajan-kkd: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
   --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
-  --ajan-mesafe: linear-gradient(135deg, #f9c9ae 0%, #e46924 100%);
+  --ajan-mesafe: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
   --ajan-forklift: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
   --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
   --ajan-arac: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
-  --orb: radial-gradient(circle at 30% 25%, #f0893f 0%, #d2631b 85%);
+  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
   --mesh-saglik: radial-gradient(at 0% 0%, #dcee9a 0%, transparent 60%), radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%), radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%), radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #d2c6d6 0%, transparent 60%), radial-gradient(at 100% 0%, #f9bd96 0%, transparent 55%), radial-gradient(at 0% 100%, #fc8d3c 0%, transparent 60%), radial-gradient(at 100% 100%, #ff690f 0%, transparent 65%), linear-gradient(135deg, #d2c6d6, #ff690f);
+  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%), radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%), radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%), radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
 
-  --isima-lime: rgba(190, 230, 60, 0.1);
-  --isima-seftali: rgba(242, 107, 29, 0.14);
-  --isima-sutun: rgba(242, 107, 29, 0.16);
-  --isima-mavi: rgba(90, 130, 230, 0.12);
+  --isima-lime: rgba(170, 200, 185, 0.08);
+  --isima-seftali: rgba(139, 115, 255, 0.14);
+  --isima-sutun: rgba(139, 115, 255, 0.16);
+  --isima-mavi: rgba(47, 214, 255, 0.08);
 
   --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --golge-md: 0 12px 32px rgba(0, 0, 0, 0.35);
   --golge-lg: 0 24px 64px rgba(0, 0, 0, 0.45);
-  --golge-orb: 0 8px 24px rgba(242, 107, 29, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  --cerceve: #1b1e26;
-  --cerceve-kenar: rgba(255, 255, 255, 0.08);
+  --golge-orb: 0 8px 24px rgba(139, 115, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --cerceve: #0d1012;
+  --cerceve-kenar: rgba(170, 200, 185, 0.08);
 }
 
 /* Telefonda ve dokunmatik ekranda dokunma hedefi en az 44 px */
@@ -234,6 +216,7 @@ html {
 }
 body {
   margin: 0;
+  font-synthesis: none;
   min-height: 100vh;
   font-family: var(--yazi);
   font-size: 16px;
@@ -576,8 +559,8 @@ code {
 .orb.dev {
   --s: 132px;
   box-shadow:
-    0 0 0 26px rgba(242, 107, 29, 0.1),
-    0 0 0 52px rgba(242, 107, 29, 0.06),
+    0 0 0 26px rgba(90, 59, 255, 0.1),
+    0 0 0 52px rgba(90, 59, 255, 0.06),
     var(--golge-orb);
 }
 
@@ -591,7 +574,7 @@ code {
   flex: none;
   border-radius: 50%;
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(15, 17, 21, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 .ajan .simge {
   width: calc(var(--s) * 0.46);
@@ -1167,7 +1150,7 @@ code {
   gap: 14px;
 }
 
-/* Metrik kartı: mesh gradyan + Doto sayı + cetvel */
+/* Metrik kartı: mesh gradyan + büyük sayı + cetvel */
 .metrik {
   position: relative;
   display: flex;
@@ -1334,8 +1317,8 @@ code {
   width: 284px;
   padding: 10px;
   border-radius: 48px;
-  background: #0f1115;
-  box-shadow: var(--golge-lg), inset 0 0 0 2px #2a2d33;
+  background: #000000;
+  box-shadow: var(--golge-lg), inset 0 0 0 2px #2c2a3a;
 }
 .telefon-ekran {
   position: relative;
@@ -1347,14 +1330,14 @@ code {
   overflow: hidden;
   border-radius: 38px;
   background:
-    radial-gradient(120% 60% at 50% 40%, rgba(249, 190, 150, 0.4), transparent 70%),
+    radial-gradient(120% 60% at 50% 40%, rgba(201, 191, 255, 0.4), transparent 70%),
     #fbf9f7;
   color: var(--ink);
   text-align: center;
 }
 :root[data-tema="koyu"] .telefon-ekran {
   background:
-    radial-gradient(120% 60% at 50% 40%, rgba(242, 107, 29, 0.22), transparent 70%),
+    radial-gradient(120% 60% at 50% 40%, rgba(90, 59, 255, 0.22), transparent 70%),
     #15171d;
   color: #ffffff;
 }
@@ -1371,7 +1354,7 @@ code {
   width: 92px;
   height: 26px;
   border-radius: 999px;
-  background: #0f1115;
+  background: #000000;
 }
 .telefon-pil {
   display: flex;
@@ -1953,7 +1936,7 @@ code {
 }
 :root[data-tema="koyu"] .plan.one-cikan > p,
 :root[data-tema="koyu"] .plan.one-cikan .plan-degeri small {
-  color: #6e6f74;
+  color: #5f5d6b;
 }
 :root[data-tema="koyu"] .plan.one-cikan .dugme {
   background: var(--ink);
@@ -2015,16 +1998,16 @@ code {
   line-height: 20px;
   letter-spacing: 0;
   box-shadow: var(--golge-md);
-  --metin-3: #6e6f74;
-  --kuyu: #f3f3f4;
-  --metin-2: #4b4b4f;
-  --ikincil: #f0f0f1;
-  --ikincil-metin: #0f1115;
-  --eylem: #0f1115;
+  --metin-3: #5f5d6b;
+  --kuyu: #f5f4fb;
+  --metin-2: #2c2a3a;
+  --ikincil: #e6e4f0;
+  --ikincil-metin: #000000;
+  --eylem: #000000;
   --eylem-metin: #ffffff;
   --onay-zemin: #f3efff;
   --onay-metin: #6d3fe0;
-  --kart: #f5f5f6;
+  --kart: #ffffff;
 }
 .karo.lime .onay-karti h3 {
   font-size: 15px;
@@ -2072,14 +2055,14 @@ code {
   max-width: 260px;
   padding: 9px 9px 0;
   border-radius: 36px 36px 0 0;
-  background: #0f1115;
+  background: #000000;
 }
 .yarim-telefon .ekran {
   display: grid;
   gap: 10px;
   padding: 12px 12px 14px;
   border-radius: 28px 28px 0 0;
-  background: #f5f5f6;
+  background: #ffffff;
   color: var(--ink);
   font-size: 12px;
   line-height: 16px;
@@ -2092,7 +2075,7 @@ code {
   height: 20px;
 }
 .yarim-telefon small {
-  color: #6e6f74;
+  color: #5f5d6b;
   font-size: 10px;
 }
 .yarim-telefon h4 {
@@ -2107,7 +2090,7 @@ code {
   padding: 10px;
   border-radius: 14px;
   background: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(15, 17, 21, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 .yarim-telefon .kim b {
   font-size: 11px;
@@ -2135,7 +2118,7 @@ code {
 .kapanis {
   margin-top: 140px;
   padding: 112px 0 40px;
-  background: #0f1115;
+  background: #000000;
   color: #ffffff;
 }
 :root[data-tema="koyu"] .kapanis {
@@ -2148,7 +2131,7 @@ code {
   letter-spacing: -0.04em;
 }
 .kapanis h2 .serif {
-  color: #f26b1d;
+  color: #5a3bff;
 }
 .kapanis h2 small {
   display: block;
@@ -2164,7 +2147,7 @@ code {
   margin-top: 48px;
   padding: 20px 48px;
   border-radius: 999px;
-  background: #f26b1d;
+  background: #5a3bff;
   color: #ffffff;
   font-size: clamp(28px, 5vw, 72px);
   line-height: 1.1;
@@ -2258,7 +2241,7 @@ code {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #f26b1d;
+  background: #5a3bff;
 }
 
 /* ============================================================== 404 */
