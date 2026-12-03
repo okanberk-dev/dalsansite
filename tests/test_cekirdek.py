@@ -493,7 +493,7 @@ def test_kilit_sayaci_ip_adresini_acik_yazmaz():
 def test_eksik_ayarlar_listelenir_sirlar_yazilmaz():
     eksik = _pano.eksikler(_ayar(pano_sifresi="kisa", rapor_anahtari="", redis_adresi=""))
     adlar = [e["ad"] for e in eksik]
-    assert adlar == ["PANO_SIFRESI", "RAPOR_ANAHTARI", "Upstash Redis"]
+    assert adlar == ["PANO_SIFRESI", "RAPOR_ANAHTARI", "Redis"]
     assert "kisa" not in json.dumps(eksik)
     assert _pano.eksikler(_ayar()) == []
 
