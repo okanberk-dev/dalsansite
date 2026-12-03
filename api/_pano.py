@@ -40,6 +40,7 @@ import os
 import re
 import secrets
 import smtplib
+import socket
 import ssl
 import struct
 import sys
@@ -820,6 +821,9 @@ class Ayar:
     bekci_alici_gecersiz: int = 0
     bekci_anahtari: str = field(default="", repr=False)
     cron_sirri: str = field(default="", repr=False)
+    # Sunucudaki Redis (REDIS_URL, redis://:şifre@sunucu:6379/0). Yazılıysa
+    # Upstash'in yerine geçer; Vercel'de boştur ve Upstash kullanılır.
+    redis_url: str = field(default="", repr=False)
     smtp_sunucu: str = ""
     smtp_port: int = 587
     smtp_kullanici: str = ""
@@ -913,6 +917,7 @@ def ayar_oku(ortam: Mapping[str, str] | None = None) -> Ayar:
         redis_jetonu=(
             ortam.get("UPSTASH_REDIS_REST_TOKEN") or ortam.get("KV_REST_API_TOKEN") or ""
         ).strip(),
+        redis_url=ortam.get("REDIS_URL", "").strip(),
         fabrika_adresi=_fabrika_adresi(ortam.get("FABRIKA_ADRESI", "")),
         bekci=(bekci if bekci in BEKCI_DEGERLERI else "gecersiz") if bekci else "kapali",
         bekci_esik_dk=_tam_ortam(ortam.get("BEKCI_ESIK_DK"), BEKCI_ESIK_VARSAYILAN_DK, 1, 1440),
@@ -996,9 +1001,14 @@ def eksikler(ayar: Ayar) -> list[dict]:
         liste.append({"ad": "RAPOR_ANAHTARI", "neden": "tanımlı değil"})
     elif len(ayar.rapor_anahtari) < ANAHTAR_EN_AZ:
         liste.append({"ad": "RAPOR_ANAHTARI", "neden": f"en az {ANAHTAR_EN_AZ} karakter olmalı"})
-    if DEPO is None and not (ayar.redis_adresi and ayar.redis_jetonu):
-        liste.append({"ad": "Upstash Redis", "neden": "projeye bağlı değil"})
+    if not depo_tanimli(ayar):
+        liste.append({"ad": "Redis", "neden": "bağlı değil (REDIS_URL ya da Upstash)"})
     return liste
+
+
+def depo_tanimli(ayar: Ayar) -> bool:
+    """Bir depo bağlı mı: testlerin deposu, sunucudaki Redis (REDIS_URL) ya da Upstash."""
+    return DEPO is not None or bool(ayar.redis_url or (ayar.redis_adresi and ayar.redis_jetonu))
 
 
 def kurulum_tamam_mi(ayar: Ayar) -> None:
@@ -1106,6 +1116,115 @@ class UpstashDepo(_OrtakDepo):
         if not isinstance(cevap, list) or len(cevap) != len(komutlar):
             raise DepoHatasi(f"Upstash boru hattı beklenmeyen cevap verdi: {cevap!r:.200}")
         return [self._sonuc(oge) for oge in cevap]
+
+
+class _RedisHatasi(str):
+    """Redis'in hata cevabı (-ERR ...): okunan cevaplar arasında ayırt edilsin diye."""
+
+
+class RedisDepo(_OrtakDepo):
+    """Sunucudaki Redis, kendi protokolüyle (RESP2), yalnız standart kütüphane.
+
+    REDIS_URL: redis://[kullanıcı:şifre@]sunucu[:6379][/vt] (TLS için rediss://).
+    Her çağrı (tek komut ya da boru hattı) kendi kısa bağlantısıyla yapılır:
+    Upstash'in istek başına HTTPS'i gibi ama aynı ağda olduğu için çok daha
+    hızlı. Bağlantı paylaşılmaz (iş parçacıkları birbirini beklemez) ve yarıda
+    kalan bir istek yeniden denenmez (komut iki kez gitmez). Cevaplar Upstash'in
+    biçimine çevrilir: dize, tam sayı, liste, None; böylece geri kalan kod aynıdır.
+    Şifre hiçbir hata metnine girmez.
+    """
+
+    def __init__(self, url: str, zaman_asimi: float = 5.0) -> None:
+        parca = urllib.parse.urlsplit(url)
+        try:
+            port = parca.port
+        except ValueError:
+            port = None
+            parca = parca._replace(scheme="")
+        if parca.scheme not in ("redis", "rediss") or not parca.hostname:
+            raise DepoHatasi("REDIS_URL geçersiz: redis://:şifre@sunucu:6379/0 biçiminde olmalı.")
+        self.sunucu = parca.hostname
+        self.port = port or 6379
+        self.tls = parca.scheme == "rediss"
+        self.kullanici = urllib.parse.unquote(parca.username or "")
+        self.sifre = urllib.parse.unquote(parca.password or "")
+        vt = parca.path.strip("/")
+        self.vt = int(vt) if vt.isdigit() else 0
+        self.zaman_asimi = zaman_asimi
+
+    @staticmethod
+    def _kodla(parcalar: list) -> bytes:
+        cikti = [b"*%d\r\n" % len(parcalar)]
+        for parca in parcalar:
+            veri = str(parca).encode("utf-8")
+            cikti.append(b"$%d\r\n%s\r\n" % (len(veri), veri))
+        return b"".join(cikti)
+
+    def _oku(self, dosya) -> object:
+        satir = dosya.readline()
+        if not satir.endswith(b"\r\n"):
+            raise DepoHatasi("Redis bağlantıyı beklenmedik biçimde kapattı.")
+        tur, govde = satir[:1], satir[1:-2]
+        try:
+            if tur == b"+":
+                return govde.decode("utf-8")
+            if tur == b"-":
+                return _RedisHatasi(govde.decode("utf-8", "replace"))
+            if tur == b":":
+                return int(govde)
+            if tur == b"$":
+                uzunluk = int(govde)
+                if uzunluk < 0:
+                    return None
+                veri = dosya.read(uzunluk + 2)
+                if len(veri) != uzunluk + 2:
+                    raise DepoHatasi("Redis cevabı yarıda kesildi.")
+                return veri[:-2].decode("utf-8")
+            if tur == b"*":
+                sayi = int(govde)
+                return None if sayi < 0 else [self._oku(dosya) for _ in range(sayi)]
+        except (ValueError, UnicodeDecodeError) as hata:
+            raise DepoHatasi(f"Redis cevabı okunamadı: {hata}") from hata
+        raise DepoHatasi(f"Redis beklenmeyen cevap verdi: {satir[:80]!r}")
+
+    def _calistir(self, komutlar: list[list[str]]) -> list[object]:
+        on = []
+        if self.sifre:
+            kimlik = [self.kullanici, self.sifre] if self.kullanici else [self.sifre]
+            on.append(["AUTH", *kimlik])
+        if self.vt:
+            on.append(["SELECT", str(self.vt)])
+        try:
+            baglanti = socket.create_connection((self.sunucu, self.port), self.zaman_asimi)
+            try:
+                if self.tls:
+                    baglanti = ssl.create_default_context().wrap_socket(
+                        baglanti, server_hostname=self.sunucu
+                    )
+                baglanti.sendall(b"".join(self._kodla(k) for k in on + komutlar))
+                with baglanti.makefile("rb") as dosya:
+                    cevaplar = [self._oku(dosya) for _ in range(len(on) + len(komutlar))]
+            finally:
+                baglanti.close()
+        except OSError as hata:
+            raise DepoHatasi(f"Redis'e ulaşılamadı ({self.sunucu}:{self.port}): {hata}") from hata
+        for cevap in cevaplar[: len(on)]:
+            if isinstance(cevap, _RedisHatasi):
+                # AUTH/SELECT hatası: şifre metne girmez, Redis'in kendi sebebi yeter
+                raise DepoHatasi(f"Redis girişi reddetti: {cevap.split(' ', 1)[0]}")
+        sonuclar = cevaplar[len(on) :]
+        for cevap in sonuclar:
+            if isinstance(cevap, _RedisHatasi):
+                raise DepoHatasi(f"Redis hatası: {cevap}")
+        return sonuclar
+
+    def komut(self, *parcalar: str) -> object:
+        return self._calistir([list(parcalar)])[0]
+
+    def boru_hatti(self, komutlar: list[list[str]]) -> list[object]:
+        if not komutlar:
+            return []
+        return self._calistir([list(k) for k in komutlar])
 
 
 class BellekDepo(_OrtakDepo):
@@ -1328,9 +1447,11 @@ class BellekDepo(_OrtakDepo):
 DEPO: BellekDepo | None = None
 
 
-def depo_al(ayar: Ayar) -> UpstashDepo | BellekDepo:
+def depo_al(ayar: Ayar) -> UpstashDepo | RedisDepo | BellekDepo:
     if DEPO is not None:
         return DEPO
+    if ayar.redis_url:
+        return RedisDepo(ayar.redis_url)
     return UpstashDepo(ayar.redis_adresi, ayar.redis_jetonu)
 
 
@@ -5882,8 +6003,8 @@ def _fabrika_istegi(istek: Isleyici, en_cok: int) -> tuple[Ayar, object, float]:
         ham = json.loads(govde)
     except (ValueError, RecursionError):
         raise PanoHatasi(400, "json", "İstek JSON değil.") from None
-    if DEPO is None and not (ayar.redis_adresi and ayar.redis_jetonu):
-        raise PanoHatasi(503, "kurulum_eksik", "Sitede Upstash Redis bağlı değil.")
+    if not depo_tanimli(ayar):
+        raise PanoHatasi(503, "kurulum_eksik", "Sitede Redis bağlı değil.")
     _imza_tekrari_engelle(depo_al(ayar), istek.headers.get(IMZA_BASLIGI) or "")
     return ayar, ham, simdi
 
@@ -6229,7 +6350,7 @@ def _bekci_yetkisi(istek: Isleyici, ayar: Ayar) -> None:
     # sayılmaz (alarm yolu Upstash yüzünden kapanmasın, bekçi kendisi 503 verir).
     adres = _adres_normal(istek.istemci_adresi())
     sayac = BEKCI_HATA_ONEKI + hashlib.sha256(adres.encode()).hexdigest()[:24]
-    depo = depo_al(ayar) if DEPO is not None or (ayar.redis_adresi and ayar.redis_jetonu) else None
+    depo = depo_al(ayar) if depo_tanimli(ayar) else None
     try:
         if tuttu:
             sayi = depo.komut("GET", sayac) if depo is not None else None
@@ -6267,7 +6388,7 @@ def bekci_calistir(istek: Isleyici) -> tuple[int, dict, str | None]:
     e-posta 503'ten önce yine denenir: sorunu söyleyen tek yol odur."""
     ayar = ayar_oku()
     _bekci_yetkisi(istek, ayar)
-    depo_var = DEPO is not None or bool(ayar.redis_adresi and ayar.redis_jetonu)
+    depo_var = depo_tanimli(ayar)
     if ayar.bekci not in BEKCI_DEGERLERI:  # yanlış yazılmış ayar sessizce kapalı kalmasın
         if depo_var:
             _ayar_sorunu_dene(depo_al(ayar), ayar)
