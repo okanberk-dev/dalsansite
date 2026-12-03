@@ -1,16 +1,16 @@
 /* NextGen Detector - uzak izleme panosu (3. tasarım, Atrium Design Kit'in
    masaüstü uygulama dili, 03.12.2026; docs/tasarim-planlari/atrium-uyarlama.md).
 
-   Masaüstü (1024 px ve üstü): kâğıt zemin (#f2f1fa), solda 72 px simge rayı,
-   üstte küçük tarih satırının altında büyük ince başlık; kartlar köşe 24,
-   içte 1 px beyaz cam çizgisi ve yumuşak gölge; iç satırlar beyaz, köşe 16.
-   Yazı Space Grotesk (asilpos.com'un yazısı), kimlik ve kodlar sistemin eş
-   aralıklı yazısı. Renkler NextGen markası, koyu tema asilpos'un koyu teması.
-   Düğmeler hap biçimli: birincil mürekkep (koyu temada beyaz). Durum çipleri
-   nokta + yazı: lime canlı, mavi çalışıyor, mor inceleme bekliyor, amber
-   uyarı, kırmızı ihlal / kopuk, yeşil tamam. Telefon (1024 px altı): aynı
-   kâğıt zemin, yapışkan cam üst çubuk, yüzen cam sekme çubuğu; dokunma hedefi
-   en az 44 px.
+   04.12.2026'dan beri renkler ve bileşenler AsilPOS Keel'in birebir karşılığı
+   (sahibinin isteği; lafpos DESIGN.md §0): sis beyazı zemin (#fcfcfa), beyaz
+   kart, saç teli, gölgesiz, köşe 18; mürekkep ana eylem ve turuncu (#ff5a1f)
+   ok halkası; seçim mürekkep, vurgu turuncu; koyu tema gece (#050607).
+   Masaüstü (1024 px ve üstü): solda simge ve adlı uygulama rayı, üstte küçük
+   tarih satırının altında büyük ince başlık. Yazı Space Grotesk, kimlik ve
+   kodlar sistemin eş aralıklı yazısı. Durum hapları yumuşak zemin + koyu yazı:
+   yeşil canlı / tamam, turuncu inceleme bekliyor, sarı uyarı, kırmızı ihlal /
+   kopuk. Telefon (1024 px altı): aynı zemin, yapışkan üst çubuk, yüzen sekme
+   çubuğu; dokunma hedefi en az 44 px.
 
    Uyarı tek bileşendir (.uyari-bandi): her şey yolundaysa hiç çıkmaz.
    Simgeler Phosphor Icons 2.1.1 (MIT; pano.html'deki sprite), dolu ağırlık.
@@ -37,154 +37,156 @@
   --serif: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Yüzeyler (kit: canvas, card, raised, sunken) */
-  --zemin: #f2f1fa;
+  --zemin: #fcfcfa;
   --yuzey: #ffffff;
-  --kuyu: #ffffff;
-  --panel: #e6e4f0;
-  --ray: #ebe9f3;
-  --karanlik: #181b24; /* görüntü kutusu */
-  --karanlik-2: #22252e;
-  --karanlik-metin: #c9c7d6;
+  --kuyu: #fafaf7;
+  --panel: #eef0ec;
+  --ray: rgba(13, 16, 18, 0.06);
+  --karanlik: #0d1012; /* görüntü kutusu */
+  --karanlik-2: #181b1d;
+  --karanlik-metin: #bcbfbc;
 
   /* Çizgiler */
-  --cizgi: rgba(0, 0, 0, 0.08);
-  --cizgi-guclu: rgba(0, 0, 0, 0.14);
-  --ayrac: rgba(0, 0, 0, 0.06);
-  --alan-kenari: #8a8896;
-  --cam-cizgi: rgba(255, 255, 255, 0.72);
+  --cizgi: #e9e9ea;
+  --cizgi-guclu: #c5c6c6;
+  --ayrac: #e9e9ea;
+  --alan-kenari: #868c88;
+  --cam-cizgi: rgba(255, 255, 255, 0);
 
   /* Mürekkep */
-  --metin: #000000;
-  --metin-2: #2c2a3a;
-  --metin-3: #5f5d6b;
-  --koyu-hover: #2c2a3a;
+  --metin: #0d1012;
+  --metin-2: #3b423e;
+  --metin-3: #5b6560;
+  --koyu-hover: #262b2e;
 
   /* Birincil eylem: mürekkep (koyu temada beyaz) */
-  --birincil: #000000;
-  --birincil-koyu: #2c2a3a;
-  --birincil-acik: #efebff;
+  --birincil: #0d1012;
+  --birincil-koyu: #262b2e;
+  --birincil-acik: #ffeee9;
   --birincil-yazi: #ffffff;
-  --odak-golgesi: 0 0 0 2px #5a3bff;
-  --ikincil: #e6e4f0;
-  --ikincil-hover: #dcd9ea;
+  --odak-golgesi: 0 0 0 2px #f04e14;
+  --ikincil: #eef0ec;
+  --ikincil-hover: #e4e6e2;
 
   /* Marka renkleri (kit): Ember yalnız akıl / vurgu, Lime yalnız "şimdi, canlı" */
-  --ember: #5a3bff;
-  --lime: #d7f45b;
-  --lime-metin: #000000;
-  --anahtar-acik: #000000;
+  --ember: #ff5a1f;
+  --lime: #e7f2ec;
+  --lime-metin: #0f7a45;
+  --anahtar-acik: #ff5a1f;
 
   /* Durum: yazı / zemin (kitin durum üçlüleri) */
-  --basari: #15803d;
-  --basari-acik: #e6f7ec;
-  --basari-nokta: #22c55e;
-  --uyari: #a35a00;
-  --uyari-acik: #fff5e6;
-  --uyari-nokta: #f59e0b;
-  --uyari-kenar: #f6d7a8;
-  --uyari-kenar-acik: #fffaf2;
-  --tehlike: #c42a2a;
-  --tehlike-acik: #fdeeee;
-  --tehlike-nokta: #ef4444;
-  --tehlike-kenar: #f3c6c6;
-  --tehlike-dolu: #ef4444;
-  --bilgi: #1d5fd6;
-  --bilgi-acik: #eef4ff;
-  --bilgi-nokta: #3b82f6;
-  --notr: #5f636b;
-  --notr-acik: #f1f1f3;
-  --notr-nokta: #9ca3af;
-  --mor: #6d3fe0;
-  --mor-acik: #f3efff;
-  --mor-nokta: #8b5cf6;
-  --mor-dolu: #7447ec;
-  --amber: #f59e0b;
+  --basari: #0f7a45;
+  --basari-acik: #e7f2ec;
+  --basari-nokta: #0f7a45;
+  --uyari: #8a5a00;
+  --uyari-acik: #fdf2d5;
+  --uyari-nokta: #b98900;
+  --uyari-kenar: #ecd58f;
+  --uyari-kenar-acik: #fefaf0;
+  --tehlike: #d11a3f;
+  --tehlike-acik: #fbeaee;
+  --tehlike-nokta: #d11a3f;
+  --tehlike-kenar: #f2b9c5;
+  --tehlike-dolu: #d11a3f;
+  --bilgi: #0b6f8a;
+  --bilgi-acik: #e7f1f3;
+  --bilgi-nokta: #0b6f8a;
+  --notr: #5b6560;
+  --notr-acik: #eef0ec;
+  --notr-nokta: #9aa59f;
+  --mor: #bf3908;
+  --mor-acik: #ffeee9;
+  --mor-nokta: #ff5a1f;
+  --mor-dolu: #d6410b;
+  --amber: #b98900;
 
   /* Simge kutuları */
-  --gul: #c42a2a;
-  --gul-acik: #fdeeee;
-  --bal: #a35a00;
-  --bal-acik: #fff5e6;
-  --yesil: #15803d;
-  --yesil-acik: #e6f7ec;
-  --mavi: #1d5fd6;
-  --mavi-acik: #eef4ff;
+  --gul: #d11a3f;
+  --gul-acik: #fbeaee;
+  --bal: #8a5a00;
+  --bal-acik: #fdf2d5;
+  --yesil: #0f7a45;
+  --yesil-acik: #e7f2ec;
+  --mavi: #2459e0;
+  --mavi-acik: #e6eeff;
 
   /* Kitin öğe gradyanları ve kartları */
-  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
-  --golge-orb: 0 8px 24px rgba(90, 59, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
-  --ajan-arac: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
-  --ajan-kkd: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
-  --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
-  --ajan-sistem: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
-  --ajan-tamam: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
-  --mesh-saglik: radial-gradient(at 0% 0%, #dcee9a 0%, transparent 60%),
-    radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%),
-    radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%),
-    radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%),
-    radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%),
-    radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%),
-    radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
-  --mesh-metin: #000000;
-  --mesh-hap: rgba(255, 255, 255, 0.86);
+  --orb: radial-gradient(120% 120% at 50% 18%, #2a2f33 0%, #0d1012 55%, #050607 100%);
+  --golge-orb: 0 6px 16px -8px rgba(13, 16, 18, 0.45);
+  --ajan-kisi: #2459e0;
+  --ajan-arac: #b98900;
+  --ajan-kkd: #ff5a1f;
+  --ajan-bolge: #6d28d9;
+  --ajan-sistem: #5b6560;
+  --ajan-tamam: #0f7a45;
+  --mesh-saglik: #ffffff;
+  --mesh-turuncu: #0d1012;
+  --mesh-metin: #ffffff;
+  --mesh-hap: rgba(255, 255, 255, 0.12);
 
   /* Grafik: mürekkep çubuk, "şimdi" Ember */
-  --cubuk: #2c2a3a;
-  --cubuk-bos: #e6e4f0;
-  --cubuk-simdi: linear-gradient(180deg, #8b73ff 0%, #3f1fe6 100%);
+  --cubuk: #c5c6c6;
+  --cubuk-bos: #eef0ec;
+  --cubuk-simdi: #ff5a1f;
 
   /* Giriş ekranı */
-  --giris-kenar: rgba(0, 0, 0, 0.14);
-  --giris-ayrac: rgba(0, 0, 0, 0.06);
-  --marka-soluk: #c9c7d6;
-  --marka-vurgu: #5a3bff;
+  --giris-kenar: #c5c6c6;
+  --giris-ayrac: #e9e9ea;
+  --marka-soluk: #bcbfbc;
+  --marka-vurgu: #ff5a1f;
 
   /* Yazı olarak vurgu (bağ) ve odak halkası (kitte Ember) */
-  --birincil-metin: #4a2be0;
-  --birincil-metin-koyu: #3f1fe6;
-  --odak: #5a3bff;
+  --birincil-metin: #bf3908;
+  --birincil-metin-koyu: #9f2f05;
+  --odak: #f04e14;
   /* Koyu dolu yüzeyin yazısı (koyu düğme, seçili çip, adım numarası) */
   --ters-metin: #ffffff;
-  --ters-metin-2: #c9c7d6;
+  --ters-metin-2: #a7b0ab;
   --segment-secili: #ffffff;
-  --kritik-zemin: #c42a2a;
-  --uyari-dolu: #a35a00;
-  --yer-tutucu: #8a8896;
-  --kod-dolu-kenar: #c9c7d6;
+  --kritik-zemin: #d11a3f;
+  --uyari-dolu: #8a5a00;
+  --yer-tutucu: #868c88;
+  --kod-dolu-kenar: #c5c6c6;
   --kare-uyari: #fbd9a8; /* görüntü üstünde, iki temada aynı */
   --kare-cam: rgba(255, 255, 255, 0.58);
-  --kare-cam-metin: #000000;
-  --kare-cam-metin-2: #2c2a3a;
+  --kare-cam-metin: #0d1012;
+  --kare-cam-metin-2: #3b423e;
   --anahtar-topuz: #ffffff; /* açık anahtarın yuvarlağı, iki temada aynı */
-  --marka-zemin: #000000; /* giriş ekranının marka paneli, iki temada koyu */
-  --demo-zemin: #000000;
-  --demo-secici: #22252e;
-  --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
-  --golge-md: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
-  --golge-lg: 0 4px 8px rgba(0, 0, 0, 0.04), 0 24px 64px rgba(0, 0, 0, 0.12);
-  --kart-golge: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 1px 2px rgba(0, 0, 0, 0.04),
-    0 4px 12px rgba(0, 0, 0, 0.04);
-  --perde: rgba(0, 0, 0, 0.56);
-  --sekme-zemin: rgba(255, 255, 255, 0.72);
-  --sekme-kenar: rgba(255, 255, 255, 0.72);
-  --sekme-golge: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.1);
+  --marka-zemin: #050607; /* giriş ekranının marka paneli, iki temada koyu */
+  --demo-zemin: #ffffff;
+  --demo-secici: #ffffff;
+  --golge-xs: 0 1px 2px rgba(13, 16, 18, 0.05);
+  --golge-sm: 0 1px 2px rgba(13, 16, 18, 0.05);
+  --golge-md: 0 1px 2px rgba(13, 16, 18, 0.04), 0 14px 36px -18px rgba(13, 16, 18, 0.16);
+  --golge-lg: 0 16px 40px -18px rgba(13, 16, 18, 0.28);
+  --kart-golge: inset 0 0 0 1px #e9e9ea;
+  --perde: rgba(13, 16, 18, 0.5);
+  --sekme-zemin: rgba(255, 255, 255, 0.78);
+  --sekme-kenar: rgba(13, 16, 18, 0.08);
+  --sekme-golge: 0 16px 40px -18px rgba(13, 16, 18, 0.28);
   --sekme-halka: #ffffff;
-  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(201, 191, 255, 0.55) 0%, rgba(201, 191, 255, 0) 70%);
-  --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(215, 244, 91, 0.28) 0%, rgba(215, 244, 91, 0) 70%);
+  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(255, 90, 31, 0) 0%, rgba(255, 90, 31, 0) 70%);
+  --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(62, 224, 138, 0) 0%, rgba(62, 224, 138, 0) 70%);
 
-  --kose: 24px;
-  --kose-kucuk: 16px;
-  --kose-ic: 16px;
+  --kose: 18px;
+  --kose-kucuk: 14px;
+  --kose-ic: 14px;
   --dugme-boyu: 40px;
   --dokunma: 40px;
   --kart-boslugu: 24px;
   --icerik-ara: 24px;
   --gecis: 0.2s;
   --egri: cubic-bezier(0.2, 0, 0, 1);
-  --cam: rgba(242, 241, 250, 0.78);
+  --cam: rgba(252, 252, 250, 0.82);
+  /* AsilPOS Keel (04.12.2026): kişi avatarı menekşe, ana eylemin ok halkasındaki
+     ok, koyu KPI kartındaki değişim hapı, segmentin seçili başparmağının gölgesi */
+  --menekse: #6d28d9;
+  --menekse-acik: #f1eaff;
+  --ok-ok: #0d1012;
+  --ters-iyi: #3ee08a;
+  --ters-kotu: #ff5c7a;
+  --segment-golge: 0 1px 2px rgba(13, 16, 18, 0.1), 0 0 0 0.5px rgba(13, 16, 18, 0.05);
+  --secili-simge: #ff5a1f;
   color-scheme: light;
 }
 
@@ -195,133 +197,133 @@
    eylem beyaz, üstünde mürekkep yazı. */
 :root[data-tema="koyu"] {
   color-scheme: dark;
-  --zemin: #060a08;
+  --zemin: #050607;
   --yuzey: #0d1012;
-  --kuyu: #1f2223;
-  --panel: #1f2223;
-  --ray: #050607;
+  --kuyu: #181b1d;
+  --panel: #212426;
+  --ray: rgba(255, 255, 255, 0.08);
   --karanlik: #050607;
-  --karanlik-2: #050607;
-  --karanlik-metin: #cdd3cf;
+  --karanlik-2: #181b1d;
+  --karanlik-metin: #bcbfbc;
 
-  --cizgi: rgba(170, 200, 185, 0.08);
-  --cizgi-guclu: rgba(170, 200, 185, 0.14);
-  --ayrac: rgba(170, 200, 185, 0.06);
-  --alan-kenari: #5b6560;
-  --cam-cizgi: rgba(170, 200, 185, 0.06);
+  --cizgi: #212828;
+  --cizgi-guclu: #36403d;
+  --ayrac: #212828;
+  --alan-kenari: #727c77;
+  --cam-cizgi: rgba(255, 255, 255, 0);
 
   --metin: #eef0ec;
-  --metin-2: #cdd3cf;
+  --metin-2: #bcbfbc;
   --metin-3: #9aa59f;
-  --koyu-hover: #eef0ec;
+  --koyu-hover: #e4e6e2;
 
   --birincil: #ffffff;
-  --birincil-koyu: #eef0ec;
-  --birincil-acik: #1a1630;
+  --birincil-koyu: #e4e6e2;
+  --birincil-acik: #341c14;
   --birincil-yazi: #0d1012;
-  --odak-golgesi: 0 0 0 2px #8b73ff;
-  --ikincil: #1f2223;
-  --ikincil-hover: #2a2e2d;
+  --odak-golgesi: 0 0 0 2px #ff5a1f;
+  --ikincil: #212426;
+  --ikincil-hover: #282c2e;
 
-  --ember: #8b73ff;
-  --lime: #d7f45b;
-  --lime-metin: #0d1012;
-  --anahtar-acik: #8b73ff;
+  --ember: #ff5a1f;
+  --lime: #142d23;
+  --lime-metin: #3ee08a;
+  --anahtar-acik: #ff5a1f;
 
   --basari: #3ee08a;
-  --basari-acik: #0f1f17;
-  --basari-nokta: #22c55e;
-  --uyari: #fbb735;
-  --uyari-acik: #221e16;
-  --uyari-nokta: #f59e0b;
-  --uyari-kenar: #3a3020;
-  --uyari-kenar-acik: #221e16;
-  --tehlike: #ff7a72;
-  --tehlike-acik: #22161a;
-  --tehlike-nokta: #ef4444;
-  --tehlike-kenar: #3a2024;
-  --tehlike-dolu: #ef4444;
+  --basari-acik: #142d23;
+  --basari-nokta: #3ee08a;
+  --uyari: #f5c542;
+  --uyari-acik: #2d2919;
+  --uyari-nokta: #f5c542;
+  --uyari-kenar: #7d6a22;
+  --uyari-kenar-acik: #2d2919;
+  --tehlike: #ff5c7a;
+  --tehlike-acik: #341c23;
+  --tehlike-nokta: #ff5c7a;
+  --tehlike-kenar: #8f3a4d;
+  --tehlike-dolu: #d11a3f;
   --bilgi: #2fd6ff;
-  --bilgi-acik: #0e1d24;
-  --bilgi-nokta: #3b82f6;
+  --bilgi-acik: #122c33;
+  --bilgi-nokta: #2fd6ff;
   --notr: #9aa59f;
-  --notr-acik: #1f2223;
-  --notr-nokta: #9ca3af;
-  --mor: #a98bff;
-  --mor-acik: #1a1b28;
-  --mor-nokta: #8b5cf6;
-  --mor-dolu: #7447ec;
-  --amber: #fbb735;
+  --notr-acik: #212426;
+  --notr-nokta: #7d8782;
+  --mor: #ff7a47;
+  --mor-acik: #341c14;
+  --mor-nokta: #ff5a1f;
+  --mor-dolu: #d6410b;
+  --amber: #f5c542;
 
-  --gul: #ff7a72;
-  --gul-acik: #22161a;
-  --bal: #fbb735;
-  --bal-acik: #221e16;
+  --gul: #ff5c7a;
+  --gul-acik: #341c23;
+  --bal: #f5c542;
+  --bal-acik: #2d2919;
   --yesil: #3ee08a;
-  --yesil-acik: #0f1f17;
-  --mavi: #2fd6ff;
-  --mavi-acik: #0e1d24;
+  --yesil-acik: #142d23;
+  --mavi: #8cb4ff;
+  --mavi-acik: #162544;
 
-  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
-  --golge-orb: 0 8px 24px rgba(139, 115, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
-  --ajan-arac: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
-  --ajan-kkd: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
-  --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
-  --ajan-sistem: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
-  --ajan-tamam: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
-  --mesh-saglik: radial-gradient(at 0% 0%, #dcee9a 0%, transparent 60%),
-    radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%),
-    radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%),
-    radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%),
-    radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%),
-    radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%),
-    radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
+  --orb: radial-gradient(120% 120% at 50% 18%, #30363a 0%, #1c2023 55%, #121518 100%);
+  --golge-orb: none;
+  --ajan-kisi: #2459e0;
+  --ajan-arac: #b98900;
+  --ajan-kkd: #ff5a1f;
+  --ajan-bolge: #6d28d9;
+  --ajan-sistem: #5b6560;
+  --ajan-tamam: #0f7a45;
+  --mesh-saglik: #0d1012;
+  --mesh-turuncu: #eef0ec;
   --mesh-metin: #0d1012;
-  --mesh-hap: rgba(255, 255, 255, 0.86);
+  --mesh-hap: rgba(13, 16, 18, 0.08);
 
-  --cubuk: #cdd3cf;
-  --cubuk-bos: #1f2223;
-  --cubuk-simdi: linear-gradient(180deg, #8b73ff 0%, #3f1fe6 100%);
+  --cubuk: #36403d;
+  --cubuk-bos: #212426;
+  --cubuk-simdi: #ff5a1f;
 
-  --giris-kenar: rgba(170, 200, 185, 0.14);
-  --giris-ayrac: rgba(170, 200, 185, 0.06);
-  --marka-soluk: #cdd3cf;
-  --marka-vurgu: #8b73ff;
+  --giris-kenar: #36403d;
+  --giris-ayrac: #212828;
+  --marka-soluk: #bcbfbc;
+  --marka-vurgu: #ff5a1f;
 
-  --birincil-metin: #a897ff;
-  --birincil-metin-koyu: #c9bfff;
-  --odak: #8b73ff;
+  --birincil-metin: #ff7a47;
+  --birincil-metin-koyu: #ffa27c;
+  --odak: #ff5a1f;
   --ters-metin: #0d1012;
-  --ters-metin-2: #5b6560;
-  --segment-secili: #1f2223;
-  --kritik-zemin: #c42a2a;
-  --uyari-dolu: #a35a00;
-  --yer-tutucu: #5b6560;
-  --kod-dolu-kenar: #5b6560;
+  --ters-metin-2: #3b423e;
+  --segment-secili: #2e3336;
+  --kritik-zemin: #d11a3f;
+  --uyari-dolu: #8a5a00;
+  --yer-tutucu: #727c77;
+  --kod-dolu-kenar: #36403d;
   --kare-uyari: #fbd9a8;
   --kare-cam: rgba(13, 16, 18, 0.4);
   --kare-cam-metin: #ffffff;
-  --kare-cam-metin-2: #cdd3cf;
+  --kare-cam-metin-2: #bcbfbc;
   --anahtar-topuz: #ffffff;
   --marka-zemin: #050607;
-  --demo-zemin: #1f2223;
-  --demo-secici: #0d1012;
-  --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --golge-md: 0 12px 32px rgba(0, 0, 0, 0.35);
-  --golge-lg: 0 24px 64px rgba(0, 0, 0, 0.45);
-  --kart-golge: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 12px rgba(0, 0, 0, 0.2);
-  --perde: rgba(0, 0, 0, 0.72);
-  --sekme-zemin: rgba(13, 16, 18, 0.88);
-  --sekme-kenar: rgba(170, 200, 185, 0.08);
-  --sekme-golge: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --sekme-halka: #1f2223;
-  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(139, 115, 255, 0.12) 0%, rgba(139, 115, 255, 0) 70%);
-  --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(215, 244, 91, 0.06) 0%, rgba(215, 244, 91, 0) 70%);
-  --cam: rgba(13, 16, 18, 0.88);
+  --demo-zemin: #0d1012;
+  --demo-secici: #181b1d;
+  --golge-xs: none;
+  --golge-sm: none;
+  --golge-md: 0 2px 10px rgba(0, 0, 0, 0.5);
+  --golge-lg: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --kart-golge: inset 0 0 0 1px #212828;
+  --perde: rgba(0, 0, 0, 0.7);
+  --sekme-zemin: rgba(13, 16, 18, 0.82);
+  --sekme-kenar: rgba(255, 255, 255, 0.06);
+  --sekme-golge: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --sekme-halka: #212426;
+  --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(255, 90, 31, 0) 0%, rgba(255, 90, 31, 0) 70%);
+  --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(62, 224, 138, 0) 0%, rgba(62, 224, 138, 0) 70%);
+  --menekse: #c9b8ff;
+  --menekse-acik: #291f45;
+  --ok-ok: #0d1012;
+  --ters-iyi: #0f7a45;
+  --ters-kotu: #d11a3f;
+  --segment-golge: none;
+  --secili-simge: #d6410b;
+  --cam: rgba(5, 6, 7, 0.8);
 }
 
 /* Telefonda ve dokunmatik ekranda dokunma hedefi en az 44 px */
@@ -5386,6 +5388,211 @@ textarea {
     border-radius: 20px;
   }
 }
+
+/* ===================================== KENAR MENÜSÜ: uygulama rayı (04.12.2026)
+   Sahibinin isteği: "sidebarı da uygulama gibi yap ... asilpos'taki gibi,
+   renkleri koruyarak". AsilPOS'un rayı (lafpos DESIGN.md §0, 29.11.2026):
+   zeminde yüzen beyaz kart, saç teli, her ekran simge üstte ad altta, seçili
+   ekranın zemini yok; seçim yalnız renkle okunur (simge marka turuncusu, ad
+   mürekkep ve yarı kalın, aria-current). Üzerine gelince zemin yok, yazı
+   koyulaşır. Gece teması aynı kuralla (renkler aşağıda, AsilPOS Keel). */
+@media (min-width: 1024px) {
+  .kabuk {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px 32px 40px 16px;
+  }
+  .kenar {
+    top: 16px;
+    align-items: stretch;
+    gap: 4px;
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    padding: 12px 8px 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: var(--yuzey);
+    border: 1px solid var(--cizgi);
+    border-radius: 22px;
+  }
+  .logo-satiri {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 10px;
+  }
+  .menu {
+    align-items: stretch;
+    gap: 2px;
+  }
+  .grup-basligi,
+  .grup-basligi + .grup-basligi,
+  .menu-ogesi + .grup-basligi {
+    width: 32px;
+    margin: 8px auto;
+  }
+  .menu-ogesi,
+  .hesap-bagi,
+  .kenar-alt .ikon-dugme {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: auto;
+    min-height: 60px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--metin-3);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color var(--gecis) var(--egri),
+      opacity var(--gecis) var(--egri);
+  }
+  .menu-ogesi .simge,
+  .kenar-alt .ikon-dugme .simge {
+    width: 22px;
+    height: 22px;
+  }
+  .menu-ogesi:hover,
+  .hesap-bagi:hover,
+  .kenar-alt .ikon-dugme:hover {
+    background: transparent;
+    color: var(--metin);
+  }
+  .menu-ogesi:active,
+  .hesap-bagi:active,
+  .kenar-alt .ikon-dugme:active {
+    opacity: 0.7;
+  }
+  .menu-ogesi[aria-current="page"],
+  .hesap-bagi[aria-current="page"] {
+    background: transparent;
+    box-shadow: none;
+    color: var(--metin);
+    font-weight: 600;
+  }
+  .menu-ogesi[aria-current="page"] .simge {
+    color: var(--marka-vurgu);
+  }
+  /* Ad artık hep görünür, simgenin altında (eski ipucu hapı kalktı) */
+  .menu-metni,
+  .ray-etiketi {
+    position: static;
+    z-index: auto;
+    max-width: 100%;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: 11.5px;
+    font-weight: inherit;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    opacity: 1;
+    transform: none;
+    pointer-events: none;
+  }
+  .menu-ogesi .sayac {
+    top: 4px;
+    right: calc(50% - 24px);
+    box-shadow: 0 0 0 2px var(--yuzey);
+  }
+  .kenar-alt {
+    align-items: stretch;
+    gap: 2px;
+    margin-top: auto;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--ayrac);
+  }
+  .hesap-bagi .bas {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+  .hesap-bagi[aria-current="page"] .bas {
+    box-shadow: 0 0 0 2px var(--yuzey), 0 0 0 3.5px var(--marka-vurgu);
+  }
+  .hesap-adi {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+    clip: auto;
+    font-size: 11.5px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .hesap-adi b {
+    display: block;
+    overflow: hidden;
+    font-weight: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hesap-adi small {
+    display: none;
+  }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .menu-ogesi,
+  .hesap-bagi,
+  .kenar-alt .ikon-dugme {
+    min-height: 52px;
+    padding-block: 4px;
+  }
+  .logo-satiri {
+    margin-bottom: 4px;
+  }
+}
+
+/* Demo şeridi: AsilPOS'un DemoSerit'i gibi kartın yüzeyi ve saç teli, yumuşak
+   mor "Demo" hapı (canlı nokta), mürekkep yazı; seçiciler açık giriş kutusu.
+   Siyah dolu şerit sayfanın en ağır öğesiydi. */
+.demo-bandi {
+  border: 1px solid var(--cizgi);
+  border-radius: 18px;
+  background: var(--yuzey);
+  color: var(--metin-2);
+}
+.demo-hapi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mor-acik);
+  color: var(--mor);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+.demo-hapi::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mor-nokta);
+}
+.demo-secim {
+  color: var(--metin-3);
+}
+.demo-secim .secici {
+  border: 1px solid var(--cizgi-guclu);
+  background: var(--kuyu);
+  color: var(--metin);
+}
 @media (prefers-reduced-motion: reduce) {
   .iskelet,
   .kare-durum.basari .nokta {
@@ -5507,4 +5714,183 @@ textarea {
   background: var(--uyari-acik);
   color: var(--uyari);
   font-weight: 600;
+}
+
+/* ===================================== BİLEŞENLER: AsilPOS Keel (04.12.2026)
+   Sahibinin isteği: "renkleri de asilpos renkleri ile birebir yap, panel
+   tamamen bileşenler renkler öyle". Renkler :root'ta (lafpos DESIGN.md §0
+   "Renk sistemi"); burada AsilPOS'un bileşen kuralları: kart gölgesiz saç
+   telli köşe 18, düğme köşe 12 ve ana eylemin turuncu ok halkası, yumuşak
+   zeminli hap, gri raylı segment ve beyaz başparmak, şeridin tek koyu KPI
+   kartı, sade rakam (500-600, sıkı aralık), yumuşak tonlu avatar ve ikon
+   karosu. Renk yalnız anlam taşır. */
+.dugme,
+.uyari-eylemi {
+  border-radius: 12px;
+}
+.uyari-eylemi .simge:has(use[href="#i-ileri"]),
+.dugme.birincil .simge:has(use[href="#i-ileri"]),
+.dugme.koyu .simge:has(use[href="#i-ileri"]) {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--ember);
+  color: var(--ok-ok);
+}
+.ikon-dugme.kenarli {
+  border-radius: 12px;
+}
+
+/* Üst çubuğun bağlantı hapı: kâğıt tonu ve saç teli, canlı nokta yeşil,
+   saat yarı kalın (kopukken ve gecikmede kendi rengi kalır) */
+#baglanti-hapi.basari {
+  background: var(--yuzey);
+  box-shadow: inset 0 0 0 1px var(--cizgi);
+  color: var(--metin);
+}
+#baglanti-hapi.basari .nokta {
+  background: var(--basari-nokta);
+}
+#baglanti-hapi .hap-saat {
+  color: inherit;
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* Segment: saydam mürekkep ray (köşe 15), seçili beyaz başparmak (köşe 12) */
+.segment {
+  border-radius: 15px;
+  background: var(--ray);
+}
+.segment button {
+  border-radius: 12px;
+}
+.segment button[aria-checked="true"],
+.segment button[aria-selected="true"] {
+  background: var(--segment-secili);
+  box-shadow: var(--segment-golge);
+  color: var(--metin);
+}
+
+/* KPI: etiket sade 13 px soluk yazı, rakam 600 ve sıkı; cetvel süsü yok */
+.kpi-etiket {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--metin-3);
+  font-size: 13px;
+  font-weight: 500;
+}
+.kpi-deger {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.kpi-hucre::after {
+  content: none;
+}
+.degisim {
+  background: var(--panel);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+/* Şeridin kahraman rakamı tek koyu kart (gecede açık); sağlıklı kameralar
+   kartı sıradan beyaz karttır: yeşil yalnız durum hapında */
+#kpi-hafta .kpi-etiket {
+  background: none;
+  color: var(--mesh-metin);
+  opacity: 0.66;
+}
+#kpi-hafta .degisim {
+  background: var(--mesh-hap);
+  color: var(--mesh-metin);
+}
+#kpi-hafta .degisim.iyi {
+  color: var(--ters-iyi);
+}
+#kpi-hafta .degisim.kotu {
+  color: var(--ters-kotu);
+}
+#kpi-kamera:not(:has(.dikkat)),
+#kpi-kamera:not(:has(.dikkat)):hover {
+  background: var(--yuzey);
+  color: var(--metin);
+}
+#kpi-kamera:not(:has(.dikkat)) .kpi-etiket {
+  background: none;
+  color: var(--metin-3);
+}
+#kpi-kamera:not(:has(.dikkat)) .kpi-deger {
+  color: var(--metin);
+}
+#kpi-kamera:not(:has(.dikkat)) .kpi-referans {
+  color: var(--metin-3);
+  opacity: 1;
+}
+
+/* Kişi avatarı ve ikon karosu: yumuşak ton, rengin koyusunda harf ve simge,
+   ince kenar; dolu renkli daire yok */
+.bas {
+  background: var(--menekse-acik);
+  box-shadow: inset 0 0 0 1px var(--cizgi);
+  color: var(--menekse);
+}
+.bas.yesil {
+  background: var(--yesil-acik);
+  color: var(--yesil);
+}
+.bas.bal {
+  background: var(--bal-acik);
+  color: var(--bal);
+}
+.bas.gul {
+  background: var(--gul-acik);
+  color: var(--gul);
+}
+.bas.gri {
+  background: var(--notr-acik);
+  color: var(--notr);
+}
+.ikon-kutu.gul {
+  background: var(--gul-acik);
+  color: var(--gul);
+}
+.ikon-kutu.bal {
+  background: var(--bal-acik);
+  color: var(--bal);
+}
+.ikon-kutu.yesil {
+  background: var(--yesil-acik);
+  color: var(--yesil);
+}
+.ikon-kutu.mavi {
+  background: var(--mavi-acik);
+  color: var(--mavi);
+}
+.ikon-kutu.koyu {
+  background: var(--panel);
+  color: var(--metin);
+}
+
+/* Boş durum: kuyu tonunda yumuşak kare, mürekkep simge */
+.bos-kutu > .simge {
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: none;
+  color: var(--metin);
+}
+
+/* Telefonun alt sekme çubuğu: seçili sekme mürekkep dolgu, beyaz yazı,
+   turuncu simge (gecede açık hap, simge turuncunun koyusu) */
+@media (max-width: 1023.98px) {
+  .sekme[aria-current="page"] {
+    background: var(--birincil);
+    box-shadow: none;
+    color: var(--birincil-yazi);
+  }
+  .sekme[aria-current="page"] .simge {
+    color: var(--secili-simge);
+  }
 }

@@ -2190,11 +2190,12 @@
     bant.setAttribute("aria-label", "Demo");
     const metin = document.createElement("p");
     const b = document.createElement("b");
-    b.textContent = "DEMO";
+    b.className = "demo-hapi";
+    b.textContent = "Demo";
     metin.append(
       b,
       document.createTextNode(
-        " · Örnek verilerle çalışır; fabrikaya bağlı değildir, hiçbir komut gitmez. Yenileyince başa döner.",
+        " Örnek verilerle çalışır; fabrikaya bağlı değildir, hiçbir komut gitmez. Yenileyince başa döner.",
       ),
     );
     const secimler = document.createElement("div");
