@@ -1253,16 +1253,21 @@ biriminde AOF ile her saniye diske yazılır.
 | `REDIS_URL` | `docker-compose.yaml` kurar; Redis şifresi Coolify'ın ürettiği `SERVICE_PASSWORD_REDIS` |
 | `PANO_SIFRESI` | Coolify üretir: `SERVICE_PASSWORD_PANO` (Environment Variables'ta görünür; istenirse değiştirilir) |
 | `OTURUM_ANAHTARI` | Coolify üretir: `SERVICE_PASSWORD_64_OTURUM` |
-| `RAPOR_ANAHTARI` | **Elle**: Vercel'deki değerin aynısı (programdaki `UZAK_PANO_ANAHTARI`) |
+| `RAPOR_ANAHTARI` | Coolify üretir: `SERVICE_PASSWORD_64_RAPOR` (yeni anahtar, 03.12.2026). **Fabrika programına da aynısı yazılır** (aşağıda). Eski anahtarla sürmek isteyen bu satıra Vercel'deki değeri yazar |
 | `SITE_ADRESI` | Elle: `dalsan.nextgencraft.com` |
 | `UPSTASH_REDIS_REST_URL`, `_TOKEN` | Yalnız taşıma için, bir kez; taşımadan sonra silinir |
 
-Taşıma sırası: (1) yukarıdaki ayarlar girilir ve deploy edilir; (2) Coolify'da
-uygulamanın **Terminal**'inde `pano` kapsayıcısında `python sunucu.py
-upstashtan-tasi`; (3) yeni panoya girilip veriler denetlenir; (4) fabrika
-programının site adresi yeni adrese çevrilir (yukarıda 5); (5) aynı komut bir kez
-daha çalıştırılır (arada Upstash'e gelen yeni anahtarlar gelir, var olanlar
-ezilmez); (6) Upstash ayarları Coolify'dan silinir. Upstash veritabanı Vercel
+Geçiş (03.12.2026): Vercel'in görebildiği Upstash veritabanlarında `dalsan:`
+anahtarı bulunamadı ve site son haftada az kullanılmıştı; yeni Redis **boş
+başladı** (kurucu dışındaki hesaplar yeniden açılır). Eski veri bulunursa:
+Upstash'in iki değeri Coolify'a yazılır, uygulamanın **Terminal**'inde `pano`
+kapsayıcısında `python sunucu.py upstashtan-tasi` çalıştırılır (var olanı ezmez,
+yeniden çalıştırmak güvenlidir), sonra o iki değer silinir.
+
+Fabrika programı (yukarıda 5): **Ayarlar → Uzak izleme panosu**'nda **Site
+adresi** `https://dalsan.nextgencraft.com`, **Uzak pano anahtarı** Coolify'daki
+`SERVICE_PASSWORD_64_RAPOR` değeri; kaydedip sistemi yeniden başlatın. Anahtar
+farklıysa program "İmza tutmadı" der. Upstash veritabanı Vercel
 Marketplace'ten açıldığı için Vercel'deki bağlantıyla birlikte silinebilir: Vercel
 projesini en az bir gün sonra, yeni sitede her şey doğrulandıktan sonra kaldırın.
 

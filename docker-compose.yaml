@@ -22,7 +22,9 @@ services:
       - REDIS_URL=redis://default:${SERVICE_PASSWORD_REDIS}@redis:6379/0
       - PANO_SIFRESI=${SERVICE_PASSWORD_PANO}
       - OTURUM_ANAHTARI=${SERVICE_PASSWORD_64_OTURUM}
-      - RAPOR_ANAHTARI=${RAPOR_ANAHTARI}
+      # Fabrika programıyla ortak imza anahtarı: Coolify üretir; programdaki
+      # "Uzak pano anahtarı"na bunun aynısı yazılır (README "Kendi sunucuda kurulum").
+      - RAPOR_ANAHTARI=${SERVICE_PASSWORD_64_RAPOR}
       - SITE_ADRESI=${SITE_ADRESI}
       # Yalnız bir kez, Upstash'teki eski veriyi taşımak için (sunucu.py upstashtan-tasi)
       - UPSTASH_REDIS_REST_URL=${UPSTASH_REDIS_REST_URL:-}
