@@ -824,6 +824,8 @@ class Ayar:
     # Sunucudaki Redis (REDIS_URL, redis://:şifre@sunucu:6379/0). Yazılıysa
     # Upstash'in yerine geçer; Vercel'de boştur ve Upstash kullanılır.
     redis_url: str = field(default="", repr=False)
+    # İsteğe bağlı KURUCU_GIRIS_ADI: kurucu "kurucu" yerine bu adla girer (03.12.2026).
+    kurucu_giris_adi: str = ""
     smtp_sunucu: str = ""
     smtp_port: int = 587
     smtp_kullanici: str = ""
@@ -918,6 +920,7 @@ def ayar_oku(ortam: Mapping[str, str] | None = None) -> Ayar:
             ortam.get("UPSTASH_REDIS_REST_TOKEN") or ortam.get("KV_REST_API_TOKEN") or ""
         ).strip(),
         redis_url=ortam.get("REDIS_URL", "").strip(),
+        kurucu_giris_adi=_kurucu_giris_adi(ortam.get("KURUCU_GIRIS_ADI")),
         fabrika_adresi=_fabrika_adresi(ortam.get("FABRIKA_ADRESI", "")),
         bekci=(bekci if bekci in BEKCI_DEGERLERI else "gecersiz") if bekci else "kapali",
         bekci_esik_dk=_tam_ortam(ortam.get("BEKCI_ESIK_DK"), BEKCI_ESIK_VARSAYILAN_DK, 1, 1440),
@@ -1004,6 +1007,27 @@ def eksikler(ayar: Ayar) -> list[dict]:
     if not depo_tanimli(ayar):
         liste.append({"ad": "Redis", "neden": "bağlı değil (REDIS_URL ya da Upstash)"})
     return liste
+
+
+def _kurucu_giris_adi(ham: str | None) -> str:
+    """KURUCU_GIRIS_ADI: geçerli bir kullanıcı adıysa (ayrılmış adlar hariç) kurucunun
+    giriş adı; değilse boş (varsayılan "kurucu" adı geçerli kalır)."""
+    ad = ad_duzelt(ham or "")
+    return ad if _ad_gecerli_mi(ad) and ad not in AYRILMIS_ADLAR else ""
+
+
+def kurucu_girisini_coz(ayar: Ayar, ad: str) -> str:
+    """Girişte yazılan (düzeltilmiş) adı hesaba çevirir. KURUCU_GIRIS_ADI yazılıysa
+    kurucu o adla girer ve "kurucu" adıyla giriş kapanır: varsayılan ad tahmin
+    edilmesin. İçeride hesap yine KURUCU_AD'dır (oturum, iki adım ve işlem kaydı
+    değişmez). Kapanan ad hiçbir hesaba uymayan bir ada çevrilir: cevabı sıradan
+    "yanlış" girişle aynıdır."""
+    ozel = ayar.kurucu_giris_adi
+    if not ozel:
+        return ad
+    if ad == ozel:
+        return KURUCU_AD
+    return "-" + KURUCU_AD if ad == KURUCU_AD else ad
 
 
 def depo_tanimli(ayar: Ayar) -> bool:
@@ -5616,7 +5640,7 @@ def giris_dene(
     ad ve genel kilide girmez, yerine o cihazın kendi sayacına (CIHAZ_KILIT_*)
     sayılır; adres kilidi sürer. Kötü niyetli denemeler adı ya da bütün girişi
     kilitlese de daha önce girilmiş cihaz girebilir (Kod maddesi 1)."""
-    ad = ad_duzelt(ad_ham)
+    ad = kurucu_girisini_coz(ayar, ad_duzelt(ad_ham))
     adres_anahtari = _adres_anahtari(adres)
     # Kurucunun hesap kaydı yoktur (ad ayrılmış): aynı MGET onun iki adım kaydını okur
     kurucu = ad == KURUCU_AD
@@ -6987,7 +7011,7 @@ def _hesap_ekle(
             "ad_gecersiz",
             "Kullanıcı adı 3-32 karakter; küçük harf, rakam, nokta, tire ve alt çizgi.",
         )
-    if ad in AYRILMIS_ADLAR:
+    if ad in AYRILMIS_ADLAR or ad == ayar_oku().kurucu_giris_adi:
         raise PanoHatasi(400, "ad_ayrilmis", "Bu ad sistemde kullanılıyor; başka bir ad seçin.")
     if not rol:
         raise PanoHatasi(400, "rol", "Rol seçilmedi.")
