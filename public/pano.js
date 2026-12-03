@@ -207,10 +207,10 @@ function panoyuBaslat() {
   const KURUCU_BANT =
     "Kurucu hesabıyla girdiniz. Bu hesap sitenin ortak şifresiyle açılır ve tam yetki verir; " +
     "işlem kaydında kim olduğunuz görünmez. Kullanıcılar ekranından herkese kendi hesabını " +
-    "açın, sonra Vercel'de PANO_SIFRESI'ni değiştirin.";
+    "açın, sonra Coolify'da SERVICE_PASSWORD_PANO'yu değiştirin.";
   const KURUCU_HESABIM =
-    "Kurucu hesabının şifresi burada değişmez: Vercel'de Settings > Environment Variables > " +
-    "PANO_SIFRESI'ni değiştirip Redeploy edin. Bütün oturumlar kapanır.";
+    "Kurucu hesabının şifresi burada değişmez: Coolify'da dalsan-pano > Environment Variables > " +
+    "SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin. Bütün oturumlar kapanır.";
   const ONIZLEME_BANT = "ÖNİZLEME - fabrikaya komut ve hesap değişikliği gönderilmez.";
   const SIFRE_BANT =
     "Şifreniz yöneticiniz tarafından verildi. Sistem ekranından kendi şifrenizi " +
@@ -795,7 +795,7 @@ function panoyuBaslat() {
   const EPOSTA_DESENI = /^[^@\s,;<>"']+@[^@\s,;<>"']+\.[^@\s,;<>"']+$/;
   const KURUCU_BILDIRIM =
     "Kurucu hesabının kaydı yok, bildirim ayarı tutulamaz: kendinize ayrı bir hesap açın " +
-    "ya da adresinizi Vercel'deki BEKCI_ALICILAR listesine yazın.";
+    "ya da adresinizi Coolify'daki BEKCI_ALICILAR listesine yazın.";
   const BILDIRIM_ADLARI = { sistem: "sistem uyarıları", haftalik: "haftalık özet" };
 
   function bildirimAyari() {
@@ -931,7 +931,7 @@ function panoyuBaslat() {
     "Telefonunuzu kaybederseniz yöneticiniz Kullanıcılar ekranından iki adımı sıfırlar; " +
     "sonra yalnız şifrenizle girer, isterseniz yeniden açarsınız.";
   const IKI_ADIM_KURTARMA_KURUCU =
-    "Kurucu hesabında telefon kaybolursa Vercel'de PANO_SIFRESI'ni değiştirip Redeploy edin: " +
+    "Kurucu hesabında telefon kaybolursa Coolify'da SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin: " +
     "kurucunun iki adımlı doğrulaması kendiliğinden kapanır.";
 
   /* Durum (açık / kapalı), kurulum ya da kapatma formu. Sır yalnız kurulum
@@ -1298,7 +1298,7 @@ function panoyuBaslat() {
   function kurulumGoster(eksikler) {
     const sayi = ["", "bir", "iki", "üç", "dört"][eksikler.length] || String(eksikler.length);
     $("kurulum-alt").textContent =
-      "Vercel'de " + (sayi ? sayi + " " : "") + "ayar eksik. Üç adımda biter.";
+      "Coolify'da " + (sayi ? sayi + " " : "") + "ayar eksik. Üç adımda biter.";
     $("kurulum-alt").title = eksikler.map((e) => e.ad + ": " + e.neden).join("\n");
     if (!$("onerilen-anahtar").textContent) $("onerilen-anahtar").textContent = onerilenAnahtar();
     tekEkranGoster("kurulum");
@@ -4835,12 +4835,12 @@ function panoyuBaslat() {
     return aktifGorunum === "sistem" && yetkili("ekran.kullanicilar");
   }
 
-  const VERCEL_AYARI = "Vercel > Settings > Environment Variables";
+  const VERCEL_AYARI = "Coolify > dalsan-pano > Environment Variables";
   const EPOSTA_AYARI = "RESEND_API_KEY ve EPOSTA_KIMDEN (README, E-posta)";
 
   /* "Vercel listesinden 2, hesaplardan 3": hesaplar Sistem > Bildirimler'de anahtarı açanlar */
   function aliciSayisi(liste, hesap) {
-    return "Vercel listesinden " + sayiMetni(liste || 0) + ", hesaplardan " + sayiMetni(hesap || 0);
+    return "Coolify listesinden " + sayiMetni(liste || 0) + ", hesaplardan " + sayiMetni(hesap || 0);
   }
 
   /* Listede yok sayılan girdiler (eski tg:, adres olmayan); yoksa boş */

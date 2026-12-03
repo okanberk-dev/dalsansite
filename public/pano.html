@@ -58,12 +58,12 @@
         <section id="kurulum" class="tek-adim" hidden aria-labelledby="kurulum-baslik">
           <div class="tek-basligi">
             <h1 id="kurulum-baslik">Site henüz kurulmadı</h1>
-            <p id="kurulum-alt">Vercel'de iki ayar eksik. Üç adımda biter.</p>
+            <p id="kurulum-alt">Sunucuda iki ayar eksik. Üç adımda biter.</p>
           </div>
           <ol class="adimlar">
-            <li><span class="adim-no">1</span><span><b>Storage</b> sekmesinden Upstash (Redis) bağlayın.</span></li>
-            <li><span class="adim-no">2</span><span><b>PANO_SIFRESI</b> ve <b>RAPOR_ANAHTARI</b> ayarlarını ekleyin.</span></li>
-            <li><span class="adim-no">3</span><span>Son yayını <b>Redeploy</b> edin. İlk girişte kullanıcı adı <code>kurucu</code>, şifre <b>PANO_SIFRESI</b>.</span></li>
+            <li><span class="adim-no">1</span><span>Coolify'da uygulamayı <b>Docker Compose</b> ile kurun; Redis kendiliğinden gelir.</span></li>
+            <li><span class="adim-no">2</span><span><b>SERVICE_PASSWORD_PANO</b> (kurucu şifresi) ve <b>SERVICE_PASSWORD_64_RAPOR</b> ayarlarına bakın.</span></li>
+            <li><span class="adim-no">3</span><span><b>Redeploy</b> edin. İlk girişte kullanıcı adı <code>kurucu</code> (ya da <b>KURUCU_GIRIS_ADI</b>), şifre <b>SERVICE_PASSWORD_PANO</b>.</span></li>
           </ol>
           <div class="anahtar-alani">
             <span class="not">Önerilen rapor anahtarı</span>
@@ -575,7 +575,7 @@
                       <span class="anahtar-metni"><b>Haftalık özet</b><small id="bildirim-haftalik-aciklama">Her pazartesi sabahı geçen haftanın sayıları</small></span>
                       <input id="bildirim-haftalik" class="secim-anahtari" type="checkbox" role="switch" aria-describedby="bildirim-haftalik-aciklama">
                     </label>
-                    <p class="not">Vercel'deki alıcı listesinde olan adrese e-postalar bu anahtardan bağımsız gider; listeden çıkmak için yöneticinize yazın.</p>
+                    <p class="not">Coolify'daki alıcı listesinde olan adrese e-postalar bu anahtardan bağımsız gider; listeden çıkmak için yöneticinize yazın.</p>
                     <p id="bildirim-ayari-hatasi" class="hata" role="alert"></p>
                     <p id="bildirim-ayari-sonuc" class="sonuc-satiri" role="status" hidden></p>
                     <div class="dugmeler">
