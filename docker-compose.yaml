@@ -1,0 +1,69 @@
+# Site + kendi Redis'i, tek sunucuda, dış servis yok (Upstash gerekmez).
+#
+# Coolify: Build Pack "Docker Compose" bu dosyayı okur; pano servisine alan adı verilir.
+#   SERVICE_PASSWORD_* Coolify'ın kendi ürettiği ve sakladığı şifrelerdir (ilk
+#   deploy'da oluşur, Environment Variables ekranında görünür).
+# Coolify dışında (herhangi bir Docker sunucusu): .env.example'ı .env olarak
+#   doldurup `docker compose up -d --build`. Önüne HTTPS veren bir vekil (Caddy,
+#   Traefik, nginx) konur; site 3000. porttan sunar.
+#
+# Veriler `redis-veri` biriminde (AOF + anlık görüntü), günlük yedekler `yedek`
+# biriminde durur. Başka sunucuya taşıma: README.md "Başka sunucuya taşıma".
+
+services:
+  pano:
+    build:
+      context: .
+      args:
+        # Coolify verirse sitenin sürümü olur (açık panolar güncellemede kendini yeniler)
+        - SOURCE_COMMIT=${SOURCE_COMMIT:-}
+    restart: unless-stopped
+    environment:
+      - REDIS_URL=redis://default:${SERVICE_PASSWORD_REDIS}@redis:6379/0
+      - PANO_SIFRESI=${SERVICE_PASSWORD_PANO}
+      - OTURUM_ANAHTARI=${SERVICE_PASSWORD_64_OTURUM}
+      - RAPOR_ANAHTARI=${RAPOR_ANAHTARI}
+      - SITE_ADRESI=${SITE_ADRESI}
+      # Yalnız bir kez, Upstash'teki eski veriyi taşımak için (sunucu.py upstashtan-tasi)
+      - UPSTASH_REDIS_REST_URL=${UPSTASH_REDIS_REST_URL:-}
+      - UPSTASH_REDIS_REST_TOKEN=${UPSTASH_REDIS_REST_TOKEN:-}
+      - YEDEK_KLASORU=/yedek
+      - YEDEK_SAYISI=14
+    volumes:
+      - yedek:/yedek
+    expose:
+      - "3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --requirepass
+      - ${SERVICE_PASSWORD_REDIS}
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      # Site kendini 256 MB'a göre sınırlar; tavan sunucuyu korur. noeviction:
+      # dolarsa yazma reddedilir ama hesap ya da olay kaydı sessizce silinmez.
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - noeviction
+    environment:
+      - REDISCLI_AUTH=${SERVICE_PASSWORD_REDIS}
+    volumes:
+      - redis-veri:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  redis-veri:
+  yedek:

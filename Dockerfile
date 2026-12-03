@@ -7,11 +7,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=3000
 
 WORKDIR /app
-COPY vercel.json yerel_sunucu.py sunucu.py ./
+COPY vercel.json yerel_sunucu.py sunucu.py tasima.py ./
 COPY api ./api
 COPY public ./public
 
-RUN useradd --system --no-create-home --shell /usr/sbin/nologin pano
+# /yedek: günlük depo yedekleri (docker-compose.yaml'da birim olarak bağlanır)
+RUN useradd --system --no-create-home --shell /usr/sbin/nologin pano \
+    && mkdir /yedek && chown pano /yedek
 USER pano
 
 # Coolify commit'i SOURCE_COMMIT olarak verir; pano sürüm denetimi bu adı okur.

@@ -4,8 +4,11 @@ tests/
 yerel_sunucu.py
 # Coolify / Docker dosyaları Vercel'e gitmez.
 sunucu.py
+tasima.py
 Dockerfile
 .dockerignore
+docker-compose.yaml
+.env.example
 __pycache__/
 .pytest_cache/
 .ruff_cache/

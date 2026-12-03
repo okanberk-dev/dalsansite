@@ -1092,21 +1092,20 @@ bekçi çağrısını (Cron) uygular, HTTPS'i sağlar.
 - Python'un `http.server`'ı üzerine kuruludur; Python'un kendi belgesi onu
   üretim için önermez.
 
-Üretim için yazılacak çalıştırıcı (ayrı iş; yazılınca bu bölüm güncellenir):
+Üretim çalıştırıcısı **`sunucu.py`'dir** (03.12.2026; Docker'da `Dockerfile`,
+Coolify'da `docker-compose.yaml` ile çalışır):
 
-- `yerel_sunucu.py` ile aynı yönlendirmeyi yapar ama depoyu boş bırakır
-  (`_pano.DEPO`'ya bellek deposu koymaz): site o zaman Vercel'deki gibi
-  Upstash'e bağlanır.
-- Deneme şifresi koymaz, hiçbir değeri ekrana ya da günlüğe yazmaz.
-- `vercel.json`'daki bütün başlık kurallarını uygular.
-- Yalnız `127.0.0.1`'de dinler; dışarıya HTTPS'i önündeki ters vekil verir
-  (aşağıda 3).
-- Hizmet olarak çalışır: bilgisayar açılınca başlar, çökerse yeniden başlar.
-  Her istek standart çıktıya tek JSON satırı yazar (bugün Vercel'in Logs
-  sekmesine düşen satır); hizmet yöneticisi bunu saklamalıdır.
-- Python 3.12 (`.python-version` ve CI ile aynı); kurulacak paket yoktur.
-- **Doğrulanmalı:** site bugüne kadar yalnız Vercel'de (her istek ayrı) ve
-  denemede çalıştı; tek süreçte günlerce kesintisiz çalışması denenmedi.
+- `yerel_sunucu.py` ile aynı yönlendirmeyi ve `vercel.json` başlıklarını kullanır
+  ama bellek deposu koymaz: depo `REDIS_URL`'deki Redis'tir (yoksa Upstash).
+- Deneme şifresi koymaz: `PANO_SIFRESI`, `RAPOR_ANAHTARI` ya da depo eksikse
+  hiç açılmaz ve eksiklerin yalnız **adını** yazar. Açılırken Redis'i en çok 60
+  saniye bekler.
+- Kapsayıcının içinde bütün arayüzlerde dinler; portu dışarıya açılmaz, HTTPS'i
+  önündeki Traefik (Coolify) verir.
+- Çökerse ya da sunucu yeniden açılırsa Docker yeniden başlatır
+  (`restart: unless-stopped`); sağlık denetimi `/`'i yoklar.
+- Python 3.12, kurulacak paket yok.
+- **Doğrulanmalı:** tek süreçte günlerce kesintisiz çalışması ilk haftada izlenmeli.
 
 Sunucunun saati otomatik ayarlı olmalıdır: imzalı istek saati 5 dakikadan fazla
 kaymışsa reddedilir, iki adımlı doğrulama kodu 30 saniyeliktir.
@@ -1134,12 +1133,15 @@ Kullanılan komutlar Redis'in sıradan dize, liste ve sıralı küme komutlarıd
   ve faturası Vercel'e bağlı olabilir. Vercel projesini ya da Storage bağlantısını
   silmeden önce veritabanının Upstash'te kendi başına kalacağını doğrulayın;
   yoksa sitenin bütün verisi silinebilir.
-- **Kendi Redis'iniz (Upstash'siz):** düz bir Redis sunucusu bu HTTPS arayüzünü
-  konuşmaz. Ya önüne Upstash'in arayüzünü taklit eden bir katman konur (ör. açık
-  kaynak "Serverless Redis HTTP"; bu siteyle **denenmedi, doğrulanmalı**) ya da
-  depo kodu değişir (ayrı karar; yeni parça demektir). Veri kendiliğinden
-  taşınmaz: yeni depo boş başlar (hesaplar, arşiv, işlem kaydı yok; kurucu
-  herkesi yeniden açar) ya da Upstash'teki veri kopyalanır (yolu doğrulanmalı).
+- **Kendi Redis'iniz (Upstash'siz) — seçilen yol (03.12.2026).** Site artık
+  Redis'in kendi protokolünü de konuşur (`api/_pano.py`, `RedisDepo`; yalnız
+  standart kütüphane). `REDIS_URL` yazılıysa Upstash'in yerine o kullanılır;
+  Vercel'de yazılı olmadığı için orada bir şey değişmez. Komutlar ve cevap
+  biçimi aynıdır (`tests/test_redis.py` aynı komutları bellek deposu ile Redis'te
+  karşılaştırır ve uçtan uca testleri Redis'le bir kez daha çalıştırır).
+  Veri kendiliğinden taşınmaz: `python3 sunucu.py upstashtan-tasi` Upstash'teki
+  her anahtarı (süresiyle) yeni Redis'e kopyalar; yeni Redis'te olan anahtarı
+  ezmez, yeniden çalıştırmak güvenlidir (aşağıda "Kendi sunucuda kurulum").
 
 **3. HTTPS ve ters vekil**
 
@@ -1237,6 +1239,49 @@ siteye gönderirken bile aynı canlı veriyi gösterir: iki adres aynı depoyu o
 - DALSAN deposunda `dalsansite.vercel.app` adresini anan yerler (ör.
   `dalsan-fabrika.env`'in açıklaması) ve bu README'deki Vercel anlatımı yeni
   adrese göre güncellenir (iki depoda ayrı iş).
+
+### Kendi sunucuda kurulum (Coolify, 03.12.2026)
+
+Coolify'da **NextGenCraft** projesinde `dalsan-pano` uygulaması, adres
+`https://dalsan.nextgencraft.com`. Build Pack **Docker Compose**
+(`docker-compose.yaml`): iki kapsayıcı, `pano` (site) ve `redis` (veri). Redis
+dışarıya açık değildir, yalnız site ona bağlanır. Veriler `redis-veri`
+biriminde AOF ile her saniye diske yazılır.
+
+| Ayar | Nereden gelir |
+|---|---|
+| `REDIS_URL` | `docker-compose.yaml` kurar; Redis şifresi Coolify'ın ürettiği `SERVICE_PASSWORD_REDIS` |
+| `PANO_SIFRESI` | Coolify üretir: `SERVICE_PASSWORD_PANO` (Environment Variables'ta görünür; istenirse değiştirilir) |
+| `OTURUM_ANAHTARI` | Coolify üretir: `SERVICE_PASSWORD_64_OTURUM` |
+| `RAPOR_ANAHTARI` | **Elle**: Vercel'deki değerin aynısı (programdaki `UZAK_PANO_ANAHTARI`) |
+| `SITE_ADRESI` | Elle: `dalsan.nextgencraft.com` |
+| `UPSTASH_REDIS_REST_URL`, `_TOKEN` | Yalnız taşıma için, bir kez; taşımadan sonra silinir |
+
+Taşıma sırası: (1) yukarıdaki ayarlar girilir ve deploy edilir; (2) Coolify'da
+uygulamanın **Terminal**'inde `pano` kapsayıcısında `python sunucu.py
+upstashtan-tasi`; (3) yeni panoya girilip veriler denetlenir; (4) fabrika
+programının site adresi yeni adrese çevrilir (yukarıda 5); (5) aynı komut bir kez
+daha çalıştırılır (arada Upstash'e gelen yeni anahtarlar gelir, var olanlar
+ezilmez); (6) Upstash ayarları Coolify'dan silinir. Upstash veritabanı Vercel
+Marketplace'ten açıldığı için Vercel'deki bağlantıyla birlikte silinebilir: Vercel
+projesini en az bir gün sonra, yeni sitede her şey doğrulandıktan sonra kaldırın.
+
+### Yedek ve başka sunucuya taşıma
+
+- **Günlük yedek:** Coolify'da `pano` kapsayıcısında zamanlanmış görev
+  `python sunucu.py yedekle` her gece Redis'in tamamını `yedek` birimine
+  `dalsan-YYYYMMDD-HHMMSS.jsonl.gz` olarak yazar; son 14'ü tutulur
+  (`YEDEK_SAYISI`). Dosya sunucudan ve Redis sürümünden bağımsızdır. Yedekler
+  aynı diskte durur: diskin kendisi bozulursa diye ara sıra bir kopyasını sunucu
+  dışına (kendi bilgisayarınıza) indirin.
+- **Geri yükleme:** `python sunucu.py geri-yukle /yedek/<dosya>`; var olan anahtar
+  ezilmez, ezmek için `--uzerine-yaz`.
+- **Başka sunucuya taşıma:** yeni sunucuya Coolify (ya da yalnız Docker) kurulur;
+  bu depo aynı biçimde eklenir (Coolify dışında: `.env.example` → `.env`,
+  `docker compose up -d --build`). Eski sunucuda `python sunucu.py yedekle`, dosya
+  yeni sunucuya kopyalanır, orada `python sunucu.py geri-yukle <dosya>`. Sonra DNS
+  kaydı yeni sunucunun adresine çevrilir. Alan adı ve `RAPOR_ANAHTARI` aynı
+  kaldığı sürece fabrika programında hiçbir şey değişmez.
 
 ## Nasıl çalışır
 
