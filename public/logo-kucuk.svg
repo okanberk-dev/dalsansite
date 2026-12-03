@@ -1,17 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NextGen Detector">
   <!-- NextGen Detector logosunun 24 px ve altı için sade sürümü (logo.svg):
-       aynı mor kare zemin; işaret, NextGen'in elle çizilmiş 16 piksellik
+       aynı gece karosu; işaret NextGen'in elle çizilmiş 16 piksellik
        ızgarasındandır (nextgenmedya deposu, src/app/icon.svg). Her ızgara
-       karesi burada 4 birimdir: 16 px'te her kare tam bir piksele oturur ve
-       göz bebeği ortada okunur. Kısmi pikseller, beyaz ile morun doğrusal
-       ışıkta karışımı olan düz renklerdir (saydamlık yok). Tarayıcı
+       karesi burada 4 birimdir: 16 px'te her kare tam bir piksele oturur.
+       Bu boyda koyu cam mercek seçilmez: mercek krem doludur, ortasındaki
+       2 x 2 turuncu kare göz bebeğidir. Kısmi pikseller kremle karonun
+       doğrusal ışıkta karışımı olan düz renklerdir (saydamlık yok). Tarayıcı
        sekmesindeki simge (favicon) ve Teşhis sayfasındaki 20 px'lik motor
        rozeti bunu kullanır. -->
-  <rect width="64" height="64" rx="14" fill="#5a3bff"/>
+  <rect width="64" height="64" rx="14" fill="#0d1012"/>
   <g transform="scale(4)" shape-rendering="crispEdges">
-    <path fill="#fff" d="M3 3H5V4H3ZM3 4H7V5H3ZM6 5H8V6H6ZM6 6H9V7H6ZM6 7H7V9H6ZM9 7H10V9H9ZM7 9H10V10H7ZM11 3H13V11H11ZM8 10H10V11H8ZM9 11H13V12H9ZM3 5H5V13H3ZM11 12H13V13H11Z"/>
-    <path fill="#e4e2ff" d="M5 3h1v1h-1zM5 5h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 10h1v1h-1zM10 12h1v1h-1z"/>
-    <path fill="#c4bfff" d="M8 5h1v1h-1zM5 6h1v1h-1zM9 6h1v1h-1zM6 9h1v1h-1zM10 9h1v1h-1zM7 10h1v1h-1z"/>
-    <path fill="#9b91ff" d="M6 3h1v1h-1zM7 4h1v1h-1zM8 11h1v1h-1zM9 12h1v1h-1z"/>
+    <path fill="#fbf6f1" d="M3 3H5V4H3ZM3 4H7V5H3ZM6 5H8V6H6ZM6 6H9V7H6ZM6 7H7V9H6ZM9 7H10V9H9ZM7 9H10V10H7ZM11 3H13V11H11ZM8 10H10V11H8ZM9 11H13V12H9ZM3 5H5V13H3ZM11 12H13V13H11Z"/>
+    <path fill="#ebe6e1" d="M5 3h1v1h-1zM5 5h1v1h-1zM10 10h1v1h-1zM10 12h1v1h-1z"/>
+    <path fill="#d0cbc7" d="M8 5h1v1h-1zM5 6h1v1h-1zM9 6h1v1h-1zM6 9h1v1h-1zM10 9h1v1h-1zM7 10h1v1h-1z"/>
+    <path fill="#a8a5a1" d="M6 3h1v1h-1zM7 4h1v1h-1zM8 11h1v1h-1zM9 12h1v1h-1z"/>
+    <path fill="#ff5a1f" d="M7 7h2v2h-2z"/>
   </g>
 </svg>

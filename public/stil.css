@@ -2,16 +2,18 @@
    dili, 03.12.2026; DALSAN docs/tasarim-planlari/atrium-uyarlama.md).
    Uzak izleme panosu kendi stil dosyasını kullanır (pano.css).
 
-   Kitin web sitesi düzeni: yumuşak lime ve şeftali ışımalı açık zemin,
-   büyük ama hafif (400) başlık ve içinde tek vurgu kelimesi, eş aralıklı
-   bölüm etiketi (kicker, solda mor nokta),
-   Ink pill düğmeler, sakin cam kartlar. Kahramandaki pano görünümü resim
+   Kitin web sitesi düzeni: hafif turuncu ışımalı açık zemin, büyük ama
+   hafif (400) başlık ve içinde tek vurgu kelimesi, eş aralıklı bölüm
+   etiketi (kicker, solda turuncu nokta), mürekkep hap düğmeler, sakin
+   kartlar. Kahramandaki pano görünümü resim
    değil, kitin bileşenleriyle çizilir (iki temada da keskin, birkaç KB).
    Veriler örnektir.
 
-   Renkler NextGen markasınındır (nextgencraft.com: lavanta beyazı zemin, siyah
-   mürekkep, NextGen moru #5A3BFF); koyu tema asilpos.com'un koyu temasıdır,
-   yazı Space Grotesk (sahibin isteği 03.12.2026). Adlar DALSAN'ın anlamsal adlarıdır.
+   04.12.2026'dan beri renkler panoyla aynı, AsilPOS Keel (sahibinin isteği;
+   lafpos DESIGN.md §0): sis beyazı zemin #fcfcfa, beyaz kart, saç teli,
+   mürekkep #0d1012 ana eylem, turuncu #ff5a1f vurgu (yazıda #bf3908); koyu
+   tema gece #050607. Yazı Space Grotesk. Adlar DALSAN'ın anlamsal adlarıdır;
+   adı eski kalan belirteç --lime artık parlak yeşildir (canlı, tamam).
    Renk yalnız :root'ta; koyu tema :root[data-tema="koyu"] (tema.js yazar).
    Satır içi stil YOK: güvenlik başlığı (vercel.json, Content-Security-Policy)
    style="" özniteliğini engeller. Büyük harf yazı CSS ile değil metnin
@@ -19,6 +21,19 @@
 
    Yazı tipleri public/fonts/ altında (SIL OFL 1.1, LISANSLAR.md). Simgeler
    Phosphor (MIT), sayfaya gömülü sprite. */
+
+/* DOSYA HARİTASI (04.12.2026; değiştirmeden önce oku)
+   Sıra: yazı tipi, :root belirteçleri (açık, sonra koyu), temel, ortak
+   parçalar (kicker, çip, düğme), sonra sayfadaki sırayla bölümler: SAYFA
+   ZEMİNİ, ÜST ÇUBUK, KAHRAMAN, BÖLÜM (algılama, Gör-İncele-Kapat, nasıl
+   çalışır, uzaktan izleme, bir bakışta, kapanış), 404 ve en sonda DAR EKRAN.
+   Bölüm başlıkları: grep -n "^/\* ====" public/stil.css
+   Nereye yazılır:
+   - Yeni renk önce :root'a, açık ve koyu temaya birlikte (test eşler).
+   - Bir bölümün görünüşü kendi bölümünde, telefon hâli DAR EKRAN'da.
+   - İki temada da koyu kalan parçalar (Kapanış, .karo.ink) ve açık kalan
+     .karo.lime belirteçleri yerelde ezer; içerideki bileşen yine var(--ad)
+     kullanır. Dosyanın sonuna "yama" bloğu eklenmez. */
 
 /* ---------------------------------------------------------------- yazı tipi */
 @font-face {
@@ -36,86 +51,85 @@
   --nokta-yazi: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Yüzeyler (kit: bg-canvas, bg-page, surface-*) */
-  --zemin: #f2f1fa;
-  --sayfa: #f5f4fb;
+  --zemin: #fcfcfa;
+  --sayfa: #fcfcfa;
   --kart: #ffffff;
   --yuzey: #ffffff;
-  --kuyu: #f5f4fb;
-  --ters: #000000;
-  --cam: rgba(255, 255, 255, 0.58);
-  --cam-kenar: rgba(255, 255, 255, 0.72);
+  --kuyu: #fafaf7;
+  --ters: #0d1012;
+  --cam: rgba(255, 255, 255, 0.78);
+  --cam-kenar: rgba(13, 16, 18, 0.08);
 
   /* Metin */
-  --metin: #000000;
-  --metin-2: #2c2a3a;
-  --metin-3: #5f5d6b;
-  --metin-soluk: #8a8896;
+  --metin: #0d1012;
+  --metin-2: #3b423e;
+  --metin-3: #5b6560;
+  --metin-soluk: #7f8682;
   --ters-metin: #ffffff;
-  --vurgu-metin: #5a3bff;
+  --vurgu-metin: #bf3908;
 
   /* Çizgi */
-  --cizgi-ince: rgba(0, 0, 0, 0.06);
-  --cizgi: rgba(0, 0, 0, 0.1);
-  --cizgi-guclu: rgba(0, 0, 0, 0.18);
+  --cizgi-ince: rgba(13, 16, 18, 0.06);
+  --cizgi: #e9e9ea;
+  --cizgi-guclu: #c5c6c6;
 
   /* Eylem (Ink pill) */
-  --eylem: #000000;
-  --eylem-hover: #2c2a3a;
-  --eylem-basili: #000000;
-  --eylem-pasif: #c9c7d6;
+  --eylem: #0d1012;
+  --eylem-hover: #262b2e;
+  --eylem-basili: #0d1012;
+  --eylem-pasif: #c5c6c6;
   --eylem-metin: #ffffff;
-  --ikincil: #e6e4f0;
-  --ikincil-hover: #ebe9f3;
-  --ikincil-basili: #d2cfe3;
-  --ikincil-metin: #000000;
+  --ikincil: #eef0ec;
+  --ikincil-hover: #e4e6e2;
+  --ikincil-basili: #d9dcd7;
+  --ikincil-metin: #0d1012;
 
   /* Marka renkleri: her birinin tek işi var */
-  --ember: #5a3bff;
-  --lime: #d7f45b;
-  --mavi: #3b82f6;
-  --mor: #8b5cf6;
-  --odak: #5a3bff;
-  --ink: #000000;
+  --ember: #ff5a1f;
+  --lime: #3ee08a;
+  --mavi: #2459e0;
+  --odak: #f04e14;
+  --ink: #0d1012;
 
   /* Durum (nokta / metin / zemin) */
-  --calisiyor-nokta: #3b82f6; --calisiyor-metin: #1d5fd6; --calisiyor-zemin: #eef4ff;
-  --onay-nokta: #8b5cf6; --onay-metin: #6d3fe0; --onay-zemin: #f3efff;
-  --uyari-nokta: #f59e0b; --uyari: #a35a00; --uyari-zemin: #fff5e6;
-  --basari-nokta: #22c55e; --basari: #15803d; --basari-zemin: #e6f7ec;
-  --karar-nokta: #d946ef; --karar-metin: #a21caf; --karar-zemin: #fbeaf8;
-  --tehlike-nokta: #ef4444; --tehlike: #c42a2a; --tehlike-zemin: #fdeeee;
-  --bos-nokta: #9ca3af; --bos-metin: #5f636b; --bos-zemin: #f1f1f3;
+  --calisiyor-nokta: #2459e0; --calisiyor-metin: #2459e0; --calisiyor-zemin: #e6eeff;
+  --onay-nokta: #ff5a1f; --onay-metin: #bf3908; --onay-zemin: #ffeee9;
+  --uyari-nokta: #b98900; --uyari: #8a5a00; --uyari-zemin: #fdf2d5;
+  --basari-nokta: #0f7a45; --basari: #0f7a45; --basari-zemin: #e7f2ec;
+  --karar-nokta: #c8175d; --karar-metin: #c8175d; --karar-zemin: #fce4ee;
+  --tehlike-nokta: #d11a3f; --tehlike: #d11a3f; --tehlike-zemin: #fbeaee;
+  --bos-nokta: #9aa59f; --bos-metin: #5b6560; --bos-zemin: #eef0ec;
 
   /* Ajan gradyanları (135°): öğe ve kural modülleri */
-  --ajan-kkd: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
-  --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
-  --ajan-mesafe: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
-  --ajan-forklift: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
-  --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
-  --ajan-arac: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
-  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
-  --mesh-saglik: radial-gradient(at 0% 0%, #dcee9a 0%, transparent 60%), radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%), radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%), radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%), radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%), radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%), radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
+  --ajan-kkd: #0f7a45;
+  --ajan-bolge: #6d28d9;
+  --ajan-mesafe: #ff5a1f;
+  --ajan-forklift: #b98900;
+  --ajan-kisi: #2459e0;
+  --ajan-arac: #5b6560;
+  --orb: radial-gradient(120% 120% at 50% 18%, #2a2f33 0%, #0d1012 55%, #050607 100%);
+  --mesh-saglik: linear-gradient(155deg, #13985a 0%, #0f7a45 100%);
+  --mesh-turuncu: linear-gradient(155deg, #d6410b 0%, #c23a08 55%, #9f2f05 100%);
 
   /* Pazarlama ışıması (yalnız sayfa zemininde) */
-  --isima-lime: rgba(214, 240, 120, 0.55);
-  --isima-seftali: rgba(201, 191, 255, 0.5);
-  --isima-sutun: rgba(139, 115, 255, 0.3);
-  --isima-mavi: rgba(170, 196, 250, 0.35);
+  --isima-lime: rgba(255, 90, 31, 0.1);
+  --isima-seftali: rgba(255, 122, 71, 0.08);
+  --isima-sutun: rgba(255, 90, 31, 0.1);
+  --isima-mavi: rgba(36, 89, 224, 0.05);
 
   /* Gölge (yarı saydam, yumuşak) */
-  --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
-  --golge-md: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
-  --golge-lg: 0 4px 8px rgba(0, 0, 0, 0.04), 0 24px 64px rgba(0, 0, 0, 0.12);
-  --golge-orb: 0 8px 24px rgba(90, 59, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --golge-xs: 0 1px 2px rgba(13, 16, 18, 0.05);
+  --golge-sm: 0 1px 2px rgba(13, 16, 18, 0.05);
+  --golge-md: 0 1px 2px rgba(13, 16, 18, 0.04), 0 14px 36px -18px rgba(13, 16, 18, 0.16);
+  --golge-lg: 0 16px 40px -18px rgba(13, 16, 18, 0.28);
+  --golge-orb: 0 6px 16px -8px rgba(13, 16, 18, 0.45);
   --cerceve: #ffffff;
-  --cerceve-kenar: rgba(0, 0, 0, 0.06);
+  --cerceve-kenar: #e9e9ea;
 
-  --kose-sm: 16px;
-  --kose: 24px;
-  --kose-lg: 32px;
-  --kose-xl: 48px;
+  --kose-sm: 14px;
+  --kose: 18px;
+  --kose-lg: 22px;
+  --kose-xl: 32px;
   --dugme-boyu: 48px;
   --dokunma: 32px;
   --egri: cubic-bezier(0.2, 0, 0, 1);
@@ -126,73 +140,72 @@
    değişkeninin karşılığı burada (tests/test_sayfalar.py denetler). */
 :root[data-tema="koyu"] {
   color-scheme: dark;
-  --zemin: #060a08;
-  --sayfa: #060a08;
+  --zemin: #050607;
+  --sayfa: #050607;
   --kart: #0d1012;
-  --yuzey: #1f2223;
+  --yuzey: #181b1d;
   --kuyu: #050607;
   --ters: #ffffff;
-  --cam: rgba(13, 16, 18, 0.88);
-  --cam-kenar: rgba(170, 200, 185, 0.1);
+  --cam: rgba(13, 16, 18, 0.82);
+  --cam-kenar: rgba(255, 255, 255, 0.06);
 
   --metin: #eef0ec;
-  --metin-2: #cdd3cf;
+  --metin-2: #bcbfbc;
   --metin-3: #9aa59f;
-  --metin-soluk: #5b6560;
+  --metin-soluk: #6b756f;
   --ters-metin: #0d1012;
-  --vurgu-metin: #a897ff;
+  --vurgu-metin: #ff7a47;
 
-  --cizgi-ince: rgba(170, 200, 185, 0.06);
-  --cizgi: rgba(170, 200, 185, 0.1);
-  --cizgi-guclu: rgba(170, 200, 185, 0.18);
+  --cizgi-ince: rgba(255, 255, 255, 0.05);
+  --cizgi: #212828;
+  --cizgi-guclu: #36403d;
 
   --eylem: #ffffff;
-  --eylem-hover: #eef0ec;
+  --eylem-hover: #e4e6e2;
   --eylem-basili: #d6dbd7;
   --eylem-pasif: #2a302d;
   --eylem-metin: #0d1012;
-  --ikincil: #1f2223;
-  --ikincil-hover: #2a2e2d;
-  --ikincil-basili: #353a38;
+  --ikincil: #212426;
+  --ikincil-hover: #282c2e;
+  --ikincil-basili: #33383b;
   --ikincil-metin: #ffffff;
 
-  --ember: #8b73ff;
-  --lime: #d7f45b;
-  --mavi: #3b82f6;
-  --mor: #8b5cf6;
-  --odak: #8b73ff;
+  --ember: #ff5a1f;
+  --lime: #3ee08a;
+  --mavi: #8cb4ff;
+  --odak: #ff5a1f;
   --ink: #0d1012;
 
-  --calisiyor-nokta: #3b82f6; --calisiyor-metin: #2fd6ff; --calisiyor-zemin: #0e1d24;
-  --onay-nokta: #8b5cf6; --onay-metin: #a98bff; --onay-zemin: #1a1b28;
-  --uyari-nokta: #f59e0b; --uyari: #fbb735; --uyari-zemin: #221e16;
-  --basari-nokta: #22c55e; --basari: #3ee08a; --basari-zemin: #0f1f17;
-  --karar-nokta: #d946ef; --karar-metin: #ee7bfb; --karar-zemin: #221a26;
-  --tehlike-nokta: #ef4444; --tehlike: #ff7a72; --tehlike-zemin: #22161a;
-  --bos-nokta: #9ca3af; --bos-metin: #9aa59f; --bos-zemin: #1f2223;
+  --calisiyor-nokta: #8cb4ff; --calisiyor-metin: #8cb4ff; --calisiyor-zemin: #162544;
+  --onay-nokta: #ff5a1f; --onay-metin: #ff7a47; --onay-zemin: #341c14;
+  --uyari-nokta: #f5c542; --uyari: #f5c542; --uyari-zemin: #2d2919;
+  --basari-nokta: #3ee08a; --basari: #3ee08a; --basari-zemin: #142d23;
+  --karar-nokta: #ff8cc0; --karar-metin: #ff8cc0; --karar-zemin: #3d1529;
+  --tehlike-nokta: #ff5c7a; --tehlike: #ff5c7a; --tehlike-zemin: #341c23;
+  --bos-nokta: #7d8782; --bos-metin: #9aa59f; --bos-zemin: #212426;
 
-  --ajan-kkd: linear-gradient(135deg, #b7e4c3 0%, #2e9951 100%);
-  --ajan-bolge: linear-gradient(135deg, #ccc3fc 0%, #6f57e7 100%);
-  --ajan-mesafe: linear-gradient(135deg, #c9bfff 0%, #5a3bff 100%);
-  --ajan-forklift: linear-gradient(135deg, #f6de99 0%, #d59c00 100%);
-  --ajan-kisi: linear-gradient(135deg, #baccf6 0%, #1e4ec6 100%);
-  --ajan-arac: linear-gradient(135deg, #cfcfd2 0%, #54545d 100%);
-  --orb: radial-gradient(circle at 30% 25%, #8b73ff 0%, #3f1fe6 85%);
-  --mesh-saglik: radial-gradient(at 0% 0%, #dcee9a 0%, transparent 60%), radial-gradient(at 100% 0%, #9cde93 0%, transparent 55%), radial-gradient(at 0% 100%, #6fd260 0%, transparent 60%), radial-gradient(at 100% 100%, #30a842 0%, transparent 65%), linear-gradient(135deg, #dcee9a, #30a842);
-  --mesh-turuncu: radial-gradient(at 0% 0%, #e6e4f0 0%, transparent 60%), radial-gradient(at 100% 0%, #c9bfff 0%, transparent 55%), radial-gradient(at 0% 100%, #8b73ff 0%, transparent 60%), radial-gradient(at 100% 100%, #5a3bff 0%, transparent 65%), linear-gradient(135deg, #e6e4f0, #5a3bff);
+  --ajan-kkd: #0f7a45;
+  --ajan-bolge: #6d28d9;
+  --ajan-mesafe: #ff5a1f;
+  --ajan-forklift: #b98900;
+  --ajan-kisi: #2459e0;
+  --ajan-arac: #5b6560;
+  --orb: radial-gradient(120% 120% at 50% 18%, #30363a 0%, #1c2023 55%, #121518 100%);
+  --mesh-saglik: linear-gradient(155deg, #13985a 0%, #0f7a45 100%);
+  --mesh-turuncu: linear-gradient(155deg, #d6410b 0%, #c23a08 55%, #9f2f05 100%);
 
-  --isima-lime: rgba(170, 200, 185, 0.08);
-  --isima-seftali: rgba(139, 115, 255, 0.14);
-  --isima-sutun: rgba(139, 115, 255, 0.16);
-  --isima-mavi: rgba(47, 214, 255, 0.08);
+  --isima-lime: rgba(255, 90, 31, 0.08);
+  --isima-seftali: rgba(255, 90, 31, 0.06);
+  --isima-sutun: rgba(255, 90, 31, 0.08);
+  --isima-mavi: rgba(47, 214, 255, 0.04);
 
-  --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --golge-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --golge-md: 0 12px 32px rgba(0, 0, 0, 0.35);
-  --golge-lg: 0 24px 64px rgba(0, 0, 0, 0.45);
-  --golge-orb: 0 8px 24px rgba(139, 115, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --golge-xs: none;
+  --golge-sm: none;
+  --golge-md: 0 2px 10px rgba(0, 0, 0, 0.5);
+  --golge-lg: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --golge-orb: none;
   --cerceve: #0d1012;
-  --cerceve-kenar: rgba(170, 200, 185, 0.08);
+  --cerceve-kenar: #212828;
 }
 
 /* Telefonda ve dokunmatik ekranda dokunma hedefi en az 44 px */
@@ -559,8 +572,8 @@ code {
 .orb.dev {
   --s: 132px;
   box-shadow:
-    0 0 0 26px rgba(90, 59, 255, 0.1),
-    0 0 0 52px rgba(90, 59, 255, 0.06),
+    0 0 0 26px rgba(255, 90, 31, 0.1),
+    0 0 0 52px rgba(255, 90, 31, 0.06),
     var(--golge-orb);
 }
 
@@ -647,7 +660,7 @@ code {
 .ipucu .simge {
   width: 14px;
   height: 14px;
-  color: var(--mor);
+  color: var(--vurgu-metin);
 }
 
 /* Callout: Ink pill, solda Lime nokta (özellik etiketi) */
@@ -973,7 +986,7 @@ code {
   height: 15px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--mor);
+  background: var(--ember);
   color: #ffffff;
   font-size: 9px;
   line-height: 1;
@@ -1318,7 +1331,7 @@ code {
   padding: 10px;
   border-radius: 48px;
   background: #000000;
-  box-shadow: var(--golge-lg), inset 0 0 0 2px #2c2a3a;
+  box-shadow: var(--golge-lg), inset 0 0 0 2px #262b2e;
 }
 .telefon-ekran {
   position: relative;
@@ -1330,15 +1343,15 @@ code {
   overflow: hidden;
   border-radius: 38px;
   background:
-    radial-gradient(120% 60% at 50% 40%, rgba(201, 191, 255, 0.4), transparent 70%),
+    radial-gradient(120% 60% at 50% 40%, rgba(255, 90, 31, 0.12), transparent 70%),
     #fbf9f7;
   color: var(--ink);
   text-align: center;
 }
 :root[data-tema="koyu"] .telefon-ekran {
   background:
-    radial-gradient(120% 60% at 50% 40%, rgba(90, 59, 255, 0.22), transparent 70%),
-    #15171d;
+    radial-gradient(120% 60% at 50% 40%, rgba(255, 90, 31, 0.18), transparent 70%),
+    #0d1012;
   color: #ffffff;
 }
 .telefon-durum {
@@ -1924,7 +1937,7 @@ code {
 }
 .plan.one-cikan > p,
 .plan.one-cikan .plan-degeri small {
-  color: #9a9ca4;
+  color: #9aa59f;
 }
 .plan.one-cikan .dugme {
   background: #ffffff;
@@ -1936,7 +1949,7 @@ code {
 }
 :root[data-tema="koyu"] .plan.one-cikan > p,
 :root[data-tema="koyu"] .plan.one-cikan .plan-degeri small {
-  color: #5f5d6b;
+  color: #5b6560;
 }
 :root[data-tema="koyu"] .plan.one-cikan .dugme {
   background: var(--ink);
@@ -1974,7 +1987,9 @@ code {
 .karo > p {
   margin-top: auto;
 }
+/* Mürekkep karo iki temada da koyudur: vurgu koyu zeminde okunan turuncu */
 .karo.ink {
+  --vurgu-metin: #ff7a47;
   background: var(--ink);
   color: #ffffff;
 }
@@ -1982,7 +1997,7 @@ code {
   box-shadow: inset 0 0 0 1px var(--cizgi);
 }
 .karo.ink .serif {
-  color: var(--lime);
+  color: var(--vurgu-metin);
 }
 .karo.ink img {
   border-radius: 14px;
@@ -1998,15 +2013,15 @@ code {
   line-height: 20px;
   letter-spacing: 0;
   box-shadow: var(--golge-md);
-  --metin-3: #5f5d6b;
-  --kuyu: #f5f4fb;
-  --metin-2: #2c2a3a;
-  --ikincil: #e6e4f0;
-  --ikincil-metin: #000000;
-  --eylem: #000000;
+  --metin-3: #5b6560;
+  --kuyu: #fafaf7;
+  --metin-2: #3b423e;
+  --ikincil: #eef0ec;
+  --ikincil-metin: #0d1012;
+  --eylem: #0d1012;
   --eylem-metin: #ffffff;
-  --onay-zemin: #f3efff;
-  --onay-metin: #6d3fe0;
+  --onay-zemin: #ffeee9;
+  --onay-metin: #bf3908;
   --kart: #ffffff;
 }
 .karo.lime .onay-karti h3 {
@@ -2021,7 +2036,7 @@ code {
   color: #ffffff;
 }
 .karo.turuncu {
-  background: linear-gradient(180deg, #ffb27e 0%, #f3732a 100%);
+  background: linear-gradient(155deg, #d6410b 0%, #c23a08 55%, #9f2f05 100%);
   color: #ffffff;
 }
 .karo.turuncu .doto {
@@ -2041,7 +2056,9 @@ code {
   color: var(--metin);
 }
 .karo.mor {
-  background: linear-gradient(180deg, #e3dcfe 0%, #8b5cf6 100%);
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 90, 31, 0.3) 0%, rgba(191, 57, 8, 0.14) 38%, transparent 70%),
+    #050607;
   color: #ffffff;
 }
 .ajan-dizisi {
@@ -2075,7 +2092,7 @@ code {
   height: 20px;
 }
 .yarim-telefon small {
-  color: #5f5d6b;
+  color: #5b6560;
   font-size: 10px;
 }
 .yarim-telefon h4 {
@@ -2115,14 +2132,21 @@ code {
 }
 
 /* -------------------------------------------- Kapanış (koyu bölüm) */
+/* Kapanış iki temada da koyudur: içindeki bileşenler koyu temanın
+   değerlerini kullansın diye belirteçler burada yerelde ezilir
+   (.karo.lime gibi). Vurgu yazısı koyu zeminde okunan turuncu, ana
+   düğme AsilPOS'un koyu temadaki beyaz eylemi. */
 .kapanis {
+  --vurgu-metin: #ff7a47;
+  --eylem: #ffffff;
+  --eylem-metin: #0d1012;
   margin-top: 140px;
   padding: 112px 0 40px;
-  background: #000000;
+  background: #050607;
   color: #ffffff;
 }
 :root[data-tema="koyu"] .kapanis {
-  background: #0a0b0e;
+  background: #0d1012;
   box-shadow: inset 0 1px 0 var(--cizgi);
 }
 .kapanis h2 {
@@ -2131,7 +2155,7 @@ code {
   letter-spacing: -0.04em;
 }
 .kapanis h2 .serif {
-  color: #5a3bff;
+  color: var(--vurgu-metin);
 }
 .kapanis h2 small {
   display: block;
@@ -2147,8 +2171,8 @@ code {
   margin-top: 48px;
   padding: 20px 48px;
   border-radius: 999px;
-  background: #5a3bff;
-  color: #ffffff;
+  background: var(--eylem);
+  color: var(--eylem-metin);
   font-size: clamp(28px, 5vw, 72px);
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -2178,7 +2202,7 @@ code {
 }
 .kapanis-izgara p {
   margin-top: 8px;
-  color: #9a9ca4;
+  color: #9aa59f;
   font-size: 15px;
   line-height: 24px;
 }
@@ -2207,7 +2231,7 @@ code {
 .kapanis-izgara .bag-dizisi .simge {
   width: 0.7em;
   height: 0.7em;
-  color: #9a9ca4;
+  color: #9aa59f;
 }
 .site-alt {
   display: flex;
@@ -2215,7 +2239,7 @@ code {
   justify-content: space-between;
   gap: 12px 24px;
   margin-top: 120px;
-  color: #9a9ca4;
+  color: #9aa59f;
   font: 500 12px/16px var(--es-aralikli);
   letter-spacing: 0.08em;
 }
@@ -2241,7 +2265,7 @@ code {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #5a3bff;
+  background: var(--ember);
 }
 
 /* ============================================================== 404 */

@@ -293,6 +293,19 @@ function panoyuBaslat() {
     return oge;
   }
 
+  // Yer metni ("Kamera · Bölüm") dar sütunda parça parça kayar: satır "·"
+  // ile başlamaz, kamera adı ("Üretim Hattı 1") ortadan bölünmez. Parçalar
+  // satır içi kutudur (.yer-parcasi); sütundan uzun parça yine içinde kayar.
+  function yerOgesi(sinif, metin) {
+    const oge = el("span", sinif);
+    const parcalar = String(metin).split(" · ");
+    parcalar.forEach(function (parca, i) {
+      if (i) oge.appendChild(document.createTextNode(" "));
+      oge.appendChild(el("span", "yer-parcasi", i < parcalar.length - 1 ? parca + " ·" : parca));
+    });
+    return oge;
+  }
+
   function simge(ad, sinif) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "simge" + (sinif ? " " + sinif : ""));
@@ -2265,7 +2278,7 @@ function panoyuBaslat() {
       ust.appendChild(rozet("Sürüyor" + (o.sure ? " · " + o.sure : ""), "tehlike", true, true));
     }
     govde.appendChild(ust);
-    govde.appendChild(el("span", "", o.yer || "Sistem"));
+    govde.appendChild(o.yer ? yerOgesi("", o.yer) : el("span", "", "Sistem"));
     if (o.ayrinti) govde.appendChild(el("span", "", o.ayrinti));
     satir.appendChild(govde);
 

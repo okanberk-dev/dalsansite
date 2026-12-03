@@ -21,6 +21,35 @@
    metnin kendisiyle yazılır (text-transform Türkçe i'yi I yapar).
    Tanıtım sayfası ve 404 kendi stil dosyasını (stil.css) kullanır. */
 
+/* DOSYA HARİTASI (04.12.2026; değiştirmeden önce oku)
+   Dosya yukarıdan aşağı okunur; aynı seçiciye sonra gelen kural üstün gelir.
+   Bölüm başlıkları: grep -n "^/\* ====" public/pano.css
+
+   1. :root, :root[data-tema="koyu"]  Bütün renk, köşe, gölge belirteçleri.
+   2. GİRİŞ ... FOTOĞRAF               Ekran başına iskelet: ızgara, boşluk.
+   3. TELEFON, DENETİM EKLERİ          İskeletin 1024 px altı hâli, düzeltmeler.
+   4. ATRIUM KATMANI                   Ortak bileşenlerin görünüşü: düğme, hap,
+                                       kart, KPI, kamera karosu, giriş ekranı.
+   5. KABUK, TELEFON, KENAR MENÜSÜ     Masaüstü rayı, telefon üst ve sekme
+                                       çubuğu; ardından hareketi ve saydamlığı
+                                       azalt, zorunlu renkler, baskı.
+   6. BİLEŞENLER: AsilPOS Keel         Son söz: AsilPOS'a birebir ayarlar.
+
+   Nereye yazılır:
+   - Yeni renk önce 1'e, açık ve koyu temaya birlikte (test ikisini eşler);
+     bileşen yalnız var(--ad) kullanır, elle hex yazmaz.
+   - Bir ekranın yerleşimi o ekranın bölümünde (2), telefon farkı 3'te.
+   - Bir bileşenin görünüşü 6'da; 6'da kuralı yoksa 4'te düzeltilir.
+   - Dosyanın sonuna "yama" bloğu eklenmez: kural sahibinin bölümüne gider.
+
+   Belirteç sözlüğü: zemin sayfa; yuzey kart; kuyu ve panel iç alan, segment
+   izi; cizgi saç teli; metin, metin-2, metin-3 başlık, gövde, yardımcı yazı;
+   birincil mürekkep ana eylem (koyu temada beyaz), birincil-yazi üstündeki
+   yazı; ember turuncu dolgu ve "şimdi"; mor ailesi turuncu yazı ve seçim (ad
+   eski, renk turuncu); menekse kişi avatarının varsayılan tonu; basari,
+   uyari, tehlike, bilgi, notr durum üçlüsü (yazı, -acik zemin, -nokta);
+   ajan-* öğe simgeleri; orb marka karosu (logo.svg ile aynı degrade). */
+
 /* ---------------------------------------------------------------- yazı tipi */
 @font-face {
   /* Space Grotesk: asilpos.com'un yazısı (sahibinin isteği 03.12.2026), SIL OFL
@@ -1192,18 +1221,19 @@ a:hover {
   background: #050506;
   color: #ffffff;
   isolation: isolate;
-  --marka-vurgu: #b9adff;
+  --marka-vurgu: #ff7a47;
 }
-/* NextGen'in üç boyutlu "N" sahnesi (fabrika bilgisayarının duvar kâğıdıyla
-   aynı görsel). Üstte ve altta yazı okunsun diye koyu geçiş; sahne çok yavaş
-   yaklaşıp uzaklaşır (derinlik hissi), "hareketi azalt" açıksa durur. */
+/* NextGen'in üç boyutlu "N" sahnesi: fabrika bilgisayarının duvar
+   kâğıdındaki sahnenin AsilPOS turuncusuna boyanmış hâli (04.12.2026).
+   Üstte ve altta yazı okunsun diye koyu geçiş; sahne çok yavaş yaklaşıp
+   uzaklaşır (derinlik hissi), "hareketi azalt" açıksa durur. */
 .sahne {
   position: absolute;
   inset: -3%;
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(5, 5, 6, 0.7) 0%, rgba(5, 5, 6, 0) 26%, rgba(5, 5, 6, 0) 52%, rgba(5, 5, 6, 0.92) 100%),
-    radial-gradient(120% 70% at 50% 45%, rgba(90, 59, 255, 0) 40%, rgba(5, 5, 6, 0.55) 100%),
+    radial-gradient(120% 70% at 50% 45%, rgba(5, 5, 6, 0) 40%, rgba(5, 5, 6, 0.55) 100%),
     url(/sahne-3d.jpg) center 36% / cover no-repeat;
   animation: sahne-derinlik 18s ease-in-out infinite alternate;
   pointer-events: none;
@@ -1516,6 +1546,15 @@ a:hover {
   .marka-paneli {
     min-height: 220px;
     padding: calc(20px + env(safe-area-inset-top)) 20px 52px;
+  }
+  /* Telefonda ve tablette sahne kısa bir şerittir: marka adı N'nin parlak
+     ayağına denk gelir. Üstteki koyu geçiş uzar ("DALSAN İSG" her karede
+     okunur); görsel dikeyde %48'e kayar, göz bebeği (görselin ortası)
+     giriş kartının arkasında kalmaz. */
+  .sahne {
+    background:
+      linear-gradient(180deg, rgba(5, 5, 6, 0.88) 0%, rgba(5, 5, 6, 0.62) 30%, rgba(5, 5, 6, 0) 58%, rgba(5, 5, 6, 0.6) 100%),
+      url(/sahne-3d.jpg) center 48% / cover no-repeat;
   }
   .marka-adi img {
     width: 32px;
@@ -2614,6 +2653,9 @@ a:hover {
   font-size: 13px;
   overflow-wrap: anywhere;
   text-wrap: pretty;
+}
+.yer-parcasi {
+  display: inline-block;
 }
 .olay-sag {
   grid-area: sag;
