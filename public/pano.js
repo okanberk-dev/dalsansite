@@ -224,7 +224,7 @@ function panoyuBaslat() {
   const ONEM_ROZETI = { critical: "kritik", high: "tehlike", medium: "uyari", low: "" };
   const ONEM_KUTUSU = { critical: "gul", high: "gul", medium: "bal", low: "" };
   const OLAY_DURUMU = {
-    new: ["Bekliyor", "uyari"],
+    new: ["Bekliyor", "mor"],
     reviewed: ["İncelendi", ""],
     false_alarm: ["Yanlış alarm", ""],
   };
@@ -1930,14 +1930,19 @@ function panoyuBaslat() {
     kutu.durumMetni = el("span");
     kutu.durum.appendChild(kutu.durumMetni);
     kutu.yavas = el("span", "kare-yavas", "Yavaş");
+    // Sağ üstte kameranın sıra kodu (KAM 01), alttaki cam şeritte işlenen kare hızı
+    kutu.kod = el("span", "kare-kod");
     const alt = el("span", "kare-alti");
     const adlar = el("span");
     kutu.ad = el("b");
     kutu.bolum = el("small");
     adlar.append(kutu.ad, kutu.bolum);
+    const sag = el("span", "kare-sag");
+    kutu.fps = el("span", "kare-fps");
     kutu.yas = el("span", "kare-yasi");
-    alt.append(adlar, kutu.yas);
-    kutu.dugme.append(kutu.resim, kutu.bos, kutu.durum, kutu.yavas, alt);
+    sag.append(kutu.fps, kutu.yas);
+    alt.append(adlar, sag);
+    kutu.dugme.append(kutu.resim, kutu.bos, kutu.durum, kutu.kod, kutu.yavas, alt);
     kutu.dugme.addEventListener("click", function () {
       acikKare = kameraAnahtari(kutu.kamera);
       fotoGoster(kutu.zaman ? kutu.resim.src : "", kutu.kamera.ad, kareAciklamasi(kutu), {
@@ -2040,6 +2045,10 @@ function panoyuBaslat() {
     kutu.bosMetni.textContent = bosMetin;
     kutu.bosSimge.firstChild.setAttribute("href", "#" + bosSimge);
     kutu.yavas.hidden = !(k.yavas && k.durum === "online");
+    kutu.fps.textContent =
+      k.durum === "online" && k.islenen_fps !== null && k.islenen_fps !== undefined
+        ? ondalik(k.islenen_fps) + " kare/sn"
+        : "";
     const yas = kutu.zaman ? kareYasi(kutu.zaman) : k.durum !== "pasif" ? k.son_kare_yasi_sn : null;
     const bayat = yas !== null && yas !== undefined && yas > KARE_BAYAT_SN;
     kutu.dugme.classList.toggle("bayat", bayat && !!kutu.zaman);
@@ -2099,7 +2108,9 @@ function panoyuBaslat() {
     const izgara = $("kare-izgarasi");
     const gorunenler = new Set();
     let onceki = null;
+    let sira = 0;
     for (const k of kameralar) {
+      sira += 1;
       const anahtar = kameraAnahtari(k);
       let kutu = kareKutulari.get(anahtar);
       if (!kutu) {
@@ -2112,6 +2123,7 @@ function panoyuBaslat() {
       const beklenen = onceki ? onceki.nextElementSibling : izgara.firstElementChild;
       if (kutu.dugme !== beklenen) izgara.insertBefore(kutu.dugme, beklenen);
       onceki = kutu.dugme;
+      kutu.kod.textContent = "KAM " + String(sira).padStart(2, "0");
       kareKutusunuGuncelle(veri, kutu, k, k.id ? kareler[String(k.id)] || "" : "", izleniyor);
       kutu.dugme.hidden = !kameraSuz(k);
     }
@@ -2250,7 +2262,7 @@ function panoyuBaslat() {
     ust.appendChild(el("b", "", o.baslik));
     if (!sistem && o.onem_adi) ust.appendChild(rozet(o.onem_adi, ONEM_ROZETI[o.onem] || ""));
     if (o.suruyor && o.durum === "new") {
-      ust.appendChild(rozet("Sürüyor" + (o.sure ? " · " + o.sure : ""), "uyari", true, true));
+      ust.appendChild(rozet("Sürüyor" + (o.sure ? " · " + o.sure : ""), "tehlike", true, true));
     }
     govde.appendChild(ust);
     govde.appendChild(el("span", "", o.yer || "Sistem"));

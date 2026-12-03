@@ -11,7 +11,7 @@
 
 (function () {
   const ANAHTAR = "tema";
-  const RENK = { acik: "#ffffff", koyu: "#14161c" }; // tarayıcı çubuğu (theme-color)
+  const RENK = { acik: "#ededef", koyu: "#0f1115" }; // tarayıcı çubuğu (theme-color)
   const sistem = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
   let bellek = null; // depolama yazılamazsa seçim bu sayfada burada durur
