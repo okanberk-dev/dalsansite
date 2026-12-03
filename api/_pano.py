@@ -670,7 +670,7 @@ GONDEREN_DESENI = re.compile(r"(?:[^<>\"\r\n]{1,80}<([^<>\s]+)>|([^<>\s]+))")
 # VERCEL_PROJECT_PRODUCTION_URL'si (şemasız alan adı) -> DALSAN belgelerindeki
 # resmi adres. Alan adı olamayan değer yok sayılır, sıradakine geçilir.
 ALAN_ADI_DESENI = re.compile(r"(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
-VARSAYILAN_SITE_ADRESI = "dalsansite.vercel.app"
+VARSAYILAN_SITE_ADRESI = "dalsan.nextgencraft.com"
 # E-posta bağlantısının panoda açtığı yer: /pano?hafta=2026-11-16&tip=...#olaylar.
 # Ekran adresin çapasıdır (#genel, #olaylar, #sistem); sorgu yalnız bu adları
 # taşır ve pano.js aynı beyaz listeyle okur (derinBagCoz): tanınmayan ad yok
@@ -753,7 +753,7 @@ ESKI_PROGRAM_METNI = (
     "Her programa farklı bir UZAK_PANO_TESIS_ID verin."
 )
 ANA_TESIS_GECERSIZ_METNI = (
-    "Vercel'deki ANA_TESIS ayarı bir tesis kimliği olmadığı için yok sayılıyor. Fabrika "
+    "Coolify'daki ANA_TESIS ayarı bir tesis kimliği olmadığı için yok sayılıyor. Fabrika "
     "programındaki UZAK_PANO_TESIS_ID değerini yazın: harf, rakam, - ve _ (boşluksuz, en çok "
     "32 karakter)."
 )
@@ -761,7 +761,7 @@ ANA_TESIS_GECERSIZ_METNI = (
 # çalışmaz, /api/bekci 503 ile bildirir: dış izleme servisi fark etsin).
 BEKCI_DEGERLERI = ("acik", "kapali")
 BEKCI_AYAR_HATASI_METNI = (
-    "Vercel'deki BEKCI ayarı tanınmadı: bekçiyi açmak için acik yazın, kapatmak için silin "
+    "Coolify'daki BEKCI ayarı tanınmadı: bekçiyi açmak için acik yazın, kapatmak için silin "
     "ya da kapali yazın; sonra yeniden yayınlayın."
 )
 # BEKCI_ALICILAR yalnız e-posta adresi alır. Eski "tg:<sohbet>" girdileri artık
@@ -770,7 +770,7 @@ BEKCI_AYAR_HATASI_METNI = (
 # sabit metinle bildirir; metin girdileri yazmaz.
 BEKCI_TG_ONEKI = "tg:"
 BEKCI_TG_METNI = (
-    "Vercel'deki BEKCI_ALICILAR ayarındaki tg: alıcıları artık desteklenmiyor ve yok "
+    "Coolify'daki BEKCI_ALICILAR ayarındaki tg: alıcıları artık desteklenmiyor ve yok "
     "sayılıyor: bekçi yalnız e-posta gönderir. tg: girdilerini silip yeniden yayınlayın."
 )
 # Ortam ayarındaki Türkçe harfler (ANA_TESIS="İzmir", BEKCI="açık") ASCII karşılığına
@@ -1041,7 +1041,7 @@ def kurulum_tamam_mi(ayar: Ayar) -> None:
         raise PanoHatasi(
             503,
             "kurulum_eksik",
-            "Site henüz kurulmadı: Vercel'de birkaç ayar eksik.",
+            "Site henüz kurulmadı: Coolify'da birkaç ayar eksik.",
             eksikler=eksik,
         )
 
@@ -3340,7 +3340,7 @@ def _bildirim_nedeni(tur: str, kaynak: str) -> str:
         )
     liste = "BEKCI_ALICILAR" if tur == "sistem" else "HAFTALIK_OZET_ALICILAR (boşsa BEKCI_ALICILAR)"
     return (
-        f"Bu adres Vercel'deki {liste} listesinde olduğu için bu e-postayı aldınız; listeden "
+        f"Bu adres Coolify'daki {liste} listesinde olduğu için bu e-postayı aldınız; listeden "
         "çıkmak için yöneticinize yazın."
     )
 
@@ -3506,22 +3506,22 @@ def _ayar_sorunu_metni(
     metin, html_metni = eposta_tasarla(
         "uyari",
         "Ayar sorunu",
-        "Vercel ayarlarında düzeltilecek bir şey var",
+        "Coolify ayarlarında düzeltilecek bir şey var",
         "Site bu ayarları okuyamadığı için yok sayıyor; bazı uyarılar ve e-postalar bu "
         "yüzden gitmeyebilir. Ayarların değerleri bu e-postaya yazılmaz.",
         [
             ("Düzeltilecek", f"{adet} madde"),
-            ("Nerede", "Vercel > Settings > Environment Variables"),
+            ("Nerede", "Coolify > dalsan-pano > Environment Variables"),
         ],
         _bildirim_nedeni("sistem", kaynak)
         + " Bu e-posta sorun sürdükçe günde en çok bir kez gelir.",
         pano_bagi(adres, "sistem", bolum="kurulum"),
         notlar=[f"{sira}. {sorun}" for sira, sorun in enumerate(sorunlar, 1)]
-        + ["Değiştirdikten sonra Vercel'de Redeploy edin."],
+        + ["Değiştirdikten sonra Coolify'da Redeploy edin."],
         dugme="Kurulum denetimini aç",
         ayar_bagi=_bildirim_ayari_bagi(adres),
     )
-    return f"Ayar sorunu: Vercel'de düzeltilecek {adet} madde", metin, html_metni
+    return f"Ayar sorunu: Coolify'da düzeltilecek {adet} madde", metin, html_metni
 
 
 def _hesap_bildirimi(kayit: object) -> dict | None:
@@ -5989,8 +5989,8 @@ class Isleyici(BaseHTTPRequestHandler):
                 503,
                 {
                     "hata": "depo",
-                    "mesaj": "Veri deposuna (Upstash Redis) ulaşılamadı. Birkaç dakika sonra "
-                    "yeniden deneyin; sürerse Vercel'de Storage bağlantısına bakın.",
+                    "mesaj": "Veri deposuna (Redis) ulaşılamadı. Birkaç dakika sonra "
+                    "yeniden deneyin; sürerse Coolify'da redis kapsayıcısına bakın.",
                 },
             )
             return
@@ -6350,7 +6350,7 @@ def _bekci_yetkisi(istek: Isleyici, ayar: Ayar) -> None:
         raise PanoHatasi(
             403,
             "bekci_anahtari_yok",
-            "Bekçi kapalı: Vercel'de CRON_SECRET ya da BEKCI_ANAHTARI "
+            "Bekçi kapalı: Coolify'da CRON_SECRET ya da BEKCI_ANAHTARI "
             f"(en az {BEKCI_ANAHTAR_EN_AZ} karakter) tanımlı değil.",
         )
     baslik = (istek.headers.get("Authorization") or "").strip()
@@ -6775,8 +6775,9 @@ def _hesap_sifre_degistir(
         raise PanoHatasi(
             400,
             "kurucu",
-            "Kurucu hesabının şifresi burada değişmez: Vercel'de Settings > Environment "
-            "Variables > PANO_SIFRESI'ni değiştirip Redeploy edin. Bütün oturumlar kapanır.",
+            "Kurucu hesabının şifresi burada değişmez: Coolify'da dalsan-pano > "
+            "Environment Variables > SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin. "
+            "Bütün oturumlar kapanır.",
         )
     # Kayıt kilidi altında oku-değiştir-yaz (docs/19 SITE-B2): bir yönetici bu
     # hesabı düşürürken kişinin kendi şifre değişikliği düşürmeyi geri almasın.
@@ -6829,8 +6830,9 @@ def _diger_cihazlardan_cik(
         raise PanoHatasi(
             400,
             "kurucu",
-            "Kurucu hesabında öbür cihazları kapatmak için Vercel'de Settings > Environment "
-            "Variables > PANO_SIFRESI'ni değiştirip Redeploy edin. Bütün oturumlar kapanır.",
+            "Kurucu hesabında öbür cihazları kapatmak için Coolify'da dalsan-pano > "
+            "Environment Variables > SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin. "
+            "Bütün oturumlar kapanır.",
         )
     with _hesap_kilidi(depo, oturum.ad):
         hesap = hesap_oku(depo, oturum.ad)
@@ -6883,7 +6885,7 @@ def _saglayici_gerekli(ayar: Ayar, oturum: Oturum) -> str:
         return saglayici
     if oturum.yetkili("hesap.yonet"):
         metin = (
-            "E-posta ayarı yok: Vercel'de RESEND_API_KEY ve EPOSTA_KIMDEN ekleyin, sonra "
+            "E-posta ayarı yok: Coolify'da RESEND_API_KEY ve EPOSTA_KIMDEN ekleyin, sonra "
             "Redeploy (README, E-posta)."
         )
     else:
@@ -6929,7 +6931,7 @@ def _deneme_gonder(
 
 KURUCU_BILDIRIM_METNI = (
     "Kurucu hesabının kaydı yok, bildirim ayarı tutulamaz: kendinize ayrı bir hesap açın "
-    "ya da adresinizi Vercel'deki BEKCI_ALICILAR listesine yazın."
+    "ya da adresinizi Coolify'daki BEKCI_ALICILAR listesine yazın."
 )
 
 
