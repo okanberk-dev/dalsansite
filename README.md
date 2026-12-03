@@ -1133,7 +1133,7 @@ Kullanılan komutlar Redis'in sıradan dize, liste ve sıralı küme komutlarıd
   ve faturası Vercel'e bağlı olabilir. Vercel projesini ya da Storage bağlantısını
   silmeden önce veritabanının Upstash'te kendi başına kalacağını doğrulayın;
   yoksa sitenin bütün verisi silinebilir.
-- **Kendi Redis'iniz (Upstash'siz) — seçilen yol (03.12.2026).** Site artık
+- **Kendi Redis'iniz (Upstash'siz): seçilen yol (03.12.2026).** Site artık
   Redis'in kendi protokolünü de konuşur (`api/_pano.py`, `RedisDepo`; yalnız
   standart kütüphane). `REDIS_URL` yazılıysa Upstash'in yerine o kullanılır;
   Vercel'de yazılı olmadığı için orada bir şey değişmez. Komutlar ve cevap
@@ -1255,6 +1255,7 @@ biriminde AOF ile her saniye diske yazılır.
 | `OTURUM_ANAHTARI` | Coolify üretir: `SERVICE_PASSWORD_64_OTURUM` |
 | `RAPOR_ANAHTARI` | Coolify üretir: `SERVICE_PASSWORD_64_RAPOR` (yeni anahtar, 03.12.2026). **Fabrika programına da aynısı yazılır** (aşağıda). Eski anahtarla sürmek isteyen bu satıra Vercel'deki değeri yazar |
 | `SITE_ADRESI` | Elle: `dalsan.nextgencraft.com` |
+| `KURUCU_GIRIS_ADI` | Elle, isteğe bağlı: kurucunun giriş adı (`nextgendalsan`). Yazılıysa `kurucu` adıyla giriş kapanır; içeride hesap yine kurucudur |
 | `UPSTASH_REDIS_REST_URL`, `_TOKEN` | Yalnız taşıma için, bir kez; taşımadan sonra silinir |
 
 Geçiş (03.12.2026): Vercel'in görebildiği Upstash veritabanlarında `dalsan:`

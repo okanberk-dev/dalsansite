@@ -26,6 +26,8 @@ services:
       # "Uzak pano anahtarı"na bunun aynısı yazılır (README "Kendi sunucuda kurulum").
       - RAPOR_ANAHTARI=${SERVICE_PASSWORD_64_RAPOR}
       - SITE_ADRESI=${SITE_ADRESI}
+      # İsteğe bağlı: kurucu "kurucu" yerine bu adla girer (boşsa "kurucu")
+      - KURUCU_GIRIS_ADI=${KURUCU_GIRIS_ADI:-}
       # Yalnız bir kez, Upstash'teki eski veriyi taşımak için (sunucu.py upstashtan-tasi)
       - UPSTASH_REDIS_REST_URL=${UPSTASH_REDIS_REST_URL:-}
       - UPSTASH_REDIS_REST_TOKEN=${UPSTASH_REDIS_REST_TOKEN:-}
