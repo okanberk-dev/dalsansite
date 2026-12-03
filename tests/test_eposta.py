@@ -141,7 +141,7 @@ def test_saglayici_secimi_ve_gonderen(monkeypatch):
 def test_pano_adresi_her_zaman_bilinir_site_adresi_once():
     """SITE_ADRESI (alan adı ya da https adresi) -> VERCEL_PROJECT_PRODUCTION_URL ->
     resmi adres. Alan adı olamayan değer yok sayılır, sıradakine geçilir."""
-    varsayilan = "https://dalsansite.vercel.app/pano"
+    varsayilan = "https://dalsan.nextgencraft.com/pano"
 
     def adres(vercel="", site_adresi=None):
         ortam = {"VERCEL_PROJECT_PRODUCTION_URL": vercel}

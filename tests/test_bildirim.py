@@ -170,7 +170,7 @@ def test_alt_yazi_kaynaga_gore_liste_ve_hesap_ayri_gider():
     gonder = Gonderici()
     _pano.bekci_isle(depo, ayar, T0 + 25 * DK, gonder)
     (liste, _, liste_metni), (hesap, _, hesap_metni) = gonder.cagrilar
-    assert liste == ("sef@ornek.com",) and "Vercel'deki BEKCI_ALICILAR" in liste_metni
+    assert liste == ("sef@ornek.com",) and "Coolify'daki BEKCI_ALICILAR" in liste_metni
     assert hesap == ("ali@ornek.com",) and "hesabınızda Sistem > Bildirimler" in hesap_metni
     ayarlar = "https://d.vercel.app/pano?bolum=bildirimler#sistem"
     for metin, html_metni in zip((liste_metni, hesap_metni), gonder.htmller, strict=True):
@@ -296,7 +296,7 @@ def test_ayar_sorunu_gunde_bir_kez_sorun_yoksa_komut_yok():
     sonuc = _pano.ayar_sorunu_isle(depo, ayar, T0, gonder)
     assert sonuc == {"gonderildi": True, "gonderilen": 1, "madde": 2}
     (alicilar, konu, metin), html_metni = gonder.cagrilar[0], gonder.htmller[0]
-    assert alicilar == ("sef@ornek.com",) and konu == "Ayar sorunu: Vercel'de düzeltilecek 2 madde"
+    assert alicilar == ("sef@ornek.com",) and konu == "Ayar sorunu: Coolify'da düzeltilecek 2 madde"
     assert "BEKCI_ALICILAR: 1 girdi" in metin and "OTURUM_ANAHTARI" in metin
     assert "#d97706" in html_metni  # turuncu şerit
     # Aynı gün yeniden: tek SET NX, gönderim yok
