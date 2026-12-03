@@ -5371,6 +5371,21 @@ textarea {
     font-size: 52px;
   }
 }
+/* Telefon (sahibinin isteği 04.12.2026: "siteyi mobil uyumlu yap"). Yukarıdaki
+   Atrium kuralları sayı şeridini her genişlikte dörtlü ve bantları hap yapıyor;
+   375 px'te dört kart 77 px'e iniyor, "İnceleme bekleyen" ve "4 / 6" kesiliyor,
+   iki satıra sarılan bandın köşesi yazıyı kırpıyor. Telefonda sayılar ikişerli,
+   bantlar yumuşak köşeli kart. */
+@media (max-width: 639.98px) {
+  .kpi,
+  .kpi.uclu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pano-bandi,
+  .site-uyarisi {
+    border-radius: 20px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .iskelet,
   .kare-durum.basari .nokta {
