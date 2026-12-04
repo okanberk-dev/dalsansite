@@ -6049,7 +6049,7 @@ textarea {
   .hesap-bagi[aria-current="page"] .bas {
     box-shadow: 0 0 0 2px var(--zemin), 0 0 0 4px var(--metin);
   }
-  .hesap-adi {
+  .hesap-bagi .hesap-adi {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -6369,7 +6369,7 @@ textarea {
   .hesap-bagi[aria-current="page"] .bas {
     box-shadow: inset 0 0 0 1px var(--metin);
   }
-  .hesap-adi {
+  .hesap-bagi .hesap-adi {
     position: static;
     display: block;
     width: 100%;
@@ -6380,14 +6380,14 @@ textarea {
     line-height: 1.2;
     text-align: center;
   }
-  .hesap-adi b {
+  .hesap-bagi .hesap-adi b {
     display: block;
     overflow: hidden;
     font-weight: inherit;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .hesap-adi small {
+  .hesap-bagi .hesap-adi small {
     display: none;
   }
 }
@@ -8395,4 +8395,74 @@ textarea {
 /* Kalıcı sakla her genişlikte inceleme düğmeleriyle aynı kenarda */
 .olay-satiri .sifreli-onay > .dugme {
   justify-self: stretch;
+}
+
+/* ======================================== 9. PİKSEL HİZASI (04.12.2026)
+   Genel bakış: A ve B sütunları aynı boyda biter (son kart uzar), C'nin iki
+   kartı aynı boy; dipler tek çizgide. */
+@media (min-width: 1024px) {
+  .patron {
+    align-items: stretch;
+  }
+  .patron-sutun[data-sutun="a"] > :last-child,
+  .patron-sutun[data-sutun="b"] > :last-child {
+    flex: 1 1 auto;
+  }
+  .patron-sutun[data-sutun="c"] {
+    align-items: stretch;
+  }
+}
+/* Müdahale: Anons kartı sağ sütunla aynı dipte biter (kısa kalan kart uzar;
+   sütunun kartları uzamaz, içerik boyunda kalır) */
+@media (min-width: 768px) {
+  .gorunum[data-gorunum="mudahale"] .izgara-ana {
+    align-items: stretch;
+  }
+  .gorunum[data-gorunum="mudahale"] .izgara-ana > .sutun {
+    align-content: start;
+  }
+}
+/* Tesisler: kartlar satırda eşit boy; rol rozeti (Ana tesis / Yalnız izleme)
+   her kartta dipte aynı çizgide */
+.tesis-izgarasi {
+  align-items: stretch;
+}
+.tesis-karti {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tesis-karti > * {
+  min-width: 0;
+}
+.tesis-karti > .rozet:last-child {
+  align-self: flex-start;
+  margin-top: auto;
+}
+/* Telefonda Yönetim kartının tetiği kart genişliğinde (parmak için geniş,
+   kenarlar kartın iç çizgisinde) */
+@media (max-width: 639.98px) {
+  .islem-karti > .dugme.noktali {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+/* Yönetim: kartlar satırda eşit boy, tetik düğmesi kartın dibinde; aynı
+   satırdaki tetikler tek çizgide (altında ek satırı olan Güncelle hariç) */
+@media (min-width: 640px) {
+  .islem-karti {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .islem-karti > * {
+    min-width: 0;
+  }
+  .islem-karti > .ikon-kutu,
+  .islem-karti > .dugme {
+    align-self: flex-start;
+  }
+  .islem-karti > .dugme.noktali {
+    margin-top: auto;
+  }
 }

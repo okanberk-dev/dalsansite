@@ -1598,7 +1598,11 @@ function panoyuBaslat() {
       { ad: "G. hafta", uzun: "Geçen hafta bugün", deger: g ? g[6] : null },
       { ad: "Ort.", uzun: "Önceki 7 gün ortalaması", deger: ort },
     ];
-    $("kiyas-baslik").textContent = "Kıyas · " + (eskiGun ? raporGunuEtiketi(eskiGun) : saatMetni(new Date(simdiMs()).toISOString()) + " itibarıyla");
+    // Başlık tek satır: "Kıyas" ve soluk zaman damgası (dar kartta bağ alta
+    // düşmesin; En çok ihlal · son 7 gün ile aynı biçim)
+    const kiyasBasligi = $("kiyas-baslik");
+    temizle(kiyasBasligi);
+    kiyasBasligi.append("Kıyas ", el("span", "grup-soluk", "· " + (eskiGun ? raporGunuEtiketi(eskiGun) : saatMetni(new Date(simdiMs()).toISOString()))));
     const enCok = Math.max(1, ...kalemler.map((k) => k.deger || 0));
     const kutu = $("kiyas-grafigi");
     kutu.classList.toggle("canlandir", !kutu.dataset.cizildi);
