@@ -1,7 +1,10 @@
 # NextGen Detector · Uzak izleme sitesi
 
 DALSAN İSG Görüntü Analiz Sistemi'nin ([okanberk-dev/DALSAN](https://github.com/okanberk-dev/DALSAN))
-Vercel'de duran sitesi. İki sayfası var:
+uzak izleme sitesi. 03.12.2026'dan beri kendi sunucumuzda çalışır: Coolify,
+`https://dalsan.nextgencraft.com` (aşağıda "Kendi sunucuda kurulum"). Eski Vercel
+projesi durduruldu; README'de Vercel'i anlatan bölümler geçmiş kurulumun
+kaydıdır. İki sayfası var:
 
 | Adres | Ne |
 |---|---|
@@ -551,15 +554,20 @@ Tesisler ekranı bunu uyarır), `TELEGRAM_BOT` ve `TELEGRAM_SOHBET` artık okunm
 
 **Kim çağırır?**
 
-- **Vercel Cron:** `vercel.json` `/api/bekci`'yi her gün bir kez, 05:00 UTC
+- **Bugün (Coolify):** Vercel Cron yoktur. Bir dış izleme servisi
+  `https://dalsan.nextgencraft.com/api/bekci` adresini 5 dakikada bir çağırır
+  (anahtar ve servis seçimi aşağıda "Dış izleme servisi"nde). Servis kurulmadıysa
+  bekçi hiç çalışmaz: "sistemden haber yok" e-postası, haftalık özet ve ayar
+  sorunu e-postası da gitmez.
+- **Vercel Cron (eski kurulum):** `vercel.json` `/api/bekci`'yi her gün bir kez, 05:00 UTC
   (08:00 Türkiye) saatinde çağırır (Hobby'de o saatin içinde herhangi bir
   dakikada). Hobby planı günde birden sık cron kabul etmez (daha sık bir
   zaman yazılırsa yayın başarısız olur); Hobby'de bu yalnız günlük bir
   denetimdir. `CRON_SECRET`'ı tanımlayın: Vercel onu her çağrıda başlıkta yollar.
   **Pro planda** `vercel.json`'daki zamanı `"*/5 * * * *"` yapın (5 dakikada bir).
-- **Dış izleme servisi (Hobby'de önerilen):** bir servis
-  `https://<projeniz>.vercel.app/api/bekci` adresini 5 dakikada bir çağırsın.
-  Başlık eklenebiliyorsa onu kullanın: `?anahtar=` adresi servisin ve Vercel'in
+- **Dış izleme servisi:** bir servis `https://<site adresi>/api/bekci`
+  adresini 5 dakikada bir çağırsın (bugün `dalsan.nextgencraft.com`).
+  Başlık eklenebiliyorsa onu kullanın: `?anahtar=` adresi servisin ve sunucunun
   günlüklerine düşebilir. `CRON_SECRET` adreste kabul edilmez.
   - **cron-job.org** başlık ekleyebilir: `Authorization: Bearer <BEKCI_ANAHTARI>`.
   - **UptimeRobot**'un ücretsiz planı başlık ekleyemez ve HEAD isteği gönderir:
@@ -700,7 +708,8 @@ bağlantısı. Programdan gelen adlar kaçışlıdır.
 
 **Bağlantılar doğrudan açılır (21.11.2026):** sitenin adresi her zaman bilinir:
 isteğe bağlı `SITE_ADRESI` (alan adı ya da `https://` adresi, ör. özel alan
-adı) -> Vercel'in `VERCEL_PROJECT_PRODUCTION_URL`'i -> `dalsansite.vercel.app`;
+adı) -> Vercel'in `VERCEL_PROJECT_PRODUCTION_URL`'i (yalnız Vercel'de) ->
+`dalsan.nextgencraft.com`;
 alan adı olamayan değer yok sayılır. Bağlantılar `/pano?...#ekran` biçimindedir:
 uyarı, program kapalı ve düzelme `#genel` (bağlantı durumu), haftalık özet
 `?hafta=2026-11-16#olaylar` (özetin haftasının arşivi; tür / kamera satırı
@@ -852,6 +861,10 @@ Eski program bu ucu hiç çağırmaz ve `birikim` göndermez: raporu bugünkü g
 işlenir. Örnekler (iki depoda birebir aynı): `tests/sozlesme/olaylar.json`.
 
 ## Vercel'e kurulum (bir kez)
+
+> **Geçmiş kurulum.** Site 03.12.2026'da Coolify'a taşındı ve Vercel projesi
+> durduruldu. Bugünkü kurulum aşağıda "Kendi sunucuda kurulum (Coolify)"dadır;
+> bu bölüm yalnız siteyi yeniden Vercel'e kurmak isteyen için kalır.
 
 1. **Projeyi açın.** [vercel.com](https://vercel.com)'a GitHub hesabıyla girin:
    **Add New → Project → `okanberk-dev/dalsansite` → Import**. Ayarlara dokunmadan
@@ -1013,7 +1026,11 @@ yoktur ve yazılmaz** (hemen aşağıda neden). İlk kurulumun adımları yukar�
 
 ### Anahtarlar (durum 29.11.2026)
 
-Site Vercel'de `dalsansite` projesidir, adresi `https://dalsansite.vercel.app`.
+> 03.12.2026'dan beri değerler Coolify'dadır (aşağıda "Kendi sunucuda kurulum").
+> Aşağıdaki tablo adları ve anlamları için geçerlidir; "Bugün Vercel'de" sütunu
+> taşımadan önceki durumdur.
+
+Site Vercel'de `dalsansite` projesiydi, adresi `https://dalsansite.vercel.app`.
 Ayarlar **Settings → Environment Variables**'tadır, yalnız Production ortamında.
 Vercel'de iki tür değer vardır: **görünür** (değer sonradan açılıp okunabilir) ve
 **Sensitive** (kaydedildikten sonra kimse göremez, yalnız yenisi yazılabilir).
@@ -1055,7 +1072,7 @@ Kurulum denetimi** kartı sayar (değerleri göstermez).
 | `EPOSTA_KIMDEN` | E-postanın göndereni (boşsa `SMTP_KIMDEN`) | Gizli değil | Aynı bölüm |
 | `SMTP_SUNUCU`, `SMTP_PORT`, `SMTP_KULLANICI`, `SMTP_KIMDEN` | Resend yerine kendi e-posta sunucunuz | Gizli değil | Bekçi bölümündeki tablo |
 | `SMTP_SIFRESI` | O e-posta sunucusunun şifresi | Gizli | Aynı tablo |
-| `SITE_ADRESI` | E-postalardaki bağlantıların açtığı adres (alan adı ya da `https://` adresi). Yoksa Vercel'in verdiği adres, o da yoksa `dalsansite.vercel.app` kullanılır | Gizli değil | E-posta bölümü, "Bağlantılar doğrudan açılır". **Taşımada yazılmalı** (aşağıda) |
+| `SITE_ADRESI` | E-postalardaki bağlantıların açtığı adres (alan adı ya da `https://` adresi). Yoksa Vercel'in verdiği adres, o da yoksa `dalsan.nextgencraft.com` kullanılır | Gizli değil | E-posta bölümü, "Bağlantılar doğrudan açılır". **Taşımada yazılmalı** (aşağıda) |
 
 **Vercel'in kendisinin verdiği üç değer.** Elle yazılmaz; kendi sunucuda yoktur.
 
@@ -1063,7 +1080,7 @@ Kurulum denetimi** kartı sayar (değerleri göstermez).
 |---|---|---|
 | `VERCEL_ENV` | Production dışındaki (önizleme) yayında komut ve hesap değişikliğini kapatır (önizleme kilidi) | Kilit çalışmaz: her kopya komut ve hesap işi kabul eder. Aynı anahtarla ve aynı Upstash'le ikinci bir deneme kopyası açmayın |
 | `VERCEL_GIT_COMMIT_SHA` | Sitenin sürümü: site güncellenince açık panolar kendini yeniler | Pano kendini yenilemez; site güncellenince açık sayfaları elle yenileyin (ya da çalıştırıcı bu değişkene 40 haneli commit'i yazar) |
-| `VERCEL_PROJECT_PRODUCTION_URL` | E-posta bağlantılarının adresi (`SITE_ADRESI` yoksa) | `SITE_ADRESI` yazılmazsa bağlantılar eski `dalsansite.vercel.app`'i açar |
+| `VERCEL_PROJECT_PRODUCTION_URL` | E-posta bağlantılarının adresi (`SITE_ADRESI` yoksa) | `SITE_ADRESI` yazılmazsa bağlantılar `dalsan.nextgencraft.com`'u açar |
 
 ### Vercel'den kendi sunucuya taşıma
 
@@ -1269,8 +1286,12 @@ Fabrika programı (yukarıda 5): **Ayarlar → Uzak izleme panosu**'nda **Site
 adresi** `https://dalsan.nextgencraft.com`, **Uzak pano anahtarı** Coolify'daki
 `SERVICE_PASSWORD_64_RAPOR` değeri; kaydedip sistemi yeniden başlatın. Anahtar
 farklıysa program "İmza tutmadı" der. Upstash veritabanı Vercel
-Marketplace'ten açıldığı için Vercel'deki bağlantıyla birlikte silinebilir: Vercel
-projesini en az bir gün sonra, yeni sitede her şey doğrulandıktan sonra kaldırın.
+Marketplace'ten açıldığı için Vercel'deki bağlantıyla birlikte silinebilir.
+
+Durum: Vercel projesi `dalsansite` durduruldu (Pause): eski adres artık panoyu
+açmaz. Projeyi tamamen silmek sahibinin kendi onayıyla, Vercel panosundan yapılır.
+Coolify'daki `UPSTASH_REDIS_REST_URL` ve `_TOKEN` taşımada kullanılmadıysa
+silinebilir. Bekçi için dış izleme servisi kurulur (yukarıda "Kim çağırır?").
 
 ### Yedek ve başka sunucuya taşıma
 
@@ -1507,7 +1528,7 @@ yenileyin.
 | Pano: "Kullanıcı adı ya da şifre yanlış" | İlk girişte ad `kurucu`, şifre `PANO_SIFRESI`; kendi hesabınızı yöneticiniz açar |
 | Pano: "Oturumunuz kapandı" | Şifreniz / rolünüz değişti, hesabınız kapatıldı, iki adımınız kapatıldı / sıfırlandı, onay şifresi 15 dakikada 5 kez yanlış girildi ya da kurucu şifresi değişti; yeniden giriş yapın |
 | Giriş: "Doğrulama kodu yanlış ya da süresi geçti" | Telefonun tarih ve saatinde "otomatik ayarla"yı açın; aynı kod ikinci kez geçmez, uygulamadaki yeni kodu bekleyin |
-| Telefon kayboldu, kod üretilemiyor | Yönetici Kullanıcılar → hesabın **⋯** menüsü → **2 adımı sıfırla** (yöneticininkini kurucu); kurucuda Vercel'de `PANO_SIFRESI`'ni değiştirip Redeploy |
+| Telefon kayboldu, kod üretilemiyor | Yönetici Kullanıcılar → hesabın **⋯** menüsü → **2 adımı sıfırla** (yöneticininkini kurucu); kurucuda Coolify'da `PANO_SIFRESI`'ni (`SERVICE_PASSWORD_PANO`) değiştirip Redeploy |
 | Tesisler: "Aynı tesis kimliği iki bilgisayardan geliyor" | Bir `.env` öbür bilgisayara kopyalanmış: bilgisayarlardan birinde `UZAK_PANO_TESIS_ID`'yi değiştirip programı yeniden başlatın; uyarı yaklaşık bir saatte kalkar |
 | Pano: "ÖNİZLEME - fabrikaya komut ve hesap değişikliği gönderilmez" | Önizleme (Preview) adresindesiniz; Vercel'in ana (Production) adresini açın |
 | Yönetim: düğme pasif, "Fabrika programı bu işi bilmiyor" | Fabrika programı eski; güncellendiğinde Yönetim işleri açılır (ilk güncelleme fabrikada elle yapılır) |
@@ -1515,8 +1536,8 @@ yenileyin.
 | Program: "İmza tutmadı" | Programdaki anahtar ile `RAPOR_ANAHTARI` aynı değil |
 | Program: "saati yaklaşık ... saniye geri" | Fabrika bilgisayarının tarih ve saatinde "otomatik ayarla"yı açın |
 | Program: "beklenmeyen bir cevap verdi (HTTP 401)" | Önizleme adresi yazılmış; Vercel'in ana (Production) adresini yazın |
-| Program: "Siteye ulaşılamadı" | İnternet yok ya da şirket güvenlik duvarı `vercel.app` adreslerini engelliyor |
-| Pano: "Veri deposuna ulaşılamadı" | Storage sekmesinde Upstash bağlantısını kontrol edin; Vercel → Logs |
+| Program: "Siteye ulaşılamadı" | İnternet yok ya da şirket güvenlik duvarı `dalsan.nextgencraft.com`'u engelliyor |
+| Pano: "Veri deposuna ulaşılamadı" | Coolify'da `dalsan-pano`'nun `redis` kapsayıcısı çalışıyor mu bakın; günlükler uygulamanın **Logs** sekmesinde |
 | Pano: "Siteden beklenmeyen bir cevap geldi" | Bağlı olunan ağ (otel, misafir Wi-Fi) önce kendi giriş sayfasını gösteriyor; o sayfada oturum açın ya da mobil veriye geçin |
 | Kameralar: "Fabrika programı anlık görüntü göndermiyor" | Programın uzak pano bağlantısı eski; güncellenince kameralar görüntüsüyle çıkar |
 | Kameralar: "Görüntü beklemede" | Ekrana 10 dakikadır dokunulmadı; Sürdür'e basın |
