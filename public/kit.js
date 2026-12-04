@@ -83,7 +83,10 @@
     // sessizce çevirmesin, tarayıcının kendi Ctrl+B'si de çalışsın
     if (!window.matchMedia("(min-width: 1024px)").matches) return;
     olay.preventDefault();
-    kenar("degistir");
+    const yeni = kenar("degistir");
+    // Ekran okuyucuya duyur (pano.html #duyuru, role="status")
+    const duyuru = document.getElementById("duyuru");
+    if (duyuru) duyuru.textContent = yeni === "genis" ? "Geniş menü" : "Dar menü";
   });
   // Başka sekmede değişince bu sekme de değişir
   window.addEventListener("storage", function (olay) {

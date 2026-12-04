@@ -9626,17 +9626,25 @@ textarea {
      ızgarası), ad Caption 12/16, normal ağırlık;
    - üstüne gelince: yumuşak ton zemin, yazı koyulaşır (Behance Hover);
    - seçili: panonun öbür seçili öğeleri gibi DOLGULU (--panel, hover'dan bir
-     kat güçlü), simge vurgu rengini alır, ad yarı kalın (Regular -> Medium);
+     kat güçlü), simge vurgu rengini alır, ad yarı kalın (Regular -> Medium),
+     kartın sağ kenarında 3 px seçim çubuğu (Behance'in imzası);
    - sayaç: dolu hap; rayda küçük (16), geniş menüde normal (20);
    - alt bölüm (durum, Yenile, kişi, Çıkış) araçtır: menüden bir kademe küçük. */
 @media (min-width: 1024px) {
   :root[data-kit="yumusak"] .kenar {
     border: 0;
     border-radius: var(--kit-kose-2);
-    background: var(--yuzey);
+    /* Kaydırma ipucu: çubuk gizli; yalnız taşma varken üstte ya da altta ince
+       gölge (local katmanlar içerikle kayar, scroll katmanlar sabit kalır) */
+    background:
+      linear-gradient(var(--yuzey) 30%, transparent) center top / 100% 24px no-repeat local,
+      linear-gradient(transparent, var(--yuzey) 70%) center bottom / 100% 24px no-repeat local,
+      radial-gradient(farthest-side at 50% 0, var(--cizgi-guclu), transparent) center top / 100% 8px no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, var(--cizgi-guclu), transparent) center bottom / 100% 8px no-repeat scroll,
+      var(--yuzey);
     box-shadow: var(--kit-golge-3);
-    /* Sığmazsa kaydırılabildiği görünsün (gizli çubuk alttakileri saklıyordu) */
-    scrollbar-width: thin;
+    /* Klavyeyle en alttaki öğeye gelince odak halkası kenara yapışıp kesilmesin */
+    scroll-padding-block: var(--kit-b2);
   }
   :root[data-kit="yumusak"] .logo-satiri { border-radius: var(--kit-kose-1); }
   :root[data-kit="yumusak"] .menu-ogesi,
@@ -9659,11 +9667,15 @@ textarea {
     height: var(--kit-simge-m);
     stroke-width: var(--kit-simge-cizgi);
   }
-  :root[data-kit="yumusak"] .menu-ogesi:hover,
-  :root[data-kit="yumusak"] .hesap-bagi:hover,
-  :root[data-kit="yumusak"] .kenar-alt .ikon-dugme:hover {
-    background: var(--hover);
-    color: var(--metin);
+  /* Üstüne gelme zemini yalnız fare gibi hover'ı olan aygıtta (dokunuşta
+     takılı kalmasın); seçili kuraldan önce kalır */
+  @media (hover: hover) {
+    :root[data-kit="yumusak"] .menu-ogesi:hover,
+    :root[data-kit="yumusak"] .hesap-bagi:hover,
+    :root[data-kit="yumusak"] .kenar-alt .ikon-dugme:hover {
+      background: var(--hover);
+      color: var(--metin);
+    }
   }
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"],
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"]:hover,
@@ -9675,6 +9687,19 @@ textarea {
   }
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"] .simge {
     color: var(--marka-vurgu);
+  }
+  /* Kartın sağ kenarındaki 3 px seçim çubuğu (Behance'in imzası): kartın iç
+     payı kadar dışarıda, tam kenara yaslanır (rayda 9, genişte 12) */
+  :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -9px;
+    width: var(--kit-cizgi-3);
+    height: 28px;
+    border-radius: 3px 0 0 3px;
+    background: var(--marka-vurgu);
+    transform: translateY(-50%);
   }
   /* Dolgulu satırda rozetin halkası dolgunun tonunda (beyaz hale kalmasın) */
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"] .sayac {
@@ -9847,6 +9872,7 @@ textarea {
     text-align: left;
     white-space: nowrap;
   }
+  :root[data-kit="yumusak"][data-kenar="genis"] .menu-ogesi[aria-current="page"]::after { right: calc(-1 * var(--kit-b3)); }
   /* Satırın sonunda normal rozet (Badge 20, Caption 12) */
   :root[data-kit="yumusak"][data-kenar="genis"] .menu-ogesi .sayac {
     position: static;
@@ -9884,17 +9910,18 @@ textarea {
     margin-left: auto;
     color: var(--metin-3);
   }
-  /* Kişi (tasarım sistemi Persona): yuvarlak avatar 32, yanında ad ve rol iki
-     satır; kutu yok (giriş kutusuna benzemesin), üstüne gelince ton zemin */
+  /* Kişi (tasarım sistemi Persona): yuvarlak avatar 40, yanında ad ve rol iki
+     satır; kutu yok (giriş kutusuna benzemesin), üstüne gelince ton zemin.
+     Avatar logoyla aynı sütunda, ad ürün adıyla aynı hizada */
   :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi {
-    min-height: var(--kit-b8);
-    padding: var(--kit-b1) var(--kit-b2) var(--kit-b1) 6px;
+    min-height: var(--kit-b9);
+    padding: var(--kit-b2);
   }
   :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi .bas {
     flex: none;
-    width: 32px;
-    height: 32px;
-    font-size: var(--kit-g3);
+    width: 40px;
+    height: 40px;
+    font-size: var(--kit-g2);
   }
   :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi .hesap-adi {
     display: grid;
@@ -11099,7 +11126,8 @@ textarea {
   :root[data-kit="yumusak"] .hata-kutusu,
   :root[data-kit="yumusak"] .oturum-bandi,
   :root[data-kit="yumusak"] .bildirim { border: 1px solid CanvasText; }
-    :root[data-kit="yumusak"] .pano-bandi:not(.demo-bandi)::before,
+  :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"]::after { background: Highlight; }
+  :root[data-kit="yumusak"] .pano-bandi:not(.demo-bandi)::before,
   :root[data-kit="yumusak"] .site-uyarisi::before,
   :root[data-kit="yumusak"] .alan-hatasi:not(:empty)::before { background: CanvasText; }
   :root[data-kit="yumusak"] .segment.sekmeler button[aria-selected="true"],
