@@ -3605,6 +3605,7 @@ function panoyuBaslat() {
     const imza = [ikon, sinif, baslik, alt, adim, ton].join("\n");
     if (kart.dataset.imza === imza) return;
     kart.dataset.imza = imza;
+    kart.dataset.ton = ton || "suruyor"; // kartın rengi (pano.css, AsilPOS bildirim dili)
 
     const kutu = ikonKutu(ikon, SINIF_TONU[sinif] || "");
     if (suruyor) kutu.firstChild.classList.add("donus");

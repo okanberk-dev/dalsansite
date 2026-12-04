@@ -5727,6 +5727,276 @@ textarea {
   }
 }
 
+/* ===================================== BİLDİRİM DİLİ: AsilPOS (04.12.2026)
+   Sahibinin isteği: "uyarı bildirimlerini vs her şeyde asil pos site deposuna
+   bak, öyle yap birebir". AsilPOS sitesinin kalıpları (asilpos-site, yalnız
+   değerler alındı):
+   - rozet: PhoneAssistant .badge (hap, eş aralıklı 12 px, 8 px kare LED nokta,
+     noktanın kendi renginde 10 px ışığı) ve Dock .row-badge (1 px renkli çerçeve);
+   - uyarı bandı: vurgulu kart (köşe 24, 1 px çerçeve rengin %35'i, sağ üst
+     köşeden rengin %9'u kadar yuvarlak ışık) ve 32-44 px dolu daire simge;
+     eylem: turuncu hap düğme (iç üst ışık + turuncu alt gölge, 40 px);
+   - komut bildirimi: gece panel (.panel.theme-dark: mürekkep zemin, saç çizgisi
+     çerçeve, köşe 20, yumuşak panel gölgesi; ad 500, eş aralıklı soluk üst
+     bilgi, turuncu dolu daire simge); ilerleme LED şeridi gibi yanar;
+   - ince bantlar ve hata kutusu: rozetin büyüğü (LED nokta + renkli çerçeve).
+   Renkler panonun kendi anlamsal belirteçleridir (iki temada da tanımlı). */
+
+/* Rozet: hap + kare LED nokta + rengin kendi ışığı + 1 px renkli çerçeve */
+.rozet {
+  --rozet-isik: var(--notr-nokta);
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rozet-isik) 30%, transparent);
+  font-family: var(--es-aralikli);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.rozet .nokta {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--rozet-isik);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--rozet-isik) 70%, transparent);
+}
+.rozet.basari {
+  --rozet-isik: var(--basari-nokta);
+}
+.rozet.uyari {
+  --rozet-isik: var(--uyari-nokta);
+}
+.rozet.tehlike {
+  --rozet-isik: var(--tehlike-nokta);
+}
+.rozet.bilgi {
+  --rozet-isik: var(--bilgi-nokta);
+}
+.rozet.mor {
+  --rozet-isik: var(--mor-nokta);
+}
+.rozet.kritik {
+  --rozet-isik: #ffffff;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--tehlike-nokta) 80%, transparent);
+}
+
+/* Uyarı bandı: vurgulu kart, köşe ışığı, dolu daire, turuncu hap eylem */
+.uyari-bandi {
+  --bant-ton: var(--notr-nokta);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background-color: var(--yuzey);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bant-ton) 22%, var(--cizgi));
+}
+.uyari-bandi::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--bant-ton) 9%, transparent), transparent 70%);
+}
+.uyari-bandi.tehlike {
+  --bant-ton: var(--tehlike-nokta);
+  background-color: var(--yuzey);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bant-ton) 35%, var(--cizgi));
+}
+.uyari-bandi.turuncu {
+  --bant-ton: var(--uyari-nokta);
+  background-color: var(--yuzey);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bant-ton) 35%, var(--cizgi));
+}
+.uyari-diski {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+}
+.uyari-bandi.tehlike .uyari-diski,
+.uyari-bandi.turuncu .uyari-diski {
+  background: var(--bant-ton);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--bant-ton) 14%, transparent),
+    0 0 20px color-mix(in srgb, var(--bant-ton) 45%, transparent);
+}
+.uyari-govde h2 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.uyari-eylemi,
+.uyari-bandi.turuncu .uyari-eylemi,
+.uyari-bandi.turuncu .uyari-eylemi:hover {
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px 0 16px;
+  border-radius: 999px;
+  background: var(--marka-vurgu);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 12px 24px -16px color-mix(in srgb, var(--marka-vurgu) 64%, transparent);
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease-out,
+    scale 0.2s ease-out;
+}
+.uyari-eylemi:hover,
+.uyari-bandi.turuncu .uyari-eylemi:hover {
+  background: var(--birincil-metin);
+  color: #ffffff;
+}
+.uyari-eylemi:active {
+  scale: 0.97;
+}
+
+/* İnce bantlar (kurucu, şifre, birikim, site uyarısı): büyük rozet */
+.pano-bandi:not(.demo-bandi),
+.site-uyarisi {
+  --bant-ton: var(--uyari-nokta);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bant-ton) 28%, transparent);
+}
+.pano-bandi:not(.demo-bandi)::before,
+.site-uyarisi::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 2px;
+  background: var(--bant-ton);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bant-ton) 70%, transparent);
+  vertical-align: 1px;
+}
+.kurucu-bandi,
+.onizleme-bandi {
+  --bant-ton: var(--mor-nokta);
+}
+.birikim-bandi {
+  --bant-ton: var(--bilgi-nokta);
+}
+
+/* Giriş ekranı: hata kutusu ve "oturum düştü" bandı aynı aileden */
+.hata-kutusu {
+  border: 0;
+  border-radius: 16px;
+  background: var(--tehlike-acik);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tehlike-nokta) 30%, transparent);
+  color: var(--tehlike);
+}
+.oturum-bandi {
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--uyari-nokta) 30%, transparent);
+}
+
+/* Komut bildirimi: gece panel. İki temada da koyu (AsilPOS'un .theme-dark paneli). */
+.bildirim {
+  --panel-zemin: #0d1012;
+  --panel-cizgi: rgba(170, 200, 185, 0.13);
+  --panel-metin: #eef0ec;
+  --panel-soluk: #9aa59f;
+  --bildirim-ton: var(--marka-vurgu);
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--panel-cizgi);
+  border-radius: 20px;
+  background: var(--panel-zemin);
+  color: var(--panel-metin);
+  box-shadow:
+    0 32px 88px -24px rgba(5, 6, 7, 0.4),
+    0 8px 24px rgba(5, 6, 7, 0.12);
+}
+:root[data-tema="koyu"] .bildirim {
+  --panel-zemin: #050607;
+  box-shadow:
+    0 32px 88px -24px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.bildirim[data-ton="basari"] {
+  --bildirim-ton: #3ee08a;
+}
+.bildirim[data-ton="tehlike"] {
+  --bildirim-ton: #ff4d6d;
+}
+.bildirim[data-ton="notr"] {
+  --bildirim-ton: var(--panel-soluk);
+}
+.bildirim .ikon-kutu,
+.bildirim .ikon-kutu.gul,
+.bildirim .ikon-kutu.bal,
+.bildirim .ikon-kutu.yesil,
+.bildirim .ikon-kutu.mavi,
+.bildirim .ikon-kutu.koyu {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--bildirim-ton);
+  color: #ffffff;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--bildirim-ton) 40%, transparent);
+}
+.bildirim[data-ton="basari"] .ikon-kutu {
+  color: #0d1012;
+}
+.bildirim .ikon-kutu .simge {
+  width: 16px;
+  height: 16px;
+}
+.bildirim-govde b {
+  color: var(--panel-metin);
+  font-weight: 500;
+}
+.bildirim-govde > span {
+  color: var(--panel-soluk);
+  font-family: var(--es-aralikli);
+  font-size: 12px;
+}
+.bildirim .adimlar-cizgisi {
+  gap: 6px;
+  margin-top: 8px;
+}
+.bildirim .adimlar-cizgisi i {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(238, 240, 236, 0.1);
+}
+.bildirim .adimlar-cizgisi i.gecti,
+.bildirim .adimlar-cizgisi.basari i,
+.bildirim .adimlar-cizgisi.tehlike i,
+.bildirim .adimlar-cizgisi.notr i {
+  background: var(--bildirim-ton);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--bildirim-ton) 64%, transparent);
+}
+.bildirim .ikon-dugme {
+  color: var(--panel-soluk);
+}
+.bildirim .ikon-dugme:hover {
+  background: rgba(238, 240, 236, 0.08);
+  color: var(--panel-metin);
+}
+.bildirim-fazla {
+  border: 1px solid rgba(170, 200, 185, 0.13);
+  background: #0d1012;
+  color: #eef0ec;
+  font-family: var(--es-aralikli);
+  font-size: 11.5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bildirim[data-ton="suruyor"] .adimlar-cizgisi i.gecti {
+    animation: led-nefes 1.6s ease-in-out infinite;
+  }
+}
+@keyframes led-nefes {
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 2px color-mix(in srgb, var(--bildirim-ton) 40%, transparent);
+  }
+}
+
 /* Yazdırma: menüler ve yüzen öğeler çıkar, kartlar bölünmez, grafik renkleri kalır */
 @media print {
   .kenar,

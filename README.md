@@ -1463,7 +1463,7 @@ dosyaları hiç değişmediği için bir yıl önbellekte kalır (`vercel.json`)
   paylaşım ve Unix yolları "(adres)" / "(dosya yolu)" olur. Görüntü yalnız kendi imzalı adresinden gelir:
   base64 sıkı çözülür, boyut sınırı aşılmaz, JPEG olmayan içerik reddedilir.
   Panoya `image/jpeg` ve `nosniff` ile, yalnız oturumla verilir.
-- **Oturum:** Çerez (v2) `HttpOnly`, `Secure`, `SameSite=Strict`, 12 saat;
+- **Oturum:** Çerez (v2) `HttpOnly`, `Secure`, `SameSite=Strict`, 30 gün (çıkış ve "Diğer cihazlardan çık" anında kapatır);
   imzası `PANO_SIFRESI` ve `RAPOR_ANAHTARI`'ndan (tanımlıysa `OTURUM_ANAHTARI`'ndan
   da) türer, bu yüzden kurucu şifresi değişince bütün oturumlar düşer. Rol, hesap kimliği ve oturum sürümü her
   istekte kayıtla karşılaştırılır: rolü düşürülen, kapatılan ya da silinen

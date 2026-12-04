@@ -71,7 +71,10 @@ GIRIS_EN_BUYUK_BAYT = 4 * 1024
 
 SIFRE_EN_AZ = 10
 ANAHTAR_EN_AZ = 32
-OTURUM_SURESI_SN = 12 * 3600
+# Oturum 30 gün açık kalır (sahibin isteği 04.12.2026: pano her gün şifre sormasın). Çıkış,
+# "Diğer cihazlardan çık", şifre ya da rol değişikliği oturumu yine anında kapatır; ağır işler
+# her seferinde onay şifresi ister.
+OTURUM_SURESI_SN = 30 * 24 * 3600
 CEREZ_ADI = "pano_oturum"
 
 # Kaba kuvvet koruması: bir adresten 5 yanlış denemede o adres 5 dakika

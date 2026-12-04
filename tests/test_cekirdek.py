@@ -300,6 +300,16 @@ def test_kurucu_cerezi_dogrulanir_suresi_dolunca_kapanir():
     assert hata.value.hata == "oturum_kapandi"
 
 
+def test_oturum_otuz_gun_acik_kalir():
+    """Pano her gün şifre sormasın (04.12.2026): oturum 29. günde hâlâ açık, çerez 30 gün."""
+    ayar = _ayar()
+    depo = _pano.BellekDepo()
+    assert _pano.OTURUM_SURESI_SN == 30 * 24 * 3600
+    deger = _pano.cerez_uret(ayar, "kurucu", "kurucu", 0, 1_800_000_000)
+    assert _pano.oturum_coz(depo, ayar, deger, 1_800_000_000 + 29 * 24 * 3600).kurucu
+    assert "Max-Age=2592000;" in _pano.cerez_basligi(deger, _pano.OTURUM_SURESI_SN)
+
+
 def test_sahte_bozuk_ve_eski_bicimli_cerez_gecersiz():
     ayar = _ayar()
     depo = _pano.BellekDepo()
