@@ -159,13 +159,7 @@ def test_iki_is_tablolarin_sonuna_eklenir():
         assert _pano.KOMUT_EN_AZ_ROL[tur] == "yonetici"
         assert tur not in _pano.AGIR_TURLERI
     # Onay şifresi yalnız açmada: kapatmak güvenli yöndür
-    assert _pano.ONAYLI_TURLER == (
-        *_pano.AGIR_TURLERI,
-        "olay_dondur",
-        "kamera_yeniden_bagla",
-        "yedek_al",
-        "uzak_masaustu_ac",
-    )
+    assert _pano.ONAYLI_TURLER == (*_pano.AGIR_TURLERI, "yedek_al", "uzak_masaustu_ac")
     assert "uzak_masaustu_kapat" not in _pano.ONAYLI_TURLER
 
 
@@ -882,10 +876,7 @@ def _kart():
 
 def test_pano_js_listeleri_ve_etiketler():
     assert _js_dizisi(PANO_JS, "YONETIM_TURLERI") == list(_pano.YONETIM_TURLERI)
-    assert (
-        'const ONAYLI_TURLER = AGIR_TURLERI.concat(["olay_dondur", "kamera_yeniden_bagla", '
-        '"yedek_al", "uzak_masaustu_ac"]);' in PANO_JS
-    )
+    assert 'const ONAYLI_TURLER = AGIR_TURLERI.concat(["yedek_al", "uzak_masaustu_ac"]);' in PANO_JS
     assert _js_tablosu("KOMUT_IKONU")["uzak_masaustu_ac"] == "i-masaustu"
     assert _js_tablosu("KOMUT_IKONU")["uzak_masaustu_kapat"] == "i-masaustu"
     etiket = _js_tablosu("ILETILDI_ETIKETI")
@@ -1159,10 +1150,7 @@ def _demo(govde):
 @pytest.mark.skipif(NODE_YOK, reason="node yok")
 def test_demo_listeleri_sunucununki():
     assert _js_dizisi(DEMO_JS, "YONETIM") == list(_pano.YONETIM_TURLERI)
-    assert (
-        'const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al", '
-        '"uzak_masaustu_ac"]);' in DEMO_JS
-    )
+    assert 'const ONAYLI = AGIR.concat(["yedek_al", "uzak_masaustu_ac"]);' in DEMO_JS
     rapor = _demo('return (await istek("/api/durum?yonetim=1")).veri.rapor;')
     assert rapor["yonetim"]["isler"] == list(_pano.YONETIM_TURLERI)
     # Demo raporu süzgeçten değişmeden geçer: kart ve anahtar uyarısı demoda görünür

@@ -158,7 +158,7 @@ def test_icerik_gecen_haftanin_sayilari_foto_ve_ayrinti_yok():
     # Tür ölçümsüz başlıktır; en çok olan önce, eşitse alfabe sırası
     assert "En sık türler:\n  Araç-yaya yakınlığı: 2\n  Baret yok: 2\n" in metin
     assert "  Rampa: 2\n" in metin
-    assert "  Bekliyor: 2\n  İncelendi: 1\n  Yanlış alarm: 1\n" in metin
+    assert "  Bekliyor: 2\n  Doğru alarm: 1\n  Yanlış alarm: 1\n" in metin
     assert "Kasım 2026 çalışma oranı: %99,6 (kameralar %98,9; 530 saat ölçüldü)." in metin
     assert "Bağlantı şu an canlı" in metin
     # HTML: aynı sayılar, değerler kaçışlı; fotoğraf, ayrıntı ve sır yok

@@ -3563,8 +3563,8 @@ a:hover {
   color: var(--metin-3);
   font-size: 12px;
 }
-/* Kalıcı sakla ve Yeniden bağla (G70): düğme içeriği kadar, onay formu tam genişlik */
-.sifreli-onay > .dugme {
+/* Kalıcı sakla ve Yeniden bağla (G70): tek düğmelik eylem, düğme içeriği kadar */
+.tek-eylem > .dugme {
   justify-self: start;
 }
 /* İnceleme modu bandı: bekleyen ihlal varken listenin üstünde (operatör+) */
@@ -8276,7 +8276,7 @@ textarea {
   .olay-satiri .incele-kutusu {
     max-width: none;
   }
-  .olay-satiri .sifreli-onay > .dugme {
+  .olay-satiri .tek-eylem > .dugme {
     justify-self: stretch;
   }
   .olay-alti {
@@ -8406,7 +8406,7 @@ textarea {
   }
 }
 /* Kalıcı sakla her genişlikte inceleme düğmeleriyle aynı kenarda */
-.olay-satiri .sifreli-onay > .dugme {
+.olay-satiri .tek-eylem > .dugme {
   justify-self: stretch;
 }
 

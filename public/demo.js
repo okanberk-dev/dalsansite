@@ -58,7 +58,7 @@
     "ekran.mudahale": "Müdahale ekranını görme",
     "komut.anons": "Hazır anons çaldırma",
     "komut.ses_dene": "Hoparlör denemesi",
-    "komut.olay_incele": "Olayı İncelendi / Yanlış alarm işaretleme",
+    "komut.olay_incele": "Olayı Doğru alarm / Yanlış alarm işaretleme",
     "komut.olay_dondur": "Olayı kalıcı saklamaya alma",
     "veri.bilgisayar": "Bilgisayarın IP adresi, adı ve fabrika adresi",
     "ekran.yonetim": "Yönetim ekranını görme",
@@ -432,12 +432,12 @@
   );
   komutEkle(
     "olay_incele",
-    "İnceleme: “Baret yok” · Üretim Hattı 2 · Üretim → İncelendi",
+    "İnceleme: “Baret yok” · Üretim Hattı 2 · Üretim → Doğru alarm",
     "vardiya.amiri",
     "operator",
     44,
     "yapildi",
-    "Olay 4816 incelendi olarak işaretlendi.",
+    "Olay 4816 doğru alarm olarak işaretlendi.",
   );
   komutEkle(
     "ses_dene",
@@ -499,9 +499,9 @@
     "uzak_masaustu_kapat",
   ];
   const MUDAHALE = ["anons", "ses_dene", "olay_incele", "olay_dondur"];
-  // Onay şifresi isteyenler (sunucunun ONAYLI_TURLER'i): ağır işler, G70'in üç işi ve
-  // uzak masaüstünü açma (G77)
-  const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al", "uzak_masaustu_ac"]);
+  // Onay şifresi isteyenler (sunucunun ONAYLI_TURLER'i): Yönetim ekranındaki ağır
+  // işler, yedek alma ve uzak masaüstünü açma (G77)
+  const ONAYLI = AGIR.concat(["yedek_al", "uzak_masaustu_ac"]);
 
   /* Uzak masaüstü (G77, api/_pano.py ve DALSAN docs/19 §4.12): açılınca fabrika
      RustDesk kimliğini ve o seferlik şifreyi verir; site şifreyi yalnız açan
@@ -720,7 +720,7 @@
     "vardiya.amiri",
     "operator",
     "komut",
-    "İnceleme: “Baret yok” · Üretim Hattı 2 · Üretim → İncelendi",
+    "İnceleme: “Baret yok” · Üretim Hattı 2 · Üretim → Doğru alarm",
     "tamam",
   );
   kayitYaz(ACILIS - 48 * DK, "vardiya.amiri", "operator", "giris", "", "tamam");
@@ -1024,7 +1024,7 @@
   const ARSIV_GUN = 90;
   const ARSIV_SAYFA = 25;
   const ARSIV_DONEMLERI = { bugun: 1, 7: 7, 30: 30, 90: 90 };
-  const ARSIV_DURUM_ADLARI = { new: "Bekliyor", reviewed: "İncelendi", false_alarm: "Yanlış alarm" };
+  const ARSIV_DURUM_ADLARI = { new: "Bekliyor", reviewed: "Doğru alarm", false_alarm: "Yanlış alarm" };
   const ARSIV_IHLALLERI = [
     ["Baret yok", "high", 5],
     ["Yelek yok", "medium", 4],
@@ -1501,7 +1501,7 @@
           "Bu olay fabrikada zaten incelenmiş; sayfayı yenileyin.",
         );
       const karar = govde.karar === "false_alarm" ? "false_alarm" : "reviewed";
-      const kararAdi = karar === "reviewed" ? "İncelendi" : "Yanlış alarm";
+      const kararAdi = karar === "reviewed" ? "Doğru alarm" : "Yanlış alarm";
       k = komutKaydet(
         simdi,
         tur,

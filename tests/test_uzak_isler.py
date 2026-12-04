@@ -138,10 +138,13 @@ def test_roller_ve_is_listeleri():
         "uzak_masaustu_ac",
         "uzak_masaustu_kapat",
     )
-    # Ağır işler değişmez; onay şifresi isteyenler ağır işler + üç iş (+ G77'de
-    # uzak masaüstünü açma)
+    # Ağır işler değişmez; onay şifresi yalnız Yönetim ekranındakilerde: ağır işler,
+    # yedek alma ve uzak masaüstünü açma (04.12.2026: kalıcı saklama ve kamerayı
+    # yeniden bağlama şifresiz)
     assert _pano.AGIR_TURLERI == ("yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat")
-    assert _pano.ONAYLI_TURLER == (*_pano.AGIR_TURLERI, *YENI_ISLER, "uzak_masaustu_ac")
+    assert _pano.ONAYLI_TURLER == (*_pano.AGIR_TURLERI, "yedek_al", "uzak_masaustu_ac")
+    assert "olay_dondur" not in _pano.ONAYLI_TURLER
+    assert "kamera_yeniden_bagla" not in _pano.ONAYLI_TURLER
 
 
 def test_agir_olmayan_her_tur_bir_sinir_grubunda():
@@ -481,18 +484,19 @@ def _fabrika_yoklar(site):  # noqa: F811
     return json.loads(cevap)["komutlar"]
 
 
-def test_uc_is_onay_sifresi_ister_ve_fabrikaya_gider(site):  # noqa: F811
+def test_izleme_isleri_sifresiz_yedek_onay_sifresi_ister_ve_fabrikaya_gider(site):  # noqa: F811
+    """04.12.2026 (sahibinin kararı): giriş yapmış hesap olayı kalıcı saklar ve
+    kamerayı yeniden bağlar, şifre sorulmaz. Yönetim ekranındaki yedek alma
+    onay şifresini ister: şifresiz ve yanlış şifreli istek kuyruğa girmez."""
     cerez = _kurucu(site)
     assert _rapor_gonder(site, _tam_rapor())[0] == 200
-    # Şifresiz ve yanlış şifreli istek (yanlış onay kilit sayacına girer: 15
-    # dakikada 5'te oturum düşer; burada 4 deneme)
-    denemeler = [*ISTEKLER, {**ISTEKLER[0], "sifre": "yanlis"}]
-    for istek in denemeler:
+    yedek = ISTEKLER[2]
+    for istek in (yedek, {**yedek, "sifre": "yanlis"}):
         kod, _, govde = _post(site, "/api/mudahale", istek, cerez, site)
         assert kod == 400 and json.loads(govde)["hata"] == "onay_sifresi", (istek, govde)
-    assert _fabrika_yoklar(site) == []  # şifresiz istek kuyruğa girmedi
-    for istek in ISTEKLER:
-        kod, _, govde = _post(site, "/api/mudahale", {**istek, "sifre": SIFRE}, cerez, site)
+    assert _fabrika_yoklar(site) == []  # şifresiz yedek kuyruğa girmedi
+    for istek in (ISTEKLER[0], ISTEKLER[1], {**yedek, "sifre": SIFRE}):
+        kod, _, govde = _post(site, "/api/mudahale", istek, cerez, site)
         assert kod == 200, (istek, govde)
         assert json.loads(govde)["komut"]["tur"] == istek["tur"]
     komutlar = {k["tur"]: k for k in _fabrika_yoklar(site)}
@@ -561,9 +565,10 @@ def test_eski_rapor_bugunku_gibi(site):  # noqa: F811
 
 
 # =================================================================== ekranlar
-# Olaylar: satırda ve fotoğraf penceresinde "Kalıcı sakla" (şifreli satır içi
-# onay); Kameralar: kutuya dokununca açılan pencerede "Yeniden bağla"; Yönetim:
-# "Yedek al" kartı. Eski program işi bildirmezse denetim çıkmaz ya da kapalıdır.
+# Olaylar: satırda ve fotoğraf penceresinde "Kalıcı sakla" (karardan sonra, çift
+# dokunuşla, şifresiz); Kameralar: kutuya dokununca açılan pencerede "Yeniden
+# bağla" (çift dokunuşla, şifresiz); Yönetim: "Yedek al" kartı (onay şifresi).
+# Eski program işi bildirmezse denetim çıkmaz ya da kapalıdır.
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 PANO_HTML = (PUBLIC / "pano.html").read_text(encoding="utf-8")
@@ -571,15 +576,6 @@ PANO_JS = (PUBLIC / "pano.js").read_text(encoding="utf-8")
 DEMO_JS_YOLU = PUBLIC / "demo.js"
 DEMO_JS = DEMO_JS_YOLU.read_text(encoding="utf-8")
 NODE_YOK = shutil.which("node") is None
-SAKLA_NOTU = (
-    "Olay, kanıt fotoğrafı ve uyarı kaydı saklama süresi dolsa da fabrikada silinmez. "
-    "Kaldırmak yalnız fabrikadaki ekrandan yapılır. Kalıcı saklamadaki olay siteden "
-    "İncelendi işaretlenemez; önce işaretleyin."
-)
-KAMERA_NOTU = (
-    "Kameranın görüntü bağlantısı kapatılıp hemen yeniden açılır; kamera ayarına "
-    "dokunulmaz. Birkaç saniye görüntü gelmeyebilir."
-)
 YEDEK_METNI = (
     "Veritabanının anlık kopyası fabrikadaki bilgisayarda alınır ve doğrulanır; kanıt "
     "fotoğrafları dahil değildir. Siteden alınan son 3 yedek tutulur. Kameralar "
@@ -612,11 +608,8 @@ def test_pano_js_is_listeleri_arka_ucun_aynisi():
     assert _js_dizisi(PANO_JS, "MUDAHALE_TURLERI") == list(_pano.MUDAHALE_ISLERI)
     assert _js_dizisi(PANO_JS, "YONETIM_TURLERI") == list(_pano.YONETIM_TURLERI)
     assert _js_dizisi(PANO_JS, "AGIR_TURLERI") == list(_pano.AGIR_TURLERI)
-    # G77 (30.11.2026): uzak masaüstünü açma da onay şifresi ister
-    assert (
-        'const ONAYLI_TURLER = AGIR_TURLERI.concat(["olay_dondur", "kamera_yeniden_bagla", '
-        '"yedek_al", "uzak_masaustu_ac"]);' in PANO_JS
-    )
+    # Onay şifresi yalnız Yönetim ekranındakilerde (04.12.2026)
+    assert 'const ONAYLI_TURLER = AGIR_TURLERI.concat(["yedek_al", "uzak_masaustu_ac"]);' in PANO_JS
     # Şifresiz onaylı iş sunucuya hiç gitmez (yanlış onay kilit sayacına girmesin)
     assert "ONAYLI_TURLER.includes(istek.tur) && !istek.sifre" in _islev("mudahaleGonder")
 
@@ -641,7 +634,7 @@ def test_komut_simgeleri_ve_durum_etiketleri():
 
 
 def test_rol_aciklamalari_yeni_isleri_soyler():
-    assert "İncelendi ya da Yanlış alarm diye işaretler, kalıcı saklamaya alır." in PANO_JS
+    assert "Doğru alarm ya da Yanlış alarm diye işaretler, kalıcı saklamaya alır." in PANO_JS
     assert "kamerayı yeniden bağlar, yedek alır" in PANO_JS
 
 
@@ -701,31 +694,58 @@ def test_olay_satirinda_ve_fotograf_penceresinde_kalici_sakla():
     satir = _islev("olaySatiri")
     arsiv = satir[satir.index("if (arsiv) {") : satir.index("return satir;\n    }")]
     assert "sakla" not in arsiv.lower()  # arşivde yok (yalnız son raporun olayları)
-    assert "saklanabilir(o)" in satir and "saklaKontrolu(o)" in satir
+    assert "saklaGosterilsin(o)" in satir and "saklaKontrolu(o)" in satir
     # Liste satırın gösterdiği bir şey değişince yeniden kurulur
     ciz = _islev("olaylariCiz")
-    assert "saklanabilir(o)" in ciz and "saklaGonderildi(o)" in ciz
+    assert "saklaGosterilsin(o)" in ciz and "saklaGonderildi(o)" in ciz
     assert "saklaKutulari" in ciz  # kopan denetim önbellekten düşer
-    # Önbellek: tazelemede aynı öğe geri takılır, yazılan şifre silinmez
+    # Önbellek: tazelemede aynı öğe geri takılır, açık onay silinmez
     kontrol = _islev("saklaKontrolu")
     assert "saklaKutulari.get(anahtar)" in kontrol and "saklaKutulari.set(anahtar" in kontrol
     # Fotoğraf penceresinde de; inceleme modunda yok
-    assert "saklaKutusuKur(o" in _islev("fotoEylemiCiz")
+    pencere = _islev("fotoEylemiCiz")
+    assert "saklaGosterilsin(o)" in pencere and "saklaKutusuKur(o)" in pencere
     assert "sakla" not in _islev("incelemeAlaniniCiz").lower()
     kur = _islev("saklaKutusuKur")
     assert '"olay_dondur"' in kur and "olay_id: o.id" in kur
-    assert "Kalıcı sakla" in kur and "Evet, kalıcı sakla" in kur and "i-kilit" in kur
+    assert "Kalıcı sakla" in kur and "i-kilit" in kur and "ciftDokunusluEylem(" in kur
+    assert "sifre" not in kur  # 04.12.2026: şifre sorulmaz
 
 
-def test_satir_ici_sifreli_onay_metinleri_ve_xss():
-    onay = _islev("sifreliOnayKur")
-    assert '"Onaylamak için şifreniz"' in onay and '"Vazgeç"' in onay
-    assert '"Onaylamak için şifrenizi yazın."' in onay
-    assert 'type = "password"' in onay and "current-password" in onay
-    assert "const SAKLA_NOTU =" in PANO_JS and "const KAMERA_NOTU =" in PANO_JS
-    # Notlar tek parça metin olarak pano.js'te durur
-    duz = re.sub(r'"\s*\+\s*"', "", PANO_JS)
-    assert SAKLA_NOTU in duz and KAMERA_NOTU in duz
+@pytest.mark.skipif(NODE_YOK, reason="node yok")
+def test_kalici_sakla_karardan_sonra_cikar():
+    """Sade akış: bekleyen ihlalde önce Doğru alarm / Yanlış alarm, Kalıcı sakla
+    karardan sonra. Karar veremeyen ama saklayabilen hesap bekleyende de görür."""
+    durumlar = [
+        ({"durum": "new"}, True, True, False),
+        ({"durum": "reviewed"}, True, True, True),
+        ({"durum": "false_alarm"}, True, True, True),
+        ({"durum": "new"}, True, False, True),  # karar yetkisi yok
+        ({"durum": "reviewed"}, False, True, False),  # saklanamaz
+    ]
+    betik = (
+        "let saklanir = true; let inceler = true;\n"
+        "function saklanabilir() { return saklanir; }\n"
+        "function inceleyebilir() { return inceler; }\n"
+        + _islev("saklaGosterilsin")
+        + (
+            f"\nconst sonuc = {json.dumps([list(d[:3]) for d in durumlar])}.map(function (d) {{\n"
+            "  saklanir = d[1]; inceler = d[2];\n"
+            "  return saklaGosterilsin(d[0]);\n"
+            "});\nconsole.log(JSON.stringify(sonuc));"
+        )
+    )
+    assert _node(betik) == [d[3] for d in durumlar]
+
+
+def test_tek_dugmelik_eylem_cift_dokunuslu_sifresiz_ve_xss():
+    eylem = _islev("ciftDokunusluEylem")
+    assert 'ciftDokunus(dugme, "Emin misiniz?", kutu)' in eylem
+    assert "password" not in eylem and "sifre" not in eylem
+    assert "dugme.title = s.ipucu" in eylem
+    assert "const SAKLA_IPUCU =" in PANO_JS and "const KAMERA_IPUCU =" in PANO_JS
+    # Eski şifreli satır içi onay kalktı
+    assert "sifreliOnayKur" not in PANO_JS and "Evet, kalıcı sakla" not in PANO_JS
     # Metinler textContent ile (el(...)); HTML olarak hiçbir şey yazılmaz
     for yasak in (".innerHTML", ".outerHTML", ".insertAdjacentHTML"):
         assert yasak not in PANO_JS, yasak
@@ -787,7 +807,8 @@ def test_kamera_eylemi_pencerede_kutunun_icinde_degil():
     eylem = _islev("kameraEylemiCiz")
     assert '$("foto-eylem")' in eylem and "kameraYenidenBaglanabilir(k)" in eylem
     assert '"kamera_yeniden_bagla"' in eylem and "kamera_id: k.id" in eylem
-    assert "Yeniden bağla" in eylem and "Evet, yeniden bağla" in eylem and "i-yenile" in eylem
+    assert "Yeniden bağla" in eylem and "i-yenile" in eylem and "ciftDokunusluEylem(" in eylem
+    assert "sifre" not in eylem  # 04.12.2026: şifre sorulmaz
 
 
 # ----------------------------------------------------------------- Yönetim
@@ -883,10 +904,7 @@ def test_demo_raporu_yeni_isleri_bildirir_ve_listeler_aynidir():
     assert _js_dizisi(DEMO_JS, "MUDAHALE") == list(_pano.MUDAHALE_ISLERI)
     assert _js_dizisi(DEMO_JS, "YONETIM") == list(_pano.YONETIM_TURLERI)
     assert _js_dizisi(DEMO_JS, "AGIR") == list(_pano.AGIR_TURLERI)
-    assert (
-        'const ONAYLI = AGIR.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al", '
-        '"uzak_masaustu_ac"]);' in DEMO_JS
-    )
+    assert 'const ONAYLI = AGIR.concat(["yedek_al", "uzak_masaustu_ac"]);' in DEMO_JS
 
 
 def _sablon(metin):
@@ -903,19 +921,16 @@ def test_demo_uc_isi_sunucu_gibi_yurutur_metinler_programinki():
         const rapor = (await istek("/api/durum")).veri.rapor;
         const ihlal = rapor.son_olaylar.find((o) => o.tur === "ihlal");
         const kamera = rapor.kameralar.find((k) => k.durum !== "pasif");
-        r.sifresiz = [];
-        for (const g of [{ tur: "olay_dondur", olay_id: ihlal.id },
-                         { tur: "kamera_yeniden_bagla", kamera_id: kamera.id },
-                         { tur: "yedek_al" }]) {
-          r.sifresiz.push((await istek("/api/mudahale", g)).veri.hata);
-        }
+        // Yalnız yedek alma onay şifresi ister (04.12.2026)
+        r.sifresiz = (await istek("/api/mudahale", { tur: "yedek_al" })).veri.hata;
         const yok = { tur: "olay_dondur", olay_id: 999999, sifre: "x" };
         r.olay_yok = (await istek("/api/mudahale", yok)).veri.hata;
         const kyok = { tur: "kamera_yeniden_bagla", kamera_id: 999, sifre: "x" };
         r.kamera_yok = (await istek("/api/mudahale", kyok)).veri;
         const ozet = [];
-        for (const g of [{ tur: "olay_dondur", olay_id: ihlal.id, sifre: "x" },
-                         { tur: "kamera_yeniden_bagla", kamera_id: kamera.id, sifre: "x" },
+        // Kalıcı saklama ve kamerayı yeniden bağlama şifresiz gider
+        for (const g of [{ tur: "olay_dondur", olay_id: ihlal.id },
+                         { tur: "kamera_yeniden_bagla", kamera_id: kamera.id },
                          { tur: "yedek_al", sifre: "x" }]) {
           const y = await istek("/api/mudahale", g);
           ozet.push([y.kod, y.veri.komut.tur, y.veri.komut.ozet]);
@@ -939,7 +954,7 @@ def test_demo_uc_isi_sunucu_gibi_yurutur_metinler_programinki():
         return r;
         """
     )
-    assert sonuc["sifresiz"] == ["onay_sifresi"] * 3
+    assert sonuc["sifresiz"] == "onay_sifresi"
     assert sonuc["olay_yok"] == "olay"
     assert sonuc["kamera_yok"] == {
         "hata": "kamera",

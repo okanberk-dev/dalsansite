@@ -115,7 +115,7 @@ def test_olay_incele_yalniz_new_ihlalde():
     komut = _pano.komut_olustur(
         depo, _veri(), {"tur": "olay_incele", "olay_id": 1234, "karar": "reviewed"}, 1000, YON
     )
-    assert komut["ozet"] == "İnceleme: “Baret yok” · Rampa → İncelendi"
+    assert komut["ozet"] == "İnceleme: “Baret yok” · Rampa → Doğru alarm"
 
 
 @pytest.mark.parametrize(

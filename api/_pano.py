@@ -180,14 +180,15 @@ KOMUT_EN_AZ_ROL = {
 # Yönetim işleri tablodan türer: ikinci bir liste elle tutulmaz.
 YONETIM_TURLERI = tuple(t for t in KOMUT_TURLERI if KOMUT_EN_AZ_ROL.get(t) == "yonetici")
 AGIR_TURLERI = ("yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat")
-# Onay şifresi isteyen işler: ağır işler, G70'in üç işi ve uzak masaüstünü açma
-# (G77). Bunlar ağır iş DEĞİLDİR: tek ağır iş kilidini almaz, saatte 3 ağır iş
-# penceresine girmez; her birinin kendi saatlik sınırı vardır
-# (KOMUT_GRUP_SINIRLARI). Uzak masaüstünü kapatmak şifre istemez: güvenli yöndür.
+# Onay şifresi isteyen işler: ağır işler, yedek alma ve uzak masaüstünü açma (G77);
+# yalnız Yönetim ekranındakiler. Yedek ve uzak masaüstü ağır iş DEĞİLDİR: tek ağır
+# iş kilidini almaz, saatte 3 ağır iş penceresine girmez; her birinin kendi
+# saatlik sınırı vardır (KOMUT_GRUP_SINIRLARI). İzleme ekranlarındaki işler
+# (olayı kalıcı saklama, kamerayı yeniden bağlama) giriş yapmış hesaptan şifresiz
+# gider, çift dokunuşla onaylanır (sahibinin kararı 04.12.2026). Uzak masaüstünü
+# kapatmak da şifre istemez: güvenli yöndür.
 ONAYLI_TURLER = (
     *AGIR_TURLERI,
-    "olay_dondur",
-    "kamera_yeniden_bagla",
     "yedek_al",
     "uzak_masaustu_ac",
 )
@@ -351,7 +352,7 @@ YETKI_ADLARI = {
     "ekran.mudahale": "Müdahale ekranını görme",
     "komut.anons": "Hazır anons çaldırma",
     "komut.ses_dene": "Hoparlör denemesi",
-    "komut.olay_incele": "Olayı İncelendi / Yanlış alarm işaretleme",
+    "komut.olay_incele": "Olayı Doğru alarm / Yanlış alarm işaretleme",
     "komut.olay_dondur": "Olayı kalıcı saklamaya alma",
     "veri.bilgisayar": "Bilgisayarın IP adresi, adı ve fabrika adresi",
     "ekran.yonetim": "Yönetim ekranını görme",
@@ -552,7 +553,7 @@ FOTO_ISTENEN_ANAHTARI = "dalsan:fotolar:istenen"
 FOTO_BIRIKIM_EN_COK = 20
 # Eski program `durum` göndermez; küçük harfli adından çıkarılır (DALSAN ortak.py)
 DURUM_ADINDAN = {"yeni": "new", "incelendi": "reviewed", "yanlış alarm": "false_alarm"}
-DURUM_ADLARI = {"new": "Bekliyor", "reviewed": "İncelendi", "false_alarm": "Yanlış alarm"}
+DURUM_ADLARI = {"new": "Bekliyor", "reviewed": "Doğru alarm", "false_alarm": "Yanlış alarm"}
 ONEM_ADLARI = {"critical": "Kritik", "high": "Yüksek", "medium": "Orta", "low": "Düşük"}
 # Anlık görüntü: yalnız Kameralar ekranı açıkken gelir; 2 dakikada silinir
 # (eski bir kare "şu anki görüntü" diye gösterilmesin).
@@ -3936,7 +3937,7 @@ def haftalik_ozet_metni(ozet: dict, adres: str = "", kaynak: str = "liste") -> t
                         str(ozet["bekleyen"]),
                         pano_bagi(adres, "olaylar", hafta=hafta, tur="ihlal", durum="new"),
                     ),
-                    ("İncelendi", str(ozet["incelenen"])),
+                    ("Doğru alarm", str(ozet["incelenen"])),
                     ("Yanlış alarm", str(ozet["yanlis_alarm"])),
                 ],
                 False,
@@ -4384,8 +4385,8 @@ def _incele_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
         )
     karar = _secim(istek.get("karar"), ("reviewed", "false_alarm"))
     if not karar:
-        raise PanoHatasi(400, "karar", "Karar (İncelendi / Yanlış alarm) seçilmedi.")
-    karar_adi = "İncelendi" if karar == "reviewed" else "Yanlış alarm"
+        raise PanoHatasi(400, "karar", "Karar (Doğru alarm / Yanlış alarm) seçilmedi.")
+    karar_adi = "Doğru alarm" if karar == "reviewed" else "Yanlış alarm"
     yer = olay.get("yer") or ""
     ozet = f"İnceleme: “{olay.get('baslik') or 'Olay'}” · {yer} → {karar_adi}"
     return {"olay_id": olay_id, "olay_zaman": olay.get("zaman") or "", "karar": karar}, ozet
@@ -5788,7 +5789,7 @@ def _onay_hatasi_isle(
 def onay_sifresi_dogrula(
     depo: UpstashDepo | BellekDepo, ayar: Ayar, oturum: Oturum, istek: Isleyici, sifre_ham: object
 ) -> None:
-    """Ağır işler, G70'in üç işi, uzak masaüstünü açma (ONAYLI_TURLER) ve hesap
+    """Ağır işler, yedek alma, uzak masaüstünü açma (ONAYLI_TURLER) ve hesap
     işleri işi yapanın KENDİ şifresini ister (kurucuda PANO_SIFRESI). Yanlışsa 400
     onay_sifresi ve kilit sayaçlarına girer."""
     sifre = sifre_ham if isinstance(sifre_ham, str) else ""
@@ -6472,8 +6473,9 @@ def mudahale(istek: Isleyici) -> tuple[int, dict, str | None]:
     """POST /api/mudahale - anons, ses_dene, olay_incele, olay_dondur (operatör+);
     teshis, yeniden_baslat, guncelle, bilgisayari_yeniden_baslat,
     kamera_yeniden_bagla, yedek_al, uzak_masaustu_ac, uzak_masaustu_kapat
-    (yönetici). Ağır işler, G70'in üç işi ve uzak masaüstünü açma (ONAYLI_TURLER)
-    onay şifresi ister; uzak masaüstünü kapatma istemez."""
+    (yönetici). Ağır işler, yedek alma ve uzak masaüstünü açma (ONAYLI_TURLER)
+    onay şifresi ister; kalıcı saklama, kamerayı yeniden bağlama ve uzak
+    masaüstünü kapatma istemez."""
     # Kaba kapı: hiç komut yetkisi olmayan oturum gövde okunmadan 403 alır
     # (sıra docs/19 §3.4). İşe özgü yetki gövde okununca aşağıda denetlenir.
     ayar, simdi, oturum, govde = _durum_degistiren(istek, MUDAHALE_YETKILERI, "müdahale")

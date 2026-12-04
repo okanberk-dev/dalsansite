@@ -118,9 +118,10 @@ function panoyuBaslat() {
   ];
   // Ağır işler: aynı anda tek, saatte en çok 3 (docs/19 §3.5)
   const AGIR_TURLERI = ["yeniden_baslat", "guncelle", "bilgisayari_yeniden_baslat"];
-  // Onay şifresi isteyenler: ağır işler, G70'in üç işi ve uzak masaüstünü açma (G77;
-  // bunlar ağır iş değildir). Uzak masaüstünü kapatmak şifre istemez.
-  const ONAYLI_TURLER = AGIR_TURLERI.concat(["olay_dondur", "kamera_yeniden_bagla", "yedek_al", "uzak_masaustu_ac"]);
+  // Onay şifresi isteyenler: yalnız Yönetim ekranındakiler (ağır işler, yedek alma,
+  // uzak masaüstünü açma). Kalıcı saklama ve kamerayı yeniden bağlama giriş yapmış
+  // hesaptan şifresiz, çift dokunuşla gider (04.12.2026). Kapatmak şifre istemez.
+  const ONAYLI_TURLER = AGIR_TURLERI.concat(["yedek_al", "uzak_masaustu_ac"]);
   const INCELE_BEKLEME_MS = 3 * 60 * 1000; // sonuç bu süre gelmezse düğmeler geri gelir
 
   // Komutun türe göre durum etiketi ve rozet sınıfı (docs/19 §3.6, O10).
@@ -156,21 +157,16 @@ function panoyuBaslat() {
   };
   const SINIF_TONU = { basari: "yesil", tehlike: "gul", uyari: "bal", bilgi: "mavi", "": "" };
 
-  // Satır içi şifreli onayların notları (G70, 29.11.2026)
-  const SAKLA_NOTU =
-    "Olay, kanıt fotoğrafı ve uyarı kaydı saklama süresi dolsa da fabrikada silinmez. " +
-    "Kaldırmak yalnız fabrikadaki ekrandan yapılır. Kalıcı saklamadaki olay siteden " +
-    "İncelendi işaretlenemez; önce işaretleyin.";
-  const KAMERA_NOTU =
-    "Kameranın görüntü bağlantısı kapatılıp hemen yeniden açılır; kamera ayarına " +
-    "dokunulmaz. Birkaç saniye görüntü gelmeyebilir.";
+  // Düğmenin üstüne gelince çıkan kısa açıklamalar (title)
+  const SAKLA_IPUCU = "Olay ve fotoğrafı saklama süresi dolsa da silinmez";
+  const KAMERA_IPUCU = "Kameranın görüntü bağlantısı kapatılıp hemen yeniden açılır";
 
   // Ekleme ve rol formundaki rol açıklamaları (docs/19 §1, O10).
   const ROL_ACIKLAMALARI = {
     izleyici: "İzleyici - durumu, olayları ve kamera görüntülerini görür; hiçbir şey değiştiremez.",
     operator:
       "Operatör - izleyiciye ek olarak hazır anons çaldırır, hoparlörü dener, olayları " +
-      "İncelendi ya da Yanlış alarm diye işaretler, kalıcı saklamaya alır.",
+      "Doğru alarm ya da Yanlış alarm diye işaretler, kalıcı saklamaya alır.",
     yonetici:
       "Yönetici - operatöre ek olarak programı yeniden başlatır, günceller, teşhis alır, " +
       "kamerayı yeniden bağlar, yedek alır, hesapları ve işlem kaydını yönetir.",
@@ -227,7 +223,7 @@ function panoyuBaslat() {
   const ONEM_KUTUSU = { critical: "gul", high: "gul", medium: "bal", low: "" };
   const OLAY_DURUMU = {
     new: ["Bekliyor", "mor"],
-    reviewed: ["İncelendi", ""],
+    reviewed: ["Doğru alarm", ""],
     false_alarm: ["Yanlış alarm", ""],
   };
   const BAS_RENKLERI = ["", "yesil", "bal", "gul", "gri"];
@@ -272,7 +268,7 @@ function panoyuBaslat() {
   const inceleKutulari = new Map(); // olay kimliği -> inceleme denetimi (tazelemede korunur)
   const inceleDurum = new Map(); // olay kimliği -> gönderildiği an (ms)
   const inceleGecti = new Set(); // sonucu 3 dakikada gelmeyen olay kimlikleri
-  const saklaKutulari = new Map(); // olay kimliği -> kalıcı saklama denetimi (tazelemede şifre silinmez)
+  const saklaKutulari = new Map(); // olay kimliği -> kalıcı saklama denetimi (tazelemede onay silinmez)
   const saklaDurum = new Map(); // olay kimliği -> kalıcı saklamaya gönderildiği an (ms)
   let arsivAcik = false; // Olaylar > Arşiv (son 90 gün; sunucudan sayfa sayfa)
   let arsivVerisi = null; // GET /api/durum?arsiv=1 cevabının "arsiv" bloğu
@@ -641,7 +637,7 @@ function panoyuBaslat() {
     return !!(oturum && Array.isArray(oturum.yetkiler) && oturum.yetkiler.includes(yetki));
   }
 
-  /* Olayı İncelendi / Yanlış alarm işaretleyebilir mi (eski operatorMu) */
+  /* Olayı Doğru alarm / Yanlış alarm işaretleyebilir mi (eski operatorMu) */
   function inceleyebilir() {
     return yetkili("komut.olay_incele");
   }
@@ -2166,21 +2162,19 @@ function panoyuBaslat() {
     );
   }
 
-  /* Büyütülmüş görüntünün altında "Yeniden bağla" (şifreli satır içi onay).
+  /* Büyütülmüş görüntünün altında "Yeniden bağla": çift dokunuşla, şifresiz.
      Pencere açılırken bir kez kurulur; tazeleme (kareKutusunuGuncelle) onu
-     yeniden kurmaz, yazılan şifre silinmez. */
+     yeniden kurmaz. */
   function kameraEylemiCiz(k) {
     const kap = $("foto-eylem");
     temizle(kap);
     if (kameraYenidenBaglanabilir(k)) {
-      const kutu = sifreliOnayKur({
-        kimlik: "kamera-baglan-" + k.id,
+      const kutu = ciftDokunusluEylem({
         ikon: "i-yenile",
         etiket: "Yeniden bağla",
-        not: KAMERA_NOTU,
-        evet: "Evet, yeniden bağla",
-        gonder: async function (sifre) {
-          await mudahaleGonder({ tur: "kamera_yeniden_bagla", kamera_id: k.id, sifre: sifre });
+        ipucu: KAMERA_IPUCU,
+        gonder: async function () {
+          await mudahaleGonder({ tur: "kamera_yeniden_bagla", kamera_id: k.id });
           kutu.replaceWith(gonderildiDurumu("Fabrikaya gönderildi"));
           setTimeout(yukle, 1500);
         },
@@ -2375,17 +2369,17 @@ function panoyuBaslat() {
     if (!pencere.open) pencere.showModal();
   }
 
-  /* Bekleyen ihlalin fotoğrafı açıkken İncelendi / Yanlış alarm fotoğrafın
+  /* Bekleyen ihlalin fotoğrafı açıkken Doğru alarm / Yanlış alarm fotoğrafın
      altında da durur: kanıta bakıp aynı yerde karar verilir. Satırdaki
      denetim önbellekte (inceleKontrolu) ve tazelemede satıra geri taşınır;
-     pencere kendi kopyasını kurar. */
+     pencere kendi kopyasını kurar. Kalıcı sakla karardan sonra çıkar. */
   function fotoEylemiCiz(o) {
     const kap = $("foto-eylem");
     temizle(kap);
     if (o && inceleGosterilsin(o) && !inceleDurum.has(String(o.id))) kap.appendChild(inceleKutusuKur(o));
     // Kalıcı saklama da (G70): pencere kendi kopyasını kurar
-    if (o && saklanabilir(o)) {
-      kap.appendChild(saklaGonderildi(o) ? gonderildiDurumu("Kalıcı saklamaya gönderildi") : saklaKutusuKur(o, "-pencere"));
+    if (o && saklaGosterilsin(o)) {
+      kap.appendChild(saklaGonderildi(o) ? gonderildiDurumu("Kalıcı saklamaya gönderildi") : saklaKutusuKur(o));
     }
     kap.hidden = !kap.firstChild;
   }
@@ -2496,7 +2490,7 @@ function panoyuBaslat() {
       satir.appendChild(fotoKucuk(o));
     }
     const incele = inceleGosterilsin(o);
-    const sakla = saklanabilir(o);
+    const sakla = saklaGosterilsin(o);
     if (incele || sakla) {
       const alti = el("div", "olay-alti");
       if (incele) alti.appendChild(inceleKontrolu(o));
@@ -2580,7 +2574,7 @@ function panoyuBaslat() {
       kutu.appendChild(el("p", "incele-not", "Sonuç gelmedi; Müdahale ekranındaki son müdahalelere bakın."));
     }
     const satir = el("div", "incele-satiri");
-    satir.appendChild(inceleDugmesi(o, "reviewed", "İncelendi", "i-onay", kutu));
+    satir.appendChild(inceleDugmesi(o, "reviewed", "Doğru alarm", "i-onay", kutu));
     satir.appendChild(inceleDugmesi(o, "false_alarm", "Yanlış alarm", "i-kapat", kutu));
     kutu.appendChild(satir);
     kutu.appendChild(el("p", "hata incele-hatasi"));
@@ -2635,6 +2629,14 @@ function panoyuBaslat() {
     );
   }
 
+  /* Sade akış: bekleyen ihlalde önce karar (Doğru alarm / Yanlış alarm), Kalıcı
+     sakla karardan sonra çıkar. Fabrika kalıcı saklamadaki olayın kararını
+     siteden almaz; sıra böylece kendiliğinden doğru kalır. Karar veremeyen ama
+     saklayabilen hesap (özel yetki) bekleyen olayda da görür. */
+  function saklaGosterilsin(o) {
+    return saklanabilir(o) && (o.durum !== "new" || !inceleyebilir());
+  }
+
   /* Rapor saklama durumunu taşımaz: gönderilen olay INCELE_BEKLEME_MS boyunca
      "gönderildi" der, sonra düğme geri gelir (sonuç bildirimde ve Müdahale'de). */
   function saklaGonderildi(o) {
@@ -2655,7 +2657,7 @@ function panoyuBaslat() {
   }
 
   /* Satırdaki denetim kimlikle önbellekte: liste yeniden kurulunca aynı öğe geri
-     takılır, yazılmakta olan şifre ve açık onay silinmez (inceleKontrolu gibi). */
+     takılır, açık onay silinmez (inceleKontrolu gibi). */
   function saklaKontrolu(o) {
     const anahtar = String(o.id);
     if (saklaGonderildi(o)) {
@@ -2664,22 +2666,20 @@ function panoyuBaslat() {
     }
     let kutu = saklaKutulari.get(anahtar);
     if (kutu) return kutu;
-    kutu = saklaKutusuKur(o, "");
+    kutu = saklaKutusuKur(o);
     saklaKutulari.set(anahtar, kutu);
     return kutu;
   }
 
-  /* `ek`: fotoğraf penceresindeki kopyanın kimlik eki (şifre alanının kimliği
-     satırdakiyle çakışmasın). */
-  function saklaKutusuKur(o, ek) {
-    const kutu = sifreliOnayKur({
-      kimlik: "sakla-" + o.id + ek,
+  /* Kalıcı sakla: çift dokunuşla, şifresiz (giriş yapmış hesap yeter). `ek`
+     eskiden penceredeki kopyanın kimlik ekiydi; düğmenin kimliği yoktur. */
+  function saklaKutusuKur(o) {
+    const kutu = ciftDokunusluEylem({
       ikon: "i-kilit",
       etiket: "Kalıcı sakla",
-      not: SAKLA_NOTU,
-      evet: "Evet, kalıcı sakla",
-      gonder: async function (sifre) {
-        await mudahaleGonder({ tur: "olay_dondur", olay_id: o.id, sifre: sifre });
+      ipucu: SAKLA_IPUCU,
+      gonder: async function () {
+        await mudahaleGonder({ tur: "olay_dondur", olay_id: o.id });
         saklaDurum.set(String(o.id), simdiMs());
         saklaKutulari.delete(String(o.id));
         // Penceredeki kopya yerinde "gönderildi" der; satır aşağıda yeniden kurulur
@@ -2691,78 +2691,31 @@ function panoyuBaslat() {
     return kutu;
   }
 
-  /* Satır içi şifreli onay (kalıcı saklama, kamerayı yeniden bağlama): düğme
-     formu açar; formda not, "Onaylamak için şifreniz", [Vazgeç] [Evet, ...].
-     `s.gonder(sifre)` hata atarsa metni formda yazılır. Bütün metinler
-     textContent ile (el); fabrikadan gelen hiçbir metin HTML olarak yazılmaz. */
-  function sifreliOnayKur(s) {
-    const kutu = el("div", "incele-kutusu sifreli-onay");
-    const ac = el("button", "dugme ikincil");
-    ac.type = "button";
-    ac.dataset.odak = s.kimlik;
-    ac.appendChild(simge(s.ikon));
-    ac.appendChild(el("span", "", s.etiket));
-    const form = el("div", "onay-formu");
-    form.hidden = true;
-    form.appendChild(el("p", "not", s.not));
-    const etiket = el("label", "", "Onaylamak için şifreniz");
-    etiket.htmlFor = s.kimlik + "-sifre";
-    const sifre = el("input");
-    sifre.id = s.kimlik + "-sifre";
-    sifre.type = "password";
-    sifre.autocomplete = "current-password";
-    sifre.maxLength = 200;
-    sifre.dataset.odak = s.kimlik + "-sifre";
-    const hata = el("p", "hata");
-    hata.id = s.kimlik + "-hata";
+  /* Tek düğmelik satır içi eylem (kalıcı saklama, kamerayı yeniden bağlama):
+     ilk dokunuş "Emin misiniz?" diye sorar, ikincisi gönderir (İnceleme
+     düğmeleriyle aynı). `s.gonder()` hata atarsa metni düğmenin altına yazılır.
+     Bütün metinler textContent ile (el); fabrikadan gelen hiçbir metin HTML
+     olarak yazılmaz. */
+  function ciftDokunusluEylem(s) {
+    const kutu = el("div", "incele-kutusu tek-eylem");
+    const dugme = el("button", "dugme ikincil");
+    dugme.type = "button";
+    dugme.title = s.ipucu;
+    dugme.appendChild(simge(s.ikon));
+    dugme.appendChild(el("span", "", s.etiket));
+    const hata = el("p", "hata incele-hatasi");
     hata.setAttribute("role", "alert");
-    sifre.setAttribute("aria-describedby", hata.id);
-    const vazgec = el("button", "dugme ikincil", "Vazgeç");
-    vazgec.type = "button";
-    const evet = el("button", "dugme birincil", s.evet);
-    evet.type = "button";
-    const dugmeler = el("div", "dugmeler");
-    dugmeler.append(vazgec, evet);
-    form.append(etiket, sifre, hata, dugmeler);
-    kutu.append(ac, form);
-    ac.addEventListener("click", function () {
+    kutu.append(dugme, hata);
+    dugme.addEventListener("click", async function () {
       hata.textContent = "";
-      form.hidden = false;
-      ac.hidden = true;
-      sifre.focus();
-    });
-    vazgec.addEventListener("click", function () {
-      form.hidden = true;
-      ac.hidden = false;
-      sifre.value = "";
-      sifre.removeAttribute("aria-invalid");
-      hata.textContent = "";
-      ac.focus();
-    });
-    async function gonder() {
-      hata.textContent = "";
-      const deger = sifre.value;
-      sifre.toggleAttribute("aria-invalid", !deger);
-      if (!deger) {
-        hata.textContent = "Onaylamak için şifrenizi yazın.";
-        sifre.focus();
-        return;
-      }
-      evet.disabled = true;
+      if (!ciftDokunus(dugme, "Emin misiniz?", kutu)) return;
+      dugme.disabled = true;
       try {
-        await s.gonder(deger);
-        sifre.value = "";
+        await s.gonder();
       } catch (e) {
         hata.textContent = e.message;
       } finally {
-        evet.disabled = false;
-      }
-    }
-    evet.addEventListener("click", gonder);
-    sifre.addEventListener("keydown", function (olay) {
-      if (olay.key === "Enter") {
-        olay.preventDefault();
-        gonder();
+        dugme.disabled = false;
       }
     });
     return kutu;
@@ -2793,7 +2746,7 @@ function panoyuBaslat() {
       gorunen.map((o) => [
         o.id, o.tur, o.durum, o.durum_adi, o.foto, o.suruyor, o.sure, o.onem, o.onem_adi,
         o.baslik, o.yer, o.ayrinti, o.zaman, olayGunu(o), inceleGosterilsin(o),
-        fotoHatasiTaze(o.id), fotoKucukleri.has(o.id), saklanabilir(o), saklaGonderildi(o),
+        fotoHatasiTaze(o.id), fotoKucukleri.has(o.id), saklaGosterilsin(o), saklaGonderildi(o),
       ]),
     ]);
     if (kap.dataset.imza === imza) return;
@@ -3042,7 +2995,7 @@ function panoyuBaslat() {
   /* İnceleme modu (operatör+): bekleyen ihlaller fotoğraf penceresinde büyük
      kanıtla tek tek, "3 / 12" sayacıyla. Karar mevcut olay_incele komutuyla
      gider (satırdaki düğmelerle aynı yol); sonra sıradaki bekleyene geçilir.
-     Masaüstünde I = İncelendi, Y = Yanlış alarm, oklar = önceki / sonraki.
+     Masaüstünde D = Doğru alarm, Y = Yanlış alarm, oklar = önceki / sonraki.
      Pencerede tek dokunuş yeter: mod açıkça seçildi, düğmeler büyük ve ayrık. */
   function incelemeDugmesiniCiz() {
     const rapor = sonVeri && sonVeri.rapor;
@@ -3126,7 +3079,7 @@ function panoyuBaslat() {
     }
     const satir = el("div", "inceleme-kararlari");
     for (const [deger, etiket, ikon, tus] of [
-      ["reviewed", "İncelendi", "i-onay", "I"],
+      ["reviewed", "Doğru alarm", "i-onay", "D"],
       ["false_alarm", "Yanlış alarm", "i-kapat", "Y"],
     ]) {
       const dugme = el("button", "dugme " + (deger === "reviewed" ? "koyu" : "ikincil"));
@@ -3209,7 +3162,7 @@ function panoyuBaslat() {
     const tus = olay.key;
     if (tus === "ArrowRight") incelemeGit(1);
     else if (tus === "ArrowLeft") incelemeGit(-1);
-    else if (["i", "I", "ı", "İ"].includes(tus)) incelemeKarari("reviewed");
+    else if (["d", "D"].includes(tus)) incelemeKarari("reviewed");
     else if (["y", "Y"].includes(tus)) incelemeKarari("false_alarm");
     else return;
     olay.preventDefault();

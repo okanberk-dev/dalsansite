@@ -400,7 +400,7 @@ def test_inceleme_modu_yalniz_inceleyebilene_ve_klavyeyle():
     ac = re.search(r"function incelemeDugmesiniCiz\(\) \{.*?\n  \}", PANO_JS, re.S).group(0)
     assert "inceleyebilir()" in ac
     tus = re.search(r"function incelemeTusu\(olay\) \{.*?\n  \}", PANO_JS, re.S).group(0)
-    for tus_adi in ['"ArrowRight"', '"ArrowLeft"', '"i"', '"ı"', '"y"']:
+    for tus_adi in ['"ArrowRight"', '"ArrowLeft"', '"d"', '"D"', '"y"']:
         assert tus_adi in tus, tus_adi
     # Mevcut komut yolu: olay_incele
     gonder = re.search(r"async function incelemeKarari\(karar\) \{.*?\n  \}", PANO_JS, re.S)
