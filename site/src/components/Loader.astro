@@ -1,0 +1,98 @@
+---
+// Açılış yükleyicisi. Sayfa ilk açılırken gece zemininde NextGen'in LED "Odak" işareti yanar: önce turuncu göz bebeği,
+// mercek ondan dışa, sonra iki ayak (açılış sahnesiyle aynı sıra: src/data/mark.ts MARK_DOTS[].order). Göz bebeğinin
+// iki yumuşak halesi beklerken nabız gibi atar (Yumuşak Kit'in öne çıkan simgesi). Altındaki ince çizgi yükleme
+// ilerledikçe dolar. Işık sütunu yoktur: yükleyici kalkınca ana sayfanın açılışında iner (tekrar etmesin).
+//
+// Davranış (src/scripts/loader.ts): yazı tipleri ve sayfa yüklenince (en çok 2,6 sn) kalkar; sekmedeki ilk açılışta
+// en az 1,3 sn, sonrakilerde 0,45 sn görünür (js-var.js `acilis-tekrar` yazar, kısa sürüm). Betik yoksa hiç çizilmez;
+// betik takılırsa CSS 4 sn'de kendisi kaldırır. Hareket azaltılmışsa işaret yanmış durur, yalnız solarak kalkar.
+// Ekran okuyucudan gizlidir (içerik zaten altında, okunabilir); odaklanacak öğesi yoktur.
+import { MARK_DOTS, MARK_RADIUS } from '@/data/mark';
+
+const dots = MARK_DOTS.map((d) => ({
+  cx: d.x,
+  cy: d.y,
+  r: Math.round(MARK_RADIUS * d.scale * 100) / 100,
+  cls: ['dot', d.accent ? 'eye' : '', `o${Math.min(9, Math.round(d.order * 10))}`].filter(Boolean).join(' '),
+}));
+---
+<div class="loader" data-loader aria-hidden="true">
+  <div class="loader-core">
+    <svg class="mark" viewBox="0 0 36 36">
+      <circle class="halo halo-2" cx="18" cy="18" r="9" />
+      <circle class="halo halo-1" cx="18" cy="18" r="5.4" />
+      {dots.map((d) => <circle class={d.cls} cx={d.cx} cy={d.cy} r={d.r} />)}
+    </svg>
+    <span class="bar"><span></span></span>
+  </div>
+</div>
+
+<style>
+  .loader {
+    --loader-step: 55ms;
+    --loader-eye: 0.3s;
+    position: fixed; inset: 0; z-index: 90;
+    display: grid; place-items: center;
+    background-color: var(--color-black);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-paper) 8%, transparent) 0.75px, transparent 1px);
+    background-size: var(--dot-pitch) var(--dot-pitch);
+    color: var(--color-paper);
+    transition: opacity 0.45s var(--ease-out) 0.12s, visibility 0s linear 0.6s;
+    /* Betik takılırsa: 4 sn sonra kendiliğinden kalkar. */
+    animation: loader-away 0.45s var(--ease-out) 4s forwards;
+  }
+  :global(html:not(.js)) .loader { display: none; }
+  :global(html.acilis-tekrar) .loader { --loader-step: 22ms; --loader-eye: 0.1s; }
+  :global(html.is-loaded) .loader { opacity: 0; visibility: hidden; pointer-events: none; animation: none; }
+
+  .loader-core { position: relative; display: grid; justify-items: center; }
+  .mark { display: block; width: 72px; height: 72px; overflow: visible; transition: scale 0.6s var(--ease-out); }
+  :global(html.is-loaded) .mark { scale: 1.08; }
+
+  /* Söndürülmüş LED: kâğıt beyazı %13 saydam, yanınca tam; göz bebeği turuncu. Dolgu değil saydamlık canlanır
+     (color-mix dolgusunun ara değerleri Chromium'da bozuluyor; saydamlık da daha ucuz). */
+  .dot { fill: var(--color-paper); opacity: 0.13; }
+  .eye { fill: var(--color-orange); opacity: 0.3; }
+  .halo { fill: var(--color-orange); opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+  /* İşaretin altında, işaretten bağımsız: işaret tam ortada kalsın diye akışın dışında. */
+  .bar {
+    position: absolute; top: calc(100% + 28px); left: 50%; translate: -50% 0;
+    width: 96px; height: 2px; border-radius: 2px; overflow: hidden;
+    background: var(--color-hairline);
+  }
+  .bar > span {
+    display: block; height: 100%; background: var(--color-orange);
+    transform: scaleX(0.9); transform-origin: left;
+    transition: transform 0.2s var(--ease-out);
+  }
+  :global(html.is-loaded) .bar > span { transform: scaleX(1); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dot { animation: loader-led 0.32s var(--ease-out) forwards; }
+    .eye { animation-delay: var(--loader-eye); }
+    .o1 { animation-delay: calc(var(--loader-eye) + 1 * var(--loader-step)); }
+    .o2 { animation-delay: calc(var(--loader-eye) + 2 * var(--loader-step)); }
+    .o3 { animation-delay: calc(var(--loader-eye) + 3 * var(--loader-step)); }
+    .o4 { animation-delay: calc(var(--loader-eye) + 4 * var(--loader-step)); }
+    .o5 { animation-delay: calc(var(--loader-eye) + 5 * var(--loader-step)); }
+    .o6 { animation-delay: calc(var(--loader-eye) + 6 * var(--loader-step)); }
+    .o7 { animation-delay: calc(var(--loader-eye) + 7 * var(--loader-step)); }
+    .o8 { animation-delay: calc(var(--loader-eye) + 8 * var(--loader-step)); }
+    .o9 { animation-delay: calc(var(--loader-eye) + 9 * var(--loader-step)); }
+    .halo-1 { animation: loader-halo 1.6s ease-in-out calc(var(--loader-eye) + 0.15s) infinite; }
+    .halo-2 { animation: loader-halo 1.6s ease-in-out calc(var(--loader-eye) + 0.3s) infinite; }
+    .bar > span { transform: scaleX(0); animation: loader-bar 1.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0.1s forwards; }
+    :global(html.is-loaded) .bar > span { animation: none; transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot { opacity: 1; }
+    .halo-1 { opacity: 0.16; }
+  }
+
+  @keyframes loader-led { to { opacity: 1; } }
+  @keyframes loader-halo { 0%, 100% { opacity: 0.05; scale: 0.85; } 50% { opacity: 0.18; scale: 1.08; } }
+  @keyframes loader-bar { to { transform: scaleX(0.9); } }
+  @keyframes loader-away { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+</style>

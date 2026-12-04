@@ -576,6 +576,15 @@ function panoyuBaslat() {
     for (const kimlik of ["yukleniyor", "kurulum", "giris"]) $(kimlik).hidden = kimlik !== ad;
   }
 
+  /* Açılış ekranı ya yükleniyor (LED işaret yanar) ya da siteye ulaşılamadığını
+     söyler (işaret söner, çubuk gizlenir). */
+  function yuklemeDurumu(yukleniyor) {
+    const bolum = $("yukleniyor");
+    bolum.setAttribute("aria-busy", yukleniyor ? "true" : "false");
+    if (yukleniyor) delete bolum.dataset.durum;
+    else bolum.dataset.durum = "ulasilamiyor";
+  }
+
   function ikiAdimKurulumuUnut() {
     ikiAdimKurulum = null;
     for (const kimlik of ["iki-adim-sir", "iki-adim-uri"]) $(kimlik).textContent = "";
@@ -5385,8 +5394,14 @@ function panoyuBaslat() {
       siteUyarisi(metin);
       durumBandiniCiz(sonVeri);
     } else {
+      // Henüz veri yok: "son bilinen durum" da yoktur; başlık zaten "Siteye
+      // ulaşılamıyor" der, açıklama onu tekrarlamaz.
+      const yalin = metin
+        .replace(/^Siteye ulaşılamıyor\.\s*/, "")
+        .replace(/[;.]\s*[Pp]ano son bilinen durumu gösteriyor\.$/, ".");
       $("yukleniyor-baslik").textContent = "Siteye ulaşılamıyor";
-      $("yukleniyor-metni").textContent = metin;
+      $("yukleniyor-metni").textContent = yalin + " Bağlantı gelince pano kendiliğinden açılır.";
+      yuklemeDurumu(false);
       tekEkranGoster("yukleniyor");
     }
   }
@@ -5567,6 +5582,7 @@ function panoyuBaslat() {
       $("oturum-bandi").hidden = true;
       $("yukleniyor-baslik").textContent = "Pano açılıyor…";
       $("yukleniyor-metni").textContent = "Fabrikadan gelen son durum okunuyor.";
+      yuklemeDurumu(true);
       tekEkranGoster("yukleniyor");
       await yukle();
       // Giriş formu gizlendi: odak <body>'ye düşmesin, panonun başlığına gelsin

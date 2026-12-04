@@ -93,3 +93,24 @@ def test_tespit_karti_kritikte_kendiliginden_kapanmaz():
 def test_zaman_seridi_yalniz_bugun_doneminde():
     assert 'id="zaman-seridi"' in PANO_HTML
     assert "serit.hidden = !bugun || !kitAcik();" in PANO_JS
+
+
+def test_acilis_yukleyicisi():
+    """Açılış yükleyicisi (04.12.2026): panonun "Pano açılıyor…" ekranında ve
+    tanıtım / 404 sayfasında NextGen'in LED "Odak" işareti yanar. Siteye
+    ulaşılamazsa panodaki işaret söner; hareket azaltılmışsa yanık durur.
+    Tanıtımda betik yoksa yükleyici çizilmez, sekmede ikinci açılış kısadır."""
+    assert 'class="odak-yukleyici" aria-hidden="true"' in PANO_HTML
+    assert PANO_HTML.count('class="led led-') >= 70
+    assert 'yuklemeDurumu(false);\n      tekEkranGoster("yukleniyor");' in PANO_JS
+    assert '#yukleniyor[data-durum="ulasilamiyor"] .led' in PANO_CSS
+    # Hareket azaltılmışsa LED'ler yanık durur: kural o @media bloğunun içinde
+    hareketsiz = PANO_CSS.index(".odak-isaret .led { opacity: 1; }")
+    blok = PANO_CSS.rindex("@media (prefers-reduced-motion: reduce) {", 0, hareketsiz)
+    assert "\n}\n" not in PANO_CSS[blok:hareketsiz]
+    for sayfa in ("index.html", "404.html"):
+        metin = (PUBLIC / sayfa).read_text(encoding="utf-8")
+        assert metin.count("data-loader") == 1, sayfa
+        assert metin.index("data-loader") < metin.index('class="skip-link"'), sayfa
+    js_var = (PUBLIC / "js-var.js").read_text(encoding="utf-8")
+    assert 'classList.add("js")' in js_var and "acilis-tekrar" in js_var

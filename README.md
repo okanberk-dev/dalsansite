@@ -1383,7 +1383,10 @@ değişmedi. Biçim dili (köşe, gölge, düğme ölçüleri, uyarı ailesi, te
 zaman şeridi) Yumuşak Kit'ten: `pano.css` 13-21. bölümler, davranışı `kit.js`;
 `pano.html`'de `data-kit="kapali"` yazılırsa kit kapanır. Tanıtım ve 404 sayfası
 (`site/`, Astro) aynı yazıyı ve paleti kullanır; sitedeki pano görüntüleri
-`site/scripts/ekranlar.mjs` ile örnek panodan yeniden çekilir. Yazı tipi dosyaları hiç değişmediği
+`site/scripts/ekranlar.mjs` ile örnek panodan yeniden çekilir. Açılış yükleyicisi
+(04.12.2026) iki yerde aynıdır: NextGen'in LED "Odak" işareti göz bebeğinden ayaklara
+doğru yanar (tanıtımda `site/src/components/Loader.astro`, panoda "Pano açılıyor…"
+ekranı); siteye ulaşılamazsa panodaki işaret söner. Yazı tipi dosyaları hiç değişmediği
 için bir yıl önbellekte kalır (`vercel.json`).
 
 ## Güvenlik

@@ -1,11 +1,12 @@
 ---
-// Sayfa iskeleti: <head>, üst çubuk, dock menü, <main id="icerik">, alt bilgi.
+// Sayfa iskeleti: <head>, açılış yükleyicisi, üst çubuk, dock menü, <main id="icerik">, alt bilgi.
 // Site arama motorlarına kapalıdır (robots noindex, nofollow; sunucu ayrıca X-Robots-Tag gönderir). Satır içi betik
 // yoktur (CSP script-src 'self'): js sınıfı /js-var.js'ten, tema /tema.js'ten gelir. Dış adres yok.
 import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Dock from '@/components/Dock.astro';
 import Footer from '@/components/Footer.astro';
+import Loader from '@/components/Loader.astro';
 import { SITE } from '@/config/site';
 
 interface Props {
@@ -49,6 +50,7 @@ const themeColor = headerTone === 'dark' ? '#070707' : '#f7f7f7';
     <link rel="preload" as="font" type="font/woff2" href="/fonts/MarkaDisplay-Medium.woff2" crossorigin />
   </head>
   <body>
+    <Loader />
     <a href="#icerik" class="skip-link">İçeriğe geç</a>
     <Header path={path} tone={headerTone} />
     <Dock path={path} />

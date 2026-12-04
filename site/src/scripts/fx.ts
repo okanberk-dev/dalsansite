@@ -7,6 +7,8 @@
 //      bölümün kendi ::before katmanı yanar (--glow-x/--glow-y, data-glow). Bölümlerin nokta ızgarası sayfa
 //      ızgarasıyla aynı hizada dursun diye her bölüme belge içindeki konumu yazılır (--room-x/--room-y).
 //   4. Alt bilgi: dar ekranda bağlantı grupları başlığındaki düğmeyle açılır.
+// Açılış yükleyicisini loader.ts kaldırır (ilk iş olarak yüklenir).
+import './loader';
 import { presence } from './presence';
 
 const DARK_ROOMS = 'main .theme-dark, footer.theme-dark';

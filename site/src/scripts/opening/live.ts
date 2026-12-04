@@ -161,6 +161,9 @@ export function startLive({ root, stage, canvas, onStuck }: Parts): Live | null 
   // Sahnenin saati yalnız çizilen karelerde ilerler: sekme arkada açıldıysa ya da sayfa geç göründüyse yükleme
   // anı (ışık sütunu) kullanıcı sahneyi ilk gördüğünde oynar, görünmeden bitmiş olmaz.
   let clock = 0;
+  // Açılış yükleyicisi (Loader.astro) üstteyken saat durur: ışık sütunu yükleyici kalkınca iner, arkada oynayıp bitmez.
+  const html = document.documentElement;
+  const veiled = document.querySelector('[data-loader]') ? () => !html.classList.contains('is-loaded') : () => false;
   let last = performance.now();
   let raf = 0;
   let running = false;
@@ -218,7 +221,7 @@ export function startLive({ root, stage, canvas, onStuck }: Parts): Live | null 
     last = now;
     governor.sample(gap);
     const dt = Math.min(Math.max(gap, 0) / 1000, 0.1);
-    clock += dt;
+    if (!veiled()) clock += dt;
     const time = clock;
 
     const target = readScroll();

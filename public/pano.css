@@ -1596,8 +1596,108 @@ a:hover {
   height: 22px;
   animation-duration: 0.9s;
 }
+/* Açılış yükleyicisi (#yukleniyor): NextGen'in LED "Odak" işareti, tanıtımdaki
+   yükleyiciyle aynı (site/src/components/Loader.astro). Söndürülmüş LED metin
+   renginde %13 saydam; önce turuncu göz bebeği, mercek ondan dışa, sonra iki ayak yanar (led-2…led-9
+   yanma sırası), göz bebeğinin iki halesi nabız gibi atar, alttaki ince çubukta
+   bir parça kayar (ne kadar süreceği bilinmez). Kart yükleme boyunca çizilmez.
+   Siteye ulaşılamazsa (data-durum="ulasilamiyor") işaret söner, çubuk gizlenir. */
+.tek-kutu:has(> #yukleniyor:not([hidden])) {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
 #yukleniyor {
-  gap: 16px;
+  gap: 28px;
+  justify-items: center;
+  text-align: center;
+}
+.odak-yukleyici {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+}
+.odak-isaret {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+}
+.odak-isaret .led {
+  fill: var(--metin);
+  opacity: 0.13;
+}
+.odak-isaret .led-bebek {
+  fill: var(--marka-vurgu);
+  opacity: 0.3;
+}
+.odak-isaret .led-hale {
+  fill: var(--marka-vurgu);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.odak-cubuk {
+  width: 96px;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--metin) 13%, transparent);
+}
+.odak-cubuk > span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--marka-vurgu);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .odak-isaret .led { animation: odak-yan 0.32s ease-out forwards; }
+  .odak-isaret .led-bebek { animation-delay: 0.3s; }
+  .odak-isaret .led-2 { animation-delay: calc(0.3s + 2 * 55ms); }
+  .odak-isaret .led-3 { animation-delay: calc(0.3s + 3 * 55ms); }
+  .odak-isaret .led-4 { animation-delay: calc(0.3s + 4 * 55ms); }
+  .odak-isaret .led-5 { animation-delay: calc(0.3s + 5 * 55ms); }
+  .odak-isaret .led-6 { animation-delay: calc(0.3s + 6 * 55ms); }
+  .odak-isaret .led-7 { animation-delay: calc(0.3s + 7 * 55ms); }
+  .odak-isaret .led-8 { animation-delay: calc(0.3s + 8 * 55ms); }
+  .odak-isaret .led-9 { animation-delay: calc(0.3s + 9 * 55ms); }
+  .odak-isaret .led-hale-1 { animation: odak-hale 1.6s ease-in-out 0.45s infinite; }
+  .odak-isaret .led-hale-2 { animation: odak-hale 1.6s ease-in-out 0.6s infinite; }
+  .odak-cubuk > span { animation: odak-kayan 1.3s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .odak-isaret .led { opacity: 1; }
+  .odak-isaret .led-hale-1 { opacity: 0.16; }
+  .odak-cubuk { display: none; }
+}
+#yukleniyor[data-durum="ulasilamiyor"] .led,
+#yukleniyor[data-durum="ulasilamiyor"] .led-hale {
+  animation: none;
+}
+#yukleniyor[data-durum="ulasilamiyor"] .led {
+  opacity: 0.13;
+}
+#yukleniyor[data-durum="ulasilamiyor"] .led-bebek {
+  fill: var(--metin);
+}
+#yukleniyor[data-durum="ulasilamiyor"] .led-hale {
+  opacity: 0;
+}
+#yukleniyor[data-durum="ulasilamiyor"] .odak-cubuk {
+  visibility: hidden;
+}
+@keyframes odak-yan {
+  to { opacity: 1; }
+}
+@keyframes odak-hale {
+  0%,
+  100% { opacity: 0.05; scale: 0.85; }
+  50% { opacity: 0.18; scale: 1.08; }
+}
+@keyframes odak-kayan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
 }
 
 .giris-formu,
