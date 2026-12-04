@@ -13,7 +13,7 @@ export const SITE = {
   phone: '',
   phoneHref: '',
   liveDemoUrl: '' as string,
-  ogImage: '/sahne-3d.jpg',
+  ogImage: '/simge-512.png',
   themeColor: '#FF5A1F',
 } as const;
 

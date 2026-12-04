@@ -1,6 +1,6 @@
 ---
 // Closing: her sayfanın sonundaki gece kapanış (özgün, durağan düzen). Üstte DarkEdge, derin siyah bölüm, ortada
-// hero boyunda işaret (noktaları görünüme girince sırayla yanar), altında başlık ve düğme.
+// hero boyunda işaret (göz bebeği görünüme girince açılır), altında başlık ve düğme.
 //   variant="page" (iç sayfalar): işaret + başlık + düğme.
 //   variant="home" (ana sayfa): işaretle başlık arasına cümle öbekleri girer (Statement).
 // Düğme verilmezse başlığın altında Dock menünün oturacağı yuva durur ([data-dock-place]; Dock.astro / dock.ts).
@@ -70,8 +70,8 @@ const { lines = T.lines, title = home ? T.home : T.page } = Astro.props;
     pointer-events: none;
     background-image: radial-gradient(closest-side, color-mix(in srgb, var(--background-accent) 20%, transparent), transparent);
   }
-  /* Noktalar bölüm görünene kadar bekler, belirince sırayla yanar. */
-  :global(.js .closing-root .sign:not(.is-revealed) .led) { animation-name: none; }
+  /* Göz bebeği bölüm görünene kadar bekler, belirince açılır. */
+  :global(.js .closing-root .sign:not(.is-revealed) .pupil) { animation-name: none; }
   .copy { display: flex; flex-direction: column; align-items: center; width: 100%; }
   .copy :global(h2) { max-width: var(--max-width-narrow); }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-16); width: 100%; }

@@ -10,6 +10,8 @@ export type StillShape =
   | { k: 'face'; points: string; material: Material; shade: number }
   | { k: 'poly'; points: string; tone: Tone; alpha?: number; round: number }
   | { k: 'dot'; cx: number; cy: number; r: number; tone: Tone; alpha?: number }
+  /** İşaret 40 birimlik kutusuyla `matrix` ile yerine oturur (yerel doğrusal yaklaşım, yazıdaki gibi). */
+  | { k: 'mark'; matrix: string; tone: Tone; eye: Tone }
   | { k: 'text'; matrix: string; text: string; size: number; weight: number; anchor: 'start' | 'middle' | 'end'; tone: Tone };
 
 const fix = (n: number, digits = 1) => String(+n.toFixed(digits));
@@ -108,6 +110,9 @@ export function stillScene(model: Model = KIOSK) {
         rect(item.stroke ? 2 : 0, item.fill);
       } else if (item.k === 'dot') {
         shapes.push({ k: 'dot', cx: +fix(ox), cy: +fix(oy), r: +(item.r * unit).toFixed(2), tone: item.fill, alpha: item.alpha });
+      } else if (item.k === 'mark') {
+        const s = item.size / 40;
+        shapes.push({ k: 'mark', matrix: [a * s, b * s, c * s, e * s].map((n) => fix(n, 4)).concat(fix(ox), fix(oy)).join(' '), tone: item.fill, eye: item.eye });
       } else {
         shapes.push({
           k: 'text',

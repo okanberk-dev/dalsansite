@@ -1240,18 +1240,28 @@ a:hover {
   isolation: isolate;
   --marka-vurgu: #ff7a47;
 }
-/* NextGen'in üç boyutlu "N" sahnesi: fabrika bilgisayarının duvar
-   kâğıdındaki sahnenin AsilPOS turuncusuna boyanmış hâli (04.12.2026).
-   Üstte ve altta yazı okunsun diye koyu geçiş; sahne çok yavaş yaklaşıp
-   uzaklaşır (derinlik hissi), "hareketi azalt" açıksa durur. */
+/* Marka sahnesi: NextGen'in Odak N işareti (isaret.svg, sade: açık işaret,
+   halkalı turuncu göz bebeği) gece zemininde, sitenin açılışı gibi. Tepeden
+   ince bir ışık sütunu göz bebeğine iner (işaretin arkasından geçer, mercekte
+   gizlenir, göz bebeğinin halkasında görünür); altında zemine vuran turuncu
+   parıltı, arkada LED nokta ızgarası. Katmanlar üstten alta: yazı için koyu
+   geçiş, işaret, ışık sütunu (çekirdek ve hale), parıltılar, nokta ızgarası.
+   İşaret yüksekliğin %40'ı, dikeyde %34: göz bebeği %40,4'te, sütun %42'de
+   (noktanın alt kenarı) biter. Sahne çok yavaş yaklaşıp uzaklaşır (derinlik
+   hissi), "hareketi azalt" açıksa durur. */
 .sahne {
   position: absolute;
   inset: -3%;
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(5, 5, 6, 0.7) 0%, rgba(5, 5, 6, 0) 26%, rgba(5, 5, 6, 0) 52%, rgba(5, 5, 6, 0.92) 100%),
-    radial-gradient(120% 70% at 50% 45%, rgba(5, 5, 6, 0) 40%, rgba(5, 5, 6, 0.55) 100%),
-    url(/sahne-3d.jpg) center 36% / cover no-repeat;
+    url(/isaret.svg) 50% 34% / auto 40% no-repeat,
+    linear-gradient(90deg, transparent calc(50% - 1px), var(--marka-vurgu) calc(50% - 1px), var(--marka-vurgu) calc(50% + 1px), transparent calc(50% + 1px)) 0 0 / 100% 42% no-repeat,
+    linear-gradient(90deg, transparent calc(50% - 14px), rgba(255, 90, 31, 0.16) 50%, transparent calc(50% + 14px)) 0 0 / 100% 42% no-repeat,
+    radial-gradient(26% 7% at 50% 62%, rgba(255, 90, 31, 0.34), transparent 72%),
+    radial-gradient(55% 40% at 50% 40%, rgba(255, 90, 31, 0.12), transparent 72%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 0.75px, transparent 1px) 0 0 / 16px 16px,
+    #050506;
   animation: sahne-derinlik 18s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -1564,14 +1574,16 @@ a:hover {
     min-height: 220px;
     padding: calc(20px + env(safe-area-inset-top)) 20px 52px;
   }
-  /* Telefonda ve tablette sahne kısa bir şerittir: marka adı N'nin parlak
-     ayağına denk gelir. Üstteki koyu geçiş uzar ("DALSAN İSG" her karede
-     okunur); görsel dikeyde %48'e kayar, göz bebeği (görselin ortası)
-     giriş kartının arkasında kalmaz. */
+  /* Telefonda ve tablette sahne kısa bir şerittir: marka adı solda, işaret
+     sağda durur (ikisi üst üste binmez); ışık sütunu yok, parıltı ve nokta
+     ızgarası kalır. İşaret giriş kartının arkasında kalmasın diye şeridin
+     üst kısmındadır. */
   .sahne {
     background:
-      linear-gradient(180deg, rgba(5, 5, 6, 0.88) 0%, rgba(5, 5, 6, 0.62) 30%, rgba(5, 5, 6, 0) 58%, rgba(5, 5, 6, 0.6) 100%),
-      url(/sahne-3d.jpg) center 48% / cover no-repeat;
+      url(/isaret.svg) right 32px top calc(50% - 12px) / auto 46% no-repeat,
+      radial-gradient(28% 42% at 84% 46%, rgba(255, 90, 31, 0.16), transparent 72%),
+      radial-gradient(circle, rgba(255, 255, 255, 0.07) 0.75px, transparent 1px) 0 0 / 16px 16px,
+      #050506;
   }
   .marka-adi img {
     width: 32px;

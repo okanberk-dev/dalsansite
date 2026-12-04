@@ -2057,7 +2057,7 @@ code {
   justify-content: flex-end;
   background:
     linear-gradient(180deg, rgba(5, 5, 6, 0) 40%, rgba(5, 5, 6, 0.8) 100%),
-    url(/sahne-3d.jpg) center 34% / cover no-repeat,
+    url(/isaret.svg) center 34% / auto 46% no-repeat,
     #050506;
   color: #ffffff;
 }

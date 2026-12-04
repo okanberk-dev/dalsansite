@@ -4,7 +4,7 @@
 //   q.xyzw yarıçap, parlaklık (0-1), rastgele tohum, katmana özgü değer (sıra, şerit…)
 //   r.xy   vurgu (0 nötr … 1 turuncu), katmana özgü değer (sönük nokta, yüzey, kapı kanadı…)
 // Rastgelelik tohumludur: sahne her yüklemede aynı kurulur.
-import { MARK_DOTS, MARK_RADIUS } from '@/data/mark';
+import { MARK_DOTS_FINE, MARK_FINE_RADIUS } from '@/data/mark';
 
 export const STRIDE = 9;
 
@@ -31,13 +31,13 @@ class Writer {
 }
 
 /**
- * İşaret: src/data/mark.ts deseni. Konum 36 birimlik görünüm kutusunun ortasına göre (birim), yarıçap birim;
+ * İşaret: src/data/mark.ts ince deseni (MARK_DOTS_FINE). Konum 36 birimlik görünüm kutusunun ortasına göre (birim), yarıçap birim;
  * q.w = yanma sırası (0-1), r = (vurgu, sönük nokta).
  */
 export function buildMark(): Float32Array {
   const w = new Writer();
   const rand = seeded(11);
-  for (const d of MARK_DOTS) w.add(d.x - 18, d.y - 18, 0, MARK_RADIUS * d.scale, 1, rand(), d.order, d.accent ? 1 : 0, d.dim ? 1 : 0);
+  for (const d of MARK_DOTS_FINE) w.add(d.x - 18, d.y - 18, 0, MARK_FINE_RADIUS * d.scale, 1, rand(), d.order, d.accent ? 1 : 0, d.dim ? 1 : 0);
   return w.done();
 }
 

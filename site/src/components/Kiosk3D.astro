@@ -15,6 +15,7 @@
 // Malzeme renkleri aşağıdaki --k-* değişkenlerindedir (hepsi belirteçlerden); kullanıldığı yerde ezilebilir.
 import { MODELS, type ModelName } from '@/scripts/kiosk3d/model';
 import { nextSerial, stillScene } from '@/scripts/kiosk3d/still';
+import { MARK_BODY, MARK_EYE, MARK_HOLE } from '@/data/mark';
 import { TONES } from '@/scripts/kiosk3d/ui';
 
 const T = {
@@ -82,6 +83,11 @@ const tone = (name: keyof typeof TONES) => `fill:var(${TONES[name]})`;
           <polygon points={s.points} style={`${tone(s.tone)};stroke:var(${TONES[s.tone]});stroke-width:${s.round}`} opacity={s.alpha} stroke-linejoin="round" />
         ) : s.k === 'dot' ? (
           <circle cx={s.cx} cy={s.cy} r={s.r} style={tone(s.tone)} opacity={s.alpha} />
+        ) : s.k === 'mark' ? (
+          <g transform={`matrix(${s.matrix})`}>
+            <path d={MARK_BODY + MARK_HOLE} fill-rule="evenodd" style={tone(s.tone)} />
+            <circle cx={MARK_EYE.cx} cy={MARK_EYE.cy} r={MARK_EYE.fill} style={tone(s.eye)} />
+          </g>
         ) : (
           <text transform={`matrix(${s.matrix})`} font-size={s.size} font-weight={s.weight} text-anchor={s.anchor} style={tone(s.tone)}>{s.text}</text>
         ),

@@ -1,8 +1,9 @@
 ---
-// NextGen Detector logosu: public/logo-kucuk.svg'deki N işaretinin LED nokta karşılığı (+ isteğe bağlı ad).
-// 36×36 görünüm kutusu; noktalar sırayla "dökülerek" yanar, üzerine gelince yeniden yanar. Desenin açıklaması:
-// src/data/mark.ts.
-import { MARK_DOTS, MARK_DOTS_PLAIN, MARK_RADIUS, MARK_DIM } from '@/data/mark';
+// NextGen Detector logosu: NextGen'in "Odak" N işareti (src/data/mark.ts), tek renk (currentColor) ve turuncu göz
+// bebeğiyle (+ isteğe bağlı ad). Küçük boyda (s, m) göz bebeği deliği doldurur; büyükte (l, hero) deliğin içinde daha
+// küçük nokta olarak durur, aradaki halka görünür. Yüklenince göz bebeği odaklanır gibi açılır; üzerine gelince kısılır
+// (küçük boyda büyük boyun halkası belirir). Panodaki karo ve sekme simgesi: public/logo.svg, logo-kucuk.svg.
+import { MARK_BODY, MARK_EYE, MARK_HOLE, MARK_VIEWBOX } from '@/data/mark';
 import { SITE } from '@/config/site';
 
 interface Props {
@@ -18,15 +19,13 @@ interface Props {
 }
 const { size = 'm', name = false, glass = false, href, class: cls = '' } = Astro.props;
 const Tag = href ? 'a' : 'span';
-// Sönük ve küçük noktalar (saklı T ve G) yalnız büyük boyutlarda çizilir; küçükte işaret yalın A'dır.
-const dots = size === 'l' || size === 'hero' ? MARK_DOTS : MARK_DOTS_PLAIN;
+const ring = size === 'l' || size === 'hero';
 ---
 <Tag class:list={['logo', cls]} href={href} aria-label={href ? SITE.name : undefined}>
   <span class:list={[glass && 'tile liquid']}>
-    <svg class:list={['mark', `mark-${size}`]} viewBox="0 0 36 36" aria-hidden="true">
-      {dots.map((d) => (
-        <circle cx={d.x} cy={d.y} r={MARK_RADIUS * d.scale} class:list={['led', d.accent && 'accent']} fill-opacity={d.dim ? MARK_DIM : undefined} style={`--delay:${d.order}s`} />
-      ))}
+    <svg class:list={['mark', `mark-${size}`]} viewBox={MARK_VIEWBOX} aria-hidden="true">
+      <path d={MARK_BODY + MARK_HOLE} fill-rule="evenodd" />
+      <circle class="accent pupil" cx={MARK_EYE.cx} cy={MARK_EYE.cy} r={ring ? MARK_EYE.ring : MARK_EYE.fill} />
     </svg>
   </span>
   {name && <span class="name">{SITE.name}</span>}
@@ -44,14 +43,17 @@ const dots = size === 'l' || size === 'hero' ? MARK_DOTS : MARK_DOTS_PLAIN;
   .mark-m { width: 24px; height: 24px; }
   .mark-l { width: 128px; height: 128px; }
   .mark-hero { width: var(--mark-size, 200px); height: var(--mark-size, 200px); }
-  .accent { fill: var(--text-link); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--text-link) 60%, transparent)); }
+  .accent { fill: var(--text-link); }
   .name { font-weight: 500; white-space: nowrap; }
   @media (max-width: 991px) { .mark-hero { --mark-size: 160px; } }
   @media (max-width: 479px) { .mark-s { width: 16px; height: 16px; } .mark-hero { --mark-size: 56px; } }
   @media (prefers-reduced-motion: no-preference) {
-    .led { animation: pour var(--duration-base) var(--delay) backwards; }
-    .logo:hover .led { animation-name: pour-again; }
+    .pupil {
+      transform-box: fill-box; transform-origin: center;
+      transition: scale 0.35s var(--ease-out);
+      animation: logo-focus 0.7s var(--ease-out) 0.15s backwards;
+    }
+    .logo:hover .pupil { scale: 0.6; }
   }
-  @keyframes pour { 0% { opacity: 0; } 30% { opacity: 1; } 50% { opacity: 0.64; } to { opacity: 1; } }
-  @keyframes pour-again { 0% { opacity: 0; } 30% { opacity: 1; } 50% { opacity: 0.64; } to { opacity: 1; } }
+  @keyframes logo-focus { from { scale: 0; } 60% { scale: 1.15; } to { scale: 1; } }
 </style>

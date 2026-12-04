@@ -4,7 +4,7 @@
 // perspektife izdüşürülüp durağan SVG'ye girer (still.ts), dokunma bölgeleri isabet testini besler (Hit).
 // Renkler ton adıyla verilir; ton → CSS değişkeni eşlemesi TONES'tadır (Kiosk3D.astro tanımlar).
 // Kameralar, bölümler ve olay numarası örnektir; ekran bunu kendi üstünde yazar.
-import { MARK_DOTS_PLAIN, MARK_RADIUS } from '@/data/mark';
+import { MARK_BODY, MARK_EYE, MARK_HOLE } from '@/data/mark';
 
 export const TONES = {
   bg: '--k-ui-bg',
@@ -29,6 +29,8 @@ interface Common {
 export type Item =
   | (Common & { k: 'rect'; x: number; y: number; w: number; h: number; r?: number; stroke?: Tone })
   | (Common & { k: 'dot'; x: number; y: number; r: number })
+  /** NextGen Detector işareti (src/data/mark.ts): sol üst köşesi x, y; kenarı size. Gövde `fill`, göz bebeği `eye` tonunda. */
+  | (Common & { k: 'mark'; x: number; y: number; size: number; eye: Tone })
   | (Common & { k: 'text'; x: number; y: number; text: string; size: number; weight?: number; align?: 'left' | 'center' | 'right' })
   /** Yuvarlak uçlu çizgi: `arc` verilirse (yarıçap, başlangıç, bitiş açısı) ilk noktanın çevresinde yay çizilir. Yalnız dokuda. */
   | (Common & { k: 'line'; points: [number, number][]; width: number; arc?: [number, number, number] });
@@ -142,10 +144,7 @@ const tileBox = (i: number): Box => ({ x: TILE.x + (i % 2) * (TILE.w + TILE.gap)
 const PAY: Box = { x: 318, y: 858, w: 186, h: 68 };
 
 function header(items: Item[], w: number, title: string, right: string) {
-  const scale = 46 / 36;
-  for (const d of MARK_DOTS_PLAIN) {
-    items.push({ k: 'dot', x: 30 + d.x * scale, y: 28 + d.y * scale, r: MARK_RADIUS * scale, fill: d.accent ? 'accent' : 'ink' });
-  }
+  items.push({ k: 'mark', x: 30, y: 28, size: 46, fill: 'ink', eye: 'accent' });
   items.push({ k: 'text', x: 92, y: 63, text: 'NextGen', size: 34, weight: 600, fill: 'ink' });
   items.push({ k: 'text', x: w - 30, y: 60, text: NOTE.screen, size: 17, fill: 'muted', align: 'right' });
   items.push({ k: 'rect', x: 0, y: 102, w, h: 2, fill: 'line' });
@@ -325,6 +324,16 @@ export function paintAtlas(ctx: CanvasRenderingContext2D, atlas: Atlas, faces: F
         ctx.beginPath();
         ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
         ctx.fill();
+      } else if (item.k === 'mark') {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.scale(item.size / 40, item.size / 40);
+        ctx.fill(new Path2D(MARK_BODY + MARK_HOLE), 'evenodd');
+        ctx.fillStyle = colors[item.eye];
+        ctx.beginPath();
+        ctx.arc(MARK_EYE.cx, MARK_EYE.cy, MARK_EYE.fill, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (item.k === 'line') {
         ctx.strokeStyle = colors[item.fill];
         ctx.lineWidth = item.width;
