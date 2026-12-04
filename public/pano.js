@@ -711,6 +711,7 @@ function panoyuBaslat() {
     $("kenar-ad").textContent = oturum.ad;
     $("kenar-rol").textContent = rolAdi;
     $("kenar-bas").textContent = basHarfler(oturum.ad);
+    $("ust-bas").textContent = basHarfler(oturum.ad);
     const kurucu = oturum.kurucu;
     $("sifre-ac").hidden = kurucu || !$("hesabim-formu").hidden;
     if (kurucu) $("hesabim-formu").hidden = true;
@@ -1169,6 +1170,8 @@ function panoyuBaslat() {
     let ad = gorunumAdi() || aktifGorunum;
     if (!gorunumYetkili(ad)) ad = "genel";
     aktifGorunum = ad;
+    // Kabuk hangi ekranda olduğunu bilir (pano.css: Genel bakış masaüstünde başlıksız)
+    $("kabuk").dataset.gorunum = ad;
     for (const kutu of document.querySelectorAll(".gorunum")) {
       kutu.hidden = kutu.dataset.gorunum !== ad;
     }
@@ -1434,6 +1437,12 @@ function panoyuBaslat() {
     yaz($("son-rapor"), hap.saat);
     yaz($("hap-kisa"), hap.kisa);
     $("baglanti-hapi").setAttribute("aria-label", "Bağlantı: " + hap.metin + (hap.saat ? ", " + hap.saat : ""));
+    // Rayın dibindeki durum satırı (AsilPOS .lp-rail-foot): canlıyken son raporun
+    // saati, değilse durumun kendisi; nokta hapla aynı renkte
+    const rayDurum = $("ray-durum");
+    rayDurum.className = "ray-durum" + (hap.sinif ? " " + hap.sinif : "");
+    yaz($("ray-saat"), hap.sinif === "basari" ? hap.saat : hap.metin);
+    rayDurum.setAttribute("aria-label", "Bağlantı: " + hap.metin + (hap.saat ? ", " + hap.saat : "") + "; Genel bakış");
 
     const uyari = uyariBilgisi(veri);
     const bant = $("durum-bandi");
@@ -5065,6 +5074,7 @@ function panoyuBaslat() {
     istekSuruyor = true;
     const yenile = $("yenile");
     yenile.classList.add("donuyor");
+    $("ray-yenile").classList.add("donuyor");
     try {
       const kareSorgusu = kareIzleniyor() ? gorunenKameraSorgusu() : null;
       const adres = dinleniyor()
@@ -5140,7 +5150,10 @@ function panoyuBaslat() {
       istekSuruyor = false;
       // Dönüş en az bir tur sürsün: hızlı cevapta da yenilendiği görülsün
       setTimeout(function () {
-        if (!istekSuruyor) yenile.classList.remove("donuyor");
+        if (!istekSuruyor) {
+          yenile.classList.remove("donuyor");
+          $("ray-yenile").classList.remove("donuyor");
+        }
       }, 700);
     }
   }
@@ -5379,10 +5392,13 @@ function panoyuBaslat() {
   window.addEventListener("storage", temaSeciminiCiz);
   temaSeciminiCiz();
 
-  $("yenile").addEventListener("click", function () {
-    yukle();
-    if (aktifGorunum === "kullanicilar" && gorunumYetkili("kullanicilar")) hesaplariYukle();
-  });
+  // Üst çubuktaki (telefon) ve raydaki (masaüstü) Yenile aynı işi yapar
+  for (const kimlik of ["yenile", "ray-yenile"]) {
+    $(kimlik).addEventListener("click", function () {
+      yukle();
+      if (aktifGorunum === "kullanicilar" && gorunumYetkili("kullanicilar")) hesaplariYukle();
+    });
+  }
 
   // Görünmeyen sekme sunucuyu yormaz; sekmeye dönünce hemen tazelenir.
   document.addEventListener("visibilitychange", function () {

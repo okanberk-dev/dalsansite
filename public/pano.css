@@ -251,6 +251,17 @@
      (AsilPOS --admin-primary-line, --admin-primary-soft-hover) */
   --vurgu-cizgi: #ffcab7;
   --vurgu-acik-hover: #ffe5db;
+  /* AsilPOS'un durum katmanları (lafpos src/index.css): üzerine gelme ve basma
+     saydam mürekkep; ikincil düğme, alan ve çipin çok hafif gölgesi
+     (--shadow-control); ana eylemin mürekkep gölgesi (--shadow-action); seçili
+     sekme ve alt menünün dolgusu (--menu-active-bg / -ink). Gecede gölge yok. */
+  --hover: rgba(13, 16, 18, 0.045);
+  --press: rgba(13, 16, 18, 0.09);
+  --golge-denetim: 0 1px 2px rgba(13, 16, 18, 0.05);
+  --golge-aksiyon: 0 6px 16px -8px rgba(13, 16, 18, 0.45);
+  --secili-zemin: #0d1012;
+  --secili-yazi: #ffffff;
+  --ray-soluk: #535d58;
   color-scheme: light;
 }
 
@@ -404,6 +415,13 @@
   --golge-yuzen: 0 16px 40px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --vurgu-cizgi: #8a3a1c;
   --vurgu-acik-hover: #472215;
+  --hover: rgba(255, 255, 255, 0.06);
+  --press: rgba(255, 255, 255, 0.1);
+  --golge-denetim: none;
+  --golge-aksiyon: none;
+  --secili-zemin: #eef0ec;
+  --secili-yazi: #0d1012;
+  --ray-soluk: #9aa59f;
 }
 
 /* Telefonda ve dokunmatik ekranda dokunma hedefi en az 44 px */
@@ -1821,8 +1839,10 @@ a:hover {
 .icerik:focus {
   outline: none;
 }
-/* Ekran değişince odak başlığa gelir (pano.js); fareyle gelindiyse halka çıkmaz */
-#gorunum-basligi:focus:not(:focus-visible) {
+/* Ekran değişince odak başlığa gelir (pano.js): ekran okuyucu yeni ekranın adını
+   okur. Başlık tıklanan bir öğe değildir; klavyeyle gelindiğinde de etrafına
+   turuncu çerçeve çizilmez (sonraki Tab ilk denetime gider) */
+#gorunum-basligi:focus {
   outline: none;
 }
 .gorunum {
@@ -4470,42 +4490,129 @@ a:hover {
     border: 0;
     border-radius: 0;
   }
+  /* Üst şerit (AsilPOS'un telefon şeridi, lafpos AppShell): zeminle aynı yüzey,
+     altında çizgi yok; solda marka karosu, yanında iki satır (ekranın adı 18/700,
+     altında 12 px soluk durum: nokta, Canlı, saat), sağda yuvarlak Yenile ve kişinin
+     yuvarlak avatarı (44 px). Sayfa gövdeden kaydığı için şerit yapışkan. */
   .ust-cubuk {
     position: sticky;
     top: 0;
     z-index: 20;
     gap: 8px;
-    min-height: 56px;
-    padding: env(safe-area-inset-top) 8px 0 12px;
-    background: var(--cam);
-    -webkit-backdrop-filter: saturate(1.8) blur(16px);
-    backdrop-filter: saturate(1.8) blur(16px);
-    border-bottom: 1px solid var(--cizgi);
+    min-height: 64px;
+    padding: max(8px, env(safe-area-inset-top)) 8px 8px 12px;
+    background: var(--zemin);
+    border-bottom: 0;
+  }
+  .ust-sol {
+    flex: 1;
+    gap: 8px;
+  }
+  .baslik-metni {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: 4px;
   }
   .ust-cubuk h1 {
     overflow: hidden;
-    font-size: 17px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: -0.025em;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .ust-cubuk p {
     display: none;
   }
-  .ust-sag {
-    gap: 4px;
+  /* Durum satırı: hap değil, başlığın altında soluk yazı (nokta ve "Canlı · 11:07") */
+  .baslik-metni .hap,
+  .baslik-metni .hap.basari,
+  .baslik-metni .hap.tehlike,
+  .baslik-metni .hap.uyari {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+    margin-top: 1px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--metin-3);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    white-space: nowrap;
   }
-  .ust-sag .ikon-dugme.kenarli {
+  .baslik-metni .hap.tehlike {
+    color: var(--tehlike);
+    font-weight: 500;
+  }
+  .baslik-metni .hap .nokta {
+    width: 8px;
+    height: 8px;
+  }
+  .baslik-metni .hap.basari .nokta {
+    background: var(--basari-nokta);
+    box-shadow: 0 0 0 3px var(--basari-acik);
+  }
+  .baslik-metni .hap-saat {
+    color: inherit;
+    font-weight: 400;
+  }
+  .baslik-metni .hap-saat::before {
+    content: "· ";
+  }
+  .ust-sag {
+    gap: 8px;
+  }
+  /* Yuvarlak düğme (AsilPOS TOP_BTN, .lp-top-pill): kâğıt tonu ve saç teli */
+  .ust-sag .ikon-dugme.kenarli,
+  .ust-kisi {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     border: 0;
-    background: transparent;
+    border-radius: 999px;
+    background: var(--yuzey);
+    box-shadow: inset 0 0 0 1px var(--cizgi);
+    color: var(--metin);
+  }
+  .ust-sag .ikon-dugme.kenarli:hover {
+    background: color-mix(in oklab, var(--yuzey), var(--metin) 5%);
+    box-shadow: inset 0 0 0 1px var(--cizgi);
+  }
+  .ust-sag .ikon-dugme.kenarli:active {
+    background: color-mix(in oklab, var(--yuzey), var(--metin) 9%);
   }
   .ust-sag .ikon-dugme .simge {
     width: 20px;
     height: 20px;
   }
+  .ust-kisi {
+    background: transparent;
+    box-shadow: none;
+    text-decoration: none;
+  }
+  .ust-kisi .bas {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+  .ust-kisi:active {
+    opacity: 0.7;
+  }
   .mobil-logo {
     display: block;
     flex: none;
-    margin-right: 4px;
+    width: 44px;
+    height: 44px;
   }
   .geri-dugmesi {
     display: inline-grid;
@@ -4529,15 +4636,8 @@ a:hover {
     width: 7px;
     height: 7px;
   }
-  .ust-sag .hap-metni,
-  .ust-sag .hap-saat {
-    display: none;
-  }
-  .ust-sag .hap-kisa {
-    display: inline;
-  }
   .icerik {
-    padding: 12px 16px calc(16px + 74px + env(safe-area-inset-bottom));
+    padding: 4px 12px calc(16px + 76px + env(safe-area-inset-bottom));
   }
             .kare-izgarasi {
     grid-template-columns: minmax(0, 1fr);
@@ -4608,47 +4708,25 @@ a:hover {
     margin-left: 0;
   }
 
+  /* Alt menü (AsilPOS'un yüzen doku, lafpos AppShell): kartın yüzeyi, saç teli,
+     köşe 24, tek yumuşak gölge (gecede yok); her sekme 56 px yüksek, köşe 18;
+     etkin sekme mürekkep dolgu, beyaz simge ve kalın ad (gecede açık dolgu).
+     Dokununca hafifçe içe basar. */
   .sekme-cubugu {
     position: fixed;
     left: 50%;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: max(8px, env(safe-area-inset-bottom));
     z-index: 30;
     display: flex;
     gap: 2px;
-    width: calc(100% - 24px);
-    max-width: 480px;
-    height: 62px;
-    padding: 6px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background-color: var(--sekme-zemin);
-    background-image: linear-gradient(180deg, var(--cam-ust), transparent 42%), linear-gradient(0deg, var(--cam-alt), transparent 46%);
-    -webkit-backdrop-filter: saturate(1.8) blur(22px);
-    backdrop-filter: saturate(1.8) blur(22px);
-    box-shadow: inset 0 1px 0.5px var(--cam-isik), inset 0 -1px 1px var(--cam-golge), 0 0 0 0.5px var(--sekme-kenar), var(--sekme-golge);
+    width: calc(100% - 20px);
+    max-width: 520px;
+    padding: 4px;
+    border: 1px solid var(--cizgi);
+    border-radius: 24px;
+    background: var(--yuzey);
+    box-shadow: 0 12px 32px -16px rgba(13, 16, 18, 0.4);
     transform: translateX(-50%);
-    isolation: isolate;
-  }
-  /* Sıvı cam kenarı: köşeden köşeye sönen 1 px parlak halka ve sol üstten vuran parıltı. */
-  .sekme-cubugu::before,
-  .sekme-cubugu::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-  }
-  .sekme-cubugu::before {
-    inset: -1px;
-    padding: 1px;
-    background: linear-gradient(140deg, var(--cam-halka) 0%, transparent 30%, transparent 62%, var(--cam-halka-2) 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  }
-  .sekme-cubugu::after {
-    inset: 0;
-    background: radial-gradient(120% 160% at 16% -40%, var(--cam-parilti), transparent 52%);
   }
   .sekme {
     position: relative;
@@ -4658,29 +4736,44 @@ a:hover {
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-width: 44px;
-    border-radius: 999px;
+    min-width: 0;
+    min-height: 56px;
+    border-radius: 18px;
     color: var(--metin-3);
     font-size: 11px;
-    font-weight: 600;
-    line-height: 14px;
+    font-weight: 500;
+    line-height: 16px;
     text-decoration: none;
-    transition: transform var(--gecis);
+    transition:
+      background-color 150ms var(--egri-cikis),
+      color 150ms var(--egri-cikis),
+      transform 150ms var(--egri-cikis);
+  }
+  .sekme > span:not(.sayac) {
+    max-width: 100%;
+    padding: 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .sekme:active {
-    transform: scale(0.95);
+    background: var(--press);
+    transform: scale(0.96);
   }
   .sekme:hover {
     color: var(--metin);
   }
   .sekme[aria-current="page"] {
-    background: var(--cam-secili);
-    color: var(--metin);
-    box-shadow: inset 0 1px 0.5px var(--cam-isik), inset 0 -1px 1px var(--cam-golge), 0 2px 8px -2px var(--cam-golge);
+    background: var(--secili-zemin);
+    color: var(--secili-yazi);
+    font-weight: 600;
   }
   .sekme .simge {
     width: 22px;
     height: 22px;
+  }
+  .sekme[aria-current="page"] .simge {
+    stroke-width: 2.25;
   }
   .sekme .sayac {
     position: absolute;
@@ -4726,12 +4819,6 @@ a:hover {
 @media (prefers-reduced-transparency: reduce) {
   .ust-cubuk {
     background: var(--yuzey);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  /* Cam çubuk: arkası görünmez, ışık kenarı ve parıltı kalır. */
-  .sekme-cubugu {
-    background-color: var(--yuzey);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -5950,7 +6037,7 @@ textarea {
     align-items: flex-end;
     min-height: 0;
     background: transparent;
-    padding: 2px 0 28px;
+    padding: 6px 4px 16px;
     border-bottom: 0;
   }
   /* AsilPOS .lp-name / .lp-sub: Inter kalın, sıkı aralık başlık; altında tek
@@ -5975,12 +6062,25 @@ textarea {
     line-height: 1.45;
     animation: ad-gel 700ms var(--egri-cikis) 180ms backwards;
   }
-  .ust-sag {
-    gap: 10px;
-    padding-bottom: 6px;
+  /* AsilPOS'ta üst çubuk yalnız ekranın sekmeleri varken çıkar; durum (nokta ve
+     saat), Yenile ve kişi rayın dibindedir (lafpos DESIGN.md §3 "Kabuk") */
+  .ust-sag,
+  .baslik-metni .hap {
+    display: none;
+  }
+  /* Genel bakış AsilPOS'un Patron paneli gibi başlıksız açılır: kahramanın
+     durum satırı ve dev rakam başlığın işini görür; başlık ekran okuyucuda kalır */
+  .kabuk[data-gorunum="genel"] .ust-cubuk {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   .icerik {
-    gap: var(--icerik-ara);
+    gap: 16px;
     padding: 0;
   }
   .izgara-ana,
@@ -6009,26 +6109,11 @@ textarea {
   .sayfa-karti {
     background: transparent;
   }
-  .ust-cubuk {
-    border-bottom-color: var(--ayrac);
-  }
-  .ust-cubuk h1 {
-    font-size: 18px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
   .kart {
     padding: 20px;
   }
   .kare-izgarasi {
     gap: 16px;
-  }
-  .sekme-cubugu {
-    border-radius: 999px;
-  }
-  .sekme[aria-current="page"] {
-    background: var(--kuyu);
-    box-shadow: inset 0 1px 0.5px var(--cam-isik), var(--golge-xs);
   }
   .sekme .sayac {
     background: var(--mor-dolu);
@@ -6059,28 +6144,40 @@ textarea {
    koyulaşır. Gece teması aynı kuralla (renkler aşağıda, AsilPOS Keel). */
 @media (min-width: 1024px) {
   .kabuk {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 24px;
-    padding: 16px 32px 40px 16px;
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 20px;
+    padding: 12px 20px 24px 12px;
   }
   .kenar {
-    top: 16px;
+    top: 12px;
     align-items: stretch;
-    gap: 4px;
-    height: calc(100vh - 32px);
-    height: calc(100dvh - 32px);
-    padding: 12px 8px 10px;
+    gap: 8px;
+    height: calc(100vh - 24px);
+    height: calc(100dvh - 24px);
+    padding: 12px 9px;
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: none;
     background: var(--yuzey);
     border: 1px solid var(--cizgi);
-    border-radius: 22px;
+    border-radius: 18px;
   }
   .logo-satiri {
-    width: 48px;
-    height: 48px;
-    margin: 0 auto 10px;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    margin: 0 0 2px;
+    border-radius: 14px;
+    transition: background-color 150ms var(--egri-cikis);
+  }
+  .logo-satiri:hover {
+    background: var(--hover);
+  }
+  .logo-satiri img {
+    width: 40px;
+    height: 40px;
   }
   .menu {
     align-items: stretch;
@@ -6090,7 +6187,8 @@ textarea {
   .menu > .grup-basligi + .grup-basligi,
   .menu > .menu-ogesi + .grup-basligi {
     width: 32px;
-    margin: 8px auto;
+    margin: 6px auto;
+    background: var(--cizgi);
   }
   .menu-ogesi,
   .hesap-bagi,
@@ -6100,21 +6198,21 @@ textarea {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     width: 100%;
     height: auto;
-    min-height: 60px;
-    padding: 6px 4px;
+    min-height: 56px;
+    padding: 5px 4px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 12px;
     background: transparent;
     box-shadow: none;
-    color: var(--metin-3);
+    color: var(--ray-soluk);
     font-weight: 500;
     text-decoration: none;
     transition:
-      color var(--gecis) var(--egri),
-      opacity var(--gecis) var(--egri);
+      color 150ms var(--egri-cikis),
+      opacity 150ms var(--egri-cikis);
   }
   .menu-ogesi .simge,
   .kenar-alt .ikon-dugme .simge {
@@ -6129,8 +6227,17 @@ textarea {
   }
   .menu-ogesi:active,
   .hesap-bagi:active,
-  .kenar-alt .ikon-dugme:active {
-    opacity: 0.7;
+  .kenar-alt .ikon-dugme:active,
+  .ray-durum:active {
+    opacity: 0.64;
+  }
+  .menu-ogesi:focus-visible,
+  .hesap-bagi:focus-visible,
+  .kenar-alt .ikon-dugme:focus-visible,
+  .ray-durum:focus-visible,
+  .logo-satiri:focus-visible {
+    outline: 2px solid var(--metin);
+    outline-offset: -2px;
   }
   .menu-ogesi[aria-current="page"],
   .hesap-bagi[aria-current="page"] {
@@ -6141,6 +6248,7 @@ textarea {
   }
   .menu-ogesi[aria-current="page"] .simge {
     color: var(--marka-vurgu);
+    stroke-width: 2.1;
   }
   /* Ad artık hep görünür, simgenin altında (eski ipucu hapı kalktı) */
   .menu-metni,
@@ -6152,13 +6260,14 @@ textarea {
     border-radius: 0;
     background: none;
     box-shadow: none;
+    overflow: hidden;
     color: inherit;
     font-size: 11.5px;
     font-weight: inherit;
-    line-height: 1.2;
+    line-height: 1.15;
     text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     opacity: 1;
     transform: none;
     pointer-events: none;
@@ -6173,15 +6282,62 @@ textarea {
     gap: 2px;
     margin-top: auto;
     padding: 8px 0 0;
-    border-top: 1px solid var(--ayrac);
+    border-top: 1px solid var(--cizgi);
   }
-  .hesap-bagi .bas {
-    width: 30px;
-    height: 30px;
+  /* Durum satırı (AsilPOS rayının dibi): nokta ve son raporun saati tek satırda;
+     canlıyken yeşil nokta ve yumuşak halkası, haber yokken kırmızı, kapalıyken gri */
+  .ray-durum {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 4px;
+    border-radius: 12px;
+    color: var(--ray-soluk);
     font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition:
+      color 150ms var(--egri-cikis),
+      opacity 150ms var(--egri-cikis);
+  }
+  .ray-durum:hover {
+    color: var(--metin);
+  }
+  .ray-durum .nokta {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--notr-nokta);
+  }
+  .ray-durum.basari .nokta {
+    background: var(--basari-nokta);
+    box-shadow: 0 0 0 4px var(--basari-acik);
+  }
+  .ray-durum.tehlike {
+    color: var(--tehlike);
+  }
+  .ray-durum.tehlike .nokta {
+    background: var(--tehlike-nokta);
+  }
+  .ray-saat {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Kişi: köşeli küçük avatar (AsilPOS rayındaki kişi karosu), altında ad */
+  .hesap-bagi .bas {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    font-size: 11px;
   }
   .hesap-bagi[aria-current="page"] .bas {
-    box-shadow: 0 0 0 2px var(--yuzey), 0 0 0 3.5px var(--marka-vurgu);
+    box-shadow: inset 0 0 0 1px var(--metin);
   }
   .hesap-adi {
     position: static;
@@ -6205,15 +6361,36 @@ textarea {
     display: none;
   }
 }
-@media (min-width: 1024px) and (max-height: 760px) {
+/* Alçak ekranda satır bir boy sık (AsilPOS: 800 px altında 52, 768 altında 44):
+   ekranların hepsi kaydırmadan sığar */
+@media (min-width: 1024px) and (max-height: 800px) {
   .menu-ogesi,
   .hesap-bagi,
   .kenar-alt .ikon-dugme {
     min-height: 52px;
-    padding-block: 4px;
+    gap: 2px;
   }
   .logo-satiri {
-    margin-bottom: 4px;
+    min-height: 44px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 768px) {
+  .kenar {
+    gap: 6px;
+    padding-block: 8px;
+  }
+  .menu-ogesi,
+  .hesap-bagi,
+  .kenar-alt .ikon-dugme {
+    min-height: 44px;
+    gap: 1px;
+    padding-block: 3px;
+  }
+  .ray-durum {
+    min-height: 36px;
+  }
+  .logo-satiri {
+    min-height: 40px;
   }
 }
 
@@ -6314,25 +6491,29 @@ textarea {
    - ince bantlar ve hata kutusu: rozetin büyüğü (LED nokta + renkli çerçeve).
    Renkler panonun kendi anlamsal belirteçleridir (iki temada da tanımlı). */
 
-/* Rozet: hap + kare LED nokta + rengin kendi ışığı + 1 px renkli çerçeve */
+/* Rozet (lafpos src/components/ui/misc.tsx Badge, 04.12.2026'dan beri; sahibinin
+   isteği "lafpos ile birebir"): hap, en az 22 px, 12 px orta kalın yazı, yumuşak
+   zemin ve koyu yazı, kenarsız; durum noktası 6 px yuvarlak (ışıksız). Yön ve
+   durumu yazı taşır, renk tek başına değil. Kritik ihlal dolu kırmızı hap. */
 .rozet {
   --rozet-isik: var(--notr-nokta);
-  gap: 8px;
-  min-height: 24px;
-  padding: 0 10px;
+  gap: 6px;
+  min-height: 22px;
+  padding: 2px 10px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rozet-isik) 30%, transparent);
-  font-family: var(--es-aralikli);
-  font-size: 11.5px;
+  box-shadow: none;
+  font-family: var(--yazi);
+  font-size: 12px;
   font-weight: 500;
+  line-height: 16px;
   letter-spacing: 0;
 }
 .rozet .nokta {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--rozet-isik);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--rozet-isik) 70%, transparent);
+  box-shadow: none;
 }
 .rozet.basari {
   --rozet-isik: var(--basari-nokta);
@@ -6351,9 +6532,8 @@ textarea {
 }
 .rozet.kritik {
   --rozet-isik: #ffffff;
-  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--tehlike-nokta) 80%, transparent);
+  box-shadow: none;
 }
-
 /* Uyarı bandı: AsilPOS'un bildirim şeridi (src/components/ui/inboxStrip.ts).
    Sakin bildirim kartı: yüzeyde işin renginden hafif yıkama ve aynı tonda ince
    çizgi, başta dolu dairede simge, başlık mürekkep ve yarı kalın, ek bilgi
@@ -6553,9 +6733,8 @@ textarea {
   width: 8px;
   height: 8px;
   margin-right: 10px;
-  border-radius: 2px;
+  border-radius: 50%;
   background: var(--bant-ton);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--bant-ton) 70%, transparent);
   vertical-align: 1px;
 }
 .kurucu-bandi,
@@ -6738,54 +6917,368 @@ textarea {
    zeminli hap, gri raylı segment ve beyaz başparmak, şeridin tek koyu KPI
    kartı, sade rakam (500-600, sıkı aralık), yumuşak tonlu avatar ve ikon
    karosu. Renk yalnız anlam taşır. */
-.dugme,
-.uyari-eylemi {
-  border-radius: 12px;
+/* Düğme (lafpos src/components/ui/Button.tsx birebir): köşe 10 (--r-btn); dört
+   durum: dinlenme, üzerinde, basılı, devre dışı; geçiş 150 ms, basınca %97.
+   - birincil / koyu: mürekkep dolgu, kalın beyaz yazı, mürekkep yumuşak gölge
+     (gecede açık dolgu, gölgesiz); üstüne gelince bir ton açık, basınca %95 parlaklık;
+   - ikincil: beyaz, güçlü saç teli, çok hafif gölge; üstüne gelince alanın kenarı
+     ve sis tonu, basınca kuyu;
+   - gri: AsilPOS'un ghost'u, kenarsız; üstüne gelince saydam mürekkep;
+   - tehlike: kırmızı kenarlı sakin yıkıcı eylem (dangerOutline);
+   - onayla (çift dokunuşun sorusu): sarı yumuşak zemin (warn).
+   Devre dışı dolu düğme gri zemin ve okunur yazı (yarı saydam değil); kenarlı ve
+   metin düğmesi yarı saydam. Ölçü merdiveni: kucuk 32, olağan 40, iri 44 px;
+   dokunmatikte ve telefonda 44 / 44 / 48. */
+.dugme {
+  gap: 8px;
+  min-height: var(--dugme-boyu);
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition:
+    background-color 150ms var(--egri-cikis),
+    border-color 150ms var(--egri-cikis),
+    color 150ms var(--egri-cikis),
+    box-shadow 150ms var(--egri-cikis),
+    filter 150ms var(--egri-cikis),
+    transform 150ms var(--egri-cikis);
 }
+.dugme:active:not([disabled]) {
+  transform: scale(0.97);
+}
+.dugme.birincil,
+.dugme.koyu {
+  border-color: transparent;
+  background: var(--birincil);
+  box-shadow: var(--golge-aksiyon);
+  color: var(--birincil-yazi);
+  font-weight: 600;
+}
+.dugme.birincil:hover:not([disabled]),
+.dugme.koyu:hover:not([disabled]) {
+  background: var(--birincil-koyu);
+  color: var(--birincil-yazi);
+}
+.dugme.birincil:active:not([disabled]),
+.dugme.koyu:active:not([disabled]) {
+  background: var(--birincil-koyu);
+  filter: brightness(0.95);
+}
+.dugme.ikincil {
+  border-color: var(--cizgi-guclu);
+  background: var(--yuzey);
+  box-shadow: var(--golge-denetim);
+  color: var(--metin);
+}
+.dugme.ikincil:hover:not([disabled]) {
+  border-color: var(--alan-kenari);
+  background: var(--kuyu);
+  color: var(--metin);
+}
+.dugme.ikincil:active:not([disabled]) {
+  background: var(--panel);
+}
+.dugme.gri {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--metin-2);
+}
+.dugme.gri:hover:not([disabled]) {
+  background: var(--hover);
+  color: var(--metin);
+}
+.dugme.gri:active:not([disabled]) {
+  background: var(--press);
+}
+.dugme.tehlike {
+  border-color: var(--tehlike-kenar);
+  background: var(--yuzey);
+  box-shadow: none;
+  color: var(--tehlike);
+}
+.dugme.tehlike:hover:not([disabled]) {
+  border-color: var(--tehlike);
+  background: var(--tehlike-acik);
+  box-shadow: none;
+}
+.dugme.tehlike:active:not([disabled]) {
+  background: var(--tehlike-acik);
+  filter: brightness(0.95);
+}
+.dugme.onayla,
+.dugme.onayla:hover:not([disabled]) {
+  border-color: var(--uyari-kenar);
+  background: var(--uyari-acik);
+  box-shadow: none;
+  color: var(--uyari);
+}
+.dugme.onayla:hover:not([disabled]) {
+  border-color: var(--uyari);
+}
+.dugme[disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+.dugme.birincil[disabled],
+.dugme.koyu[disabled] {
+  border-color: transparent;
+  background: var(--panel);
+  color: var(--metin-3);
+  opacity: 1;
+}
+.dugme[aria-busy="true"] {
+  opacity: 1;
+}
+.dugme.kucuk {
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.dugme.iri {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+@media (pointer: fine) and (min-width: 1024px) {
+  .dugme.kucuk {
+    min-height: 32px;
+  }
+}
+@media (pointer: coarse), (max-width: 1023.98px) {
+  .dugme.iri {
+    min-height: 48px;
+  }
+}
+/* Ok halkası (AsilPOS Ring, .lp-ring): ana eylemin son çocuğu; turuncu daire,
+   mürekkep ok. Dinlenmede ↗, üstüne gelince ve odakta 45° dönüp → olur (280 ms);
+   devre dışıyken gri. Halkalı düğmenin sağ payı küçülür (halka içte 6 px). */
 .uyari-eylemi .simge:has(use[href="#i-ileri"]),
 .dugme.birincil .simge:has(use[href="#i-ileri"]),
 .dugme.koyu .simge:has(use[href="#i-ileri"]) {
   box-sizing: content-box;
-  padding: 3px;
+  width: 13px;
+  height: 13px;
+  padding: 7.5px;
   border-radius: 50%;
   background: var(--ember);
   color: var(--ok-ok);
+  stroke-width: 2.25;
+  transform: rotate(-45deg);
+  transition: transform 280ms var(--egri-cikis);
+}
+.dugme.birincil:has(> .simge:last-child use[href="#i-ileri"]),
+.dugme.koyu:has(> .simge:last-child use[href="#i-ileri"]) {
+  gap: 10px;
+  padding-right: 6px;
+}
+.dugme.iri.birincil .simge:has(use[href="#i-ileri"]),
+.dugme.iri.koyu .simge:has(use[href="#i-ileri"]) {
+  width: 15px;
+  height: 15px;
+  padding: 8.5px;
+}
+:is(.dugme, .uyari-eylemi):is(:hover, :focus-visible) .simge:has(use[href="#i-ileri"]) {
+  transform: rotate(0deg);
+}
+.dugme[disabled] .simge:has(use[href="#i-ileri"]) {
+  background: var(--cizgi-guclu);
+  color: var(--metin-3);
+  transform: rotate(-45deg);
+}
+/* İkon düğmesi (AsilPOS IconButton, ghost): kenarsız; üstüne gelince saydam
+   mürekkep, basınca bir ton koyu; kenarlı olanı ikincil düğmenin kabı. Kapat
+   düğmesi (gri) yumuşak gri daire. */
+.ikon-dugme {
+  border-radius: 10px;
+  color: var(--metin-2);
+  transition:
+    background-color 150ms var(--egri-cikis),
+    color 150ms var(--egri-cikis),
+    box-shadow 150ms var(--egri-cikis),
+    transform 150ms var(--egri-cikis);
+}
+.ikon-dugme:hover {
+  background: var(--hover);
+  color: var(--metin);
+}
+.ikon-dugme:active {
+  background: var(--press);
+  transform: scale(0.97);
 }
 .ikon-dugme.kenarli {
-  border-radius: 12px;
-}
-
-/* Üst çubuğun bağlantı hapı: kâğıt tonu ve saç teli, canlı nokta yeşil,
-   saat yarı kalın (kopukken ve gecikmede kendi rengi kalır) */
-#baglanti-hapi.basari {
+  border-radius: 10px;
   background: var(--yuzey);
-  box-shadow: inset 0 0 0 1px var(--cizgi);
+  box-shadow: inset 0 0 0 1px var(--cizgi-guclu), var(--golge-denetim);
+}
+.ikon-dugme.kenarli:hover {
+  background: var(--kuyu);
+  box-shadow: inset 0 0 0 1px var(--alan-kenari), var(--golge-denetim);
+}
+.ikon-dugme.gri {
+  border-radius: 999px;
+  background: var(--panel);
   color: var(--metin);
+}
+.ikon-dugme.gri:hover {
+  background: color-mix(in oklab, var(--panel), var(--metin) 6%);
+}
+/* Rayın ikon düğmeleri (Yenile, Çıkış) ray öğesi gibi zeminsiz kalır */
+@media (min-width: 1024px) {
+  .kenar-alt .ikon-dugme:hover,
+  .kenar-alt .ikon-dugme:active {
+    background: transparent;
+    transform: none;
+  }
+}
+/* Seçim çipi (AsilPOS Chip): köşe 10, beyaz, güçlü saç teli, çok hafif gölge;
+   üstüne gelince alanın kenarı ve sis tonu; seçili mürekkep dolgu, kalın beyaz
+   yazı, mürekkep gölge. Farede 36, dokunmatikte 44 px. */
+.cip {
+  min-height: var(--dugme-boyu);
+  padding: 0 14px;
+  border: 1px solid var(--cizgi-guclu);
+  border-radius: 10px;
+  background: var(--yuzey);
+  box-shadow: var(--golge-denetim);
+  color: var(--metin-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 150ms var(--egri-cikis),
+    border-color 150ms var(--egri-cikis),
+    color 150ms var(--egri-cikis),
+    box-shadow 150ms var(--egri-cikis),
+    transform 150ms var(--egri-cikis);
+}
+.cip:hover:not([disabled]):not([aria-pressed="true"]):not([aria-checked="true"]) {
+  border-color: var(--alan-kenari);
+  background: var(--kuyu);
+  color: var(--metin);
+}
+.cip:active:not([disabled]):not([aria-pressed="true"]):not([aria-checked="true"]) {
+  background: var(--press);
+}
+.cip[aria-pressed="true"],
+.cip[aria-checked="true"] {
+  border-color: var(--birincil);
+  background: var(--birincil);
+  box-shadow: var(--golge-aksiyon);
+  color: var(--birincil-yazi);
+  font-weight: 600;
+}
+@media (pointer: fine) and (min-width: 1024px) {
+  .cip {
+    min-height: 36px;
+  }
+}
+/* Telefon şeridinin durum satırı (yalnız telefonda görünür; masaüstünde durum
+   rayın dibinde): hap değil, soluk yazı */
+#baglanti-hapi,
+#baglanti-hapi.basari {
+  background: none;
+  box-shadow: none;
 }
 #baglanti-hapi.basari .nokta {
   background: var(--basari-nokta);
 }
 #baglanti-hapi .hap-saat {
   color: inherit;
-  font-weight: 600;
+  font-weight: 400;
   opacity: 1;
 }
-
-/* Segment: saydam mürekkep ray (köşe 15), seçili beyaz başparmak (köşe 12) */
+/* Segment (AsilPOS .k-seg): aynı görünümde seçim (dönem, Yer / Tür, tema).
+   Saydam mürekkep ray (köşe 15, 3 px iç pay), seçili beyaz başparmak (köşe 12)
+   ve hafif gölge; seçilmeyen yazı --ray-soluk, üstüne gelince mürekkep. Ağırlık
+   değişmez: seçilince genişlik oynamaz. */
 .segment {
+  gap: 2px;
+  padding: 3px;
   border-radius: 15px;
   background: var(--ray);
 }
 .segment button {
+  padding: 0 14px;
   border-radius: 12px;
+  color: var(--ray-soluk);
+  font-weight: 500;
+  transition:
+    color 150ms var(--egri-cikis),
+    background-color 150ms var(--egri-cikis),
+    box-shadow 150ms var(--egri-cikis);
+}
+.segment button:hover {
+  color: var(--metin);
 }
 .segment button[aria-checked="true"],
 .segment button[aria-selected="true"] {
   background: var(--segment-secili);
   box-shadow: var(--segment-golge);
   color: var(--metin);
+  font-weight: 500;
 }
-
+.segment button:focus-visible {
+  outline-offset: -2px;
+}
+/* Sekme (AsilPOS .k-tab): görünümler arası gezinme ve süzgeç (Olaylar'ın Tümü ·
+   İhlal · Sistem'i, Kullanıcılar'ın bölümleri). Her sekme kendi hapı: zeminde
+   beyaz ve saç telli, köşe 12, aralarında 6 px; seçili mürekkep dolgu, beyaz ve
+   yarı kalın yazı (gecede açık dolgu); üstüne gelince %5, basınca %9 mürekkep. */
+.segment.sekmeler {
+  gap: 6px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.segment.sekmeler button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--yuzey);
+  box-shadow: inset 0 0 0 1px var(--cizgi);
+  color: var(--metin-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+.segment.sekmeler button:hover {
+  background: color-mix(in oklab, var(--yuzey), var(--metin) 5%);
+  color: var(--metin);
+}
+.segment.sekmeler button:active {
+  background: color-mix(in oklab, var(--yuzey), var(--metin) 9%);
+}
+.segment.sekmeler button[aria-checked="true"],
+.segment.sekmeler button[aria-selected="true"] {
+  background: var(--secili-zemin);
+  box-shadow: none;
+  color: var(--secili-yazi);
+  font-weight: 600;
+}
+.segment.sekmeler button:focus-visible {
+  outline-offset: 2px;
+}
+/* Seçili yazı kalınlaşır (500 → 600): adın görünmez kalın kopyası genişliği
+   baştan ayırır, sekmeler kaymaz (AsilPOS TabText, data-text) */
+.segment.sekmeler button[data-text] {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.segment.sekmeler button[data-text]::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
 /* Değişim hapı: yarı kalın, gövde yazısı */
 .degisim {
   background: var(--panel);
@@ -6867,19 +7360,6 @@ textarea {
   color: var(--metin);
 }
 
-/* Telefonun alt sekme çubuğu: seçili sekme mürekkep dolgu, beyaz yazı,
-   turuncu simge (gecede açık hap, simge turuncunun koyusu); hap cam çubuğun
-   içinde parlak bir damla gibi durur (üst ışık çizgisi, alt gölge). */
-@media (max-width: 1023.98px) {
-  .sekme[aria-current="page"] {
-    background: var(--birincil);
-    box-shadow: inset 0 1px 0.5px var(--cam-halka-2), inset 0 -1px 1px var(--cam-golge), 0 4px 12px -4px var(--cam-golge);
-    color: var(--birincil-yazi);
-  }
-  .sekme[aria-current="page"] .simge {
-    color: var(--secili-simge);
-  }
-}
 
 /* =============================== BİLEŞENLER 2: AsilPOS form, seçim ve not (04.12.2026)
    Sahibinin isteği: "tasarım component olarak yapmadığın varsa yap veya daha iyi
@@ -7144,7 +7624,7 @@ textarea {
 }
 
 /* Notlar: yumuşak ton zemin, aynı tonda saç teli; simge beyaz dairede, simgesiz
-   notta LED nokta (AsilPOS rozetinin 8 px kare ışığı) */
+   notta yuvarlak durum noktası (AsilPOS rozetinin noktası) */
 .islem-karti p.dikkat-notu {
   padding: 10px 12px;
   border-radius: 12px;
@@ -7160,9 +7640,8 @@ textarea {
   width: 8px;
   height: 8px;
   margin-right: 8px;
-  border-radius: 2px;
+  border-radius: 50%;
   background: var(--uyari-nokta);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--uyari-nokta) 70%, transparent);
   vertical-align: 1px;
 }
 .cakisma-kutusu,

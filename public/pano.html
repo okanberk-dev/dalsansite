@@ -122,7 +122,12 @@
         <a class="menu-ogesi" href="#kullanicilar" data-gorunum="kullanicilar" hidden><svg class="simge" aria-hidden="true"><use href="#i-kullanicilar"/></svg><span class="menu-metni">Kullanıcılar</span></a>
         <a class="menu-ogesi" href="#tesisler" data-gorunum="tesisler" hidden><svg class="simge" aria-hidden="true"><use href="#i-tesis"/></svg><span class="menu-metni">Tesisler</span></a>
       </nav>
+      <!-- Rayın dibi (AsilPOS .lp-rail-foot): durum (nokta ve son raporun saati;
+           dokununca Genel bakış), Yenile, kişi (avatar ve ad; Sistem ekranı), Çıkış.
+           Masaüstünde üst çubuk yok: durum ve Yenile burada. -->
       <div class="kenar-alt">
+        <a id="ray-durum" class="ray-durum" href="#genel" title="Bağlantı durumu"><span class="nokta" aria-hidden="true"></span><span id="ray-saat" class="ray-saat"></span></a>
+        <button id="ray-yenile" class="ikon-dugme ray-yenile" type="button" aria-label="Yenile" title="Yenile"><svg class="simge" aria-hidden="true"><use href="#i-yenile"/></svg><span class="ray-etiketi" aria-hidden="true">Yenile</span></button>
         <a class="hesap-bagi" href="#sistem" data-gorunum="sistem">
           <span id="kenar-bas" class="bas" aria-hidden="true"></span>
           <span class="hesap-adi"><b id="kenar-ad"></b><small id="kenar-rol"></small></span>
@@ -135,15 +140,18 @@
       <header class="ust-cubuk">
         <div class="ust-sol">
           <a id="geri-dugmesi" class="ikon-dugme geri-dugmesi" href="#sistem" aria-label="Sistem ekranına dön" hidden><svg class="simge" aria-hidden="true"><use href="#i-geri"/></svg></a>
-          <img id="mobil-logo" class="mobil-logo" src="/logo.svg" alt="" width="28" height="28">
+          <img id="mobil-logo" class="mobil-logo" src="/logo.svg" alt="" width="44" height="44">
+          <!-- Telefonda iki satır (AsilPOS'un telefon şeridi): ekranın adı ve altında
+               soluk durum (nokta, Canlı, saat). Masaüstünde başlık ve açıklama. -->
           <div class="baslik-metni">
             <h1 id="gorunum-basligi" tabindex="-1">Genel bakış</h1>
             <p id="gorunum-aciklamasi"></p>
+            <span id="baglanti-hapi" class="hap"><span class="nokta"></span><span id="hap-metni" class="hap-metni"></span><span id="son-rapor" class="hap-saat"></span><span id="hap-kisa" class="hap-kisa"></span></span>
           </div>
         </div>
         <div class="ust-sag">
-          <span id="baglanti-hapi" class="hap"><span class="nokta"></span><span id="hap-metni" class="hap-metni"></span><span id="son-rapor" class="hap-saat"></span><span id="hap-kisa" class="hap-kisa"></span></span>
           <button id="yenile" class="ikon-dugme kenarli" type="button" aria-label="Yenile" title="Yenile"><svg class="simge" aria-hidden="true"><use href="#i-yenile"/></svg></button>
+          <a id="ust-kisi" class="ust-kisi" href="#sistem" aria-label="Hesabım ve sistem"><span id="ust-bas" class="bas" aria-hidden="true"></span></a>
         </div>
       </header>
 
@@ -300,10 +308,10 @@
         <!-- OLAYLAR -->
         <div class="gorunum" data-gorunum="olaylar" hidden>
           <div class="arac-satiri">
-            <div id="olay-segmenti" class="segment iri" role="radiogroup" aria-label="Olay türü">
-              <button type="button" data-tur="hepsi" role="radio" aria-checked="true" tabindex="0">Tümü</button>
-              <button type="button" data-tur="ihlal" role="radio" aria-checked="false" tabindex="-1">İhlal</button>
-              <button type="button" data-tur="sistem" role="radio" aria-checked="false" tabindex="-1">Sistem</button>
+            <div id="olay-segmenti" class="segment iri sekmeler" role="radiogroup" aria-label="Olay türü">
+              <button type="button" data-tur="hepsi" role="radio" aria-checked="true" tabindex="0" data-text="Tümü">Tümü</button>
+              <button type="button" data-tur="ihlal" role="radio" aria-checked="false" tabindex="-1" data-text="İhlal">İhlal</button>
+              <button type="button" data-tur="sistem" role="radio" aria-checked="false" tabindex="-1" data-text="Sistem">Sistem</button>
             </div>
             <div class="cipler">
               <button id="bekleyen-cipi" class="cip bekleyen-cipi" type="button" aria-pressed="false">Bekleyenler<span id="bekleyen-sayisi" class="sayac uyari">0</span></button>
@@ -615,7 +623,7 @@
           </div>
           <div class="islem-kartlari">
             <section class="kart islem-karti" aria-labelledby="teshis-baslik">
-              <span class="ikon-kutu iri mavi"><svg class="simge" aria-hidden="true"><use href="#i-teshis"/></svg></span>
+              <span class="ikon-kutu iri"><svg class="simge" aria-hidden="true"><use href="#i-teshis"/></svg></span>
               <div><h2 id="teshis-baslik">Teşhis al</h2><p>Programın o anki durumunu metin olarak getirir. Fabrikada bir şey değişmez.</p></div>
               <button id="teshis-dugmesi" class="dugme ikincil" type="button">Teşhis al</button>
               <p id="teshis-hatasi" class="hata" role="alert"></p>
@@ -652,7 +660,7 @@
               <button id="bilgisayar-dugmesi" class="dugme ikincil" type="button">Bilgisayarı yeniden başlat</button>
             </section>
             <section class="kart islem-karti" aria-labelledby="guncelle-baslik">
-              <span class="ikon-kutu iri yesil"><svg class="simge" aria-hidden="true"><use href="#i-indir"/></svg></span>
+              <span class="ikon-kutu iri"><svg class="simge" aria-hidden="true"><use href="#i-indir"/></svg></span>
               <div><h2 id="guncelle-baslik">Güncelle</h2><p>Resmi son sürüm kurulur; önce veritabanı yedeklenir, açılmazsa eski sürüme dönülür.</p></div>
               <!-- Otomatik güncelleme (19.11.2026, G46): programın gönderdiği satır; yoksa gizli (pano.js) -->
               <p id="guncelle-otomatik" class="not" hidden></p>
@@ -680,7 +688,7 @@
             </section>
             <!-- Yedek al (29.11.2026, G70): yalnız yetkisi olana görünür; ağır iş değildir (pano.js) -->
             <section id="yedek-karti" class="kart islem-karti" aria-labelledby="yedek-baslik" hidden>
-              <span class="ikon-kutu iri mavi"><svg class="simge" aria-hidden="true"><use href="#i-kopyala"/></svg></span>
+              <span class="ikon-kutu iri"><svg class="simge" aria-hidden="true"><use href="#i-kopyala"/></svg></span>
               <div><h2 id="yedek-baslik">Yedek al</h2><p>Veritabanının anlık kopyası fabrikadaki bilgisayarda alınır ve doğrulanır; kanıt fotoğrafları dahil değildir. Siteden alınan son 3 yedek tutulur. Kameralar izlenmeye devam eder.</p></div>
               <p id="yedek-sebep" class="not" hidden></p>
               <div id="yedek-onayi" class="onay-formu" hidden>
@@ -698,7 +706,7 @@
                  şifre ister, kapatmak (yalnız açıkken) çift dokunuşla gider. Kimlik ve şifre yalnız
                  textContent ile yazılır ve yalnız bellekte durur (pano.js uzakBilgi) -->
             <section id="uzak-masaustu-karti" class="kart islem-karti" aria-labelledby="uzak-masaustu-baslik" hidden>
-              <span class="ikon-kutu iri mavi"><svg class="simge" aria-hidden="true"><use href="#i-masaustu"/></svg></span>
+              <span class="ikon-kutu iri"><svg class="simge" aria-hidden="true"><use href="#i-masaustu"/></svg></span>
               <div><h2 id="uzak-masaustu-baslik" tabindex="-1">Uzak masaüstü</h2><p>Fabrika bilgisayarını kendi RustDesk uygulamanızla kullanırsınız (fare, klavye, dosya aktarımı). En çok 60 dakika açık kalır; bağlantı bitince 5 dakika sonra kapanır. Açıkken fabrika ekranında bant görünür.</p></div>
               <p id="uzak-masaustu-durumu" class="not" hidden></p>
               <p id="uzak-masaustu-kimligi" class="not" hidden></p>
@@ -738,10 +746,10 @@
         <!-- KULLANICILAR (yalnız yönetici) -->
         <div class="gorunum" data-gorunum="kullanicilar" hidden>
           <div class="arac-satiri">
-            <div id="kullanici-segmenti" class="segment iri" role="tablist" aria-label="Bölüm">
-              <button id="bolum-hesaplar" type="button" data-bolum="hesaplar" role="tab" aria-selected="true" aria-controls="hesaplar-bolumu" tabindex="0">Hesaplar</button>
-              <button id="bolum-kayit" type="button" data-bolum="kayit" role="tab" aria-selected="false" aria-controls="kayit-bolumu" tabindex="-1">İşlem kaydı</button>
-              <button id="bolum-yetkiler" type="button" data-bolum="yetkiler" role="tab" aria-selected="false" aria-controls="yetkiler-bolumu" tabindex="-1">Roller ve yetkiler</button>
+            <div id="kullanici-segmenti" class="segment iri sekmeler" role="tablist" aria-label="Bölüm">
+              <button id="bolum-hesaplar" type="button" data-bolum="hesaplar" role="tab" aria-selected="true" aria-controls="hesaplar-bolumu" tabindex="0" data-text="Hesaplar">Hesaplar</button>
+              <button id="bolum-kayit" type="button" data-bolum="kayit" role="tab" aria-selected="false" aria-controls="kayit-bolumu" tabindex="-1" data-text="İşlem kaydı">İşlem kaydı</button>
+              <button id="bolum-yetkiler" type="button" data-bolum="yetkiler" role="tab" aria-selected="false" aria-controls="yetkiler-bolumu" tabindex="-1" data-text="Roller ve yetkiler">Roller ve yetkiler</button>
             </div>
             <button id="ekle-ac" class="dugme birincil" type="button"><svg class="simge" aria-hidden="true"><use href="#i-arti"/></svg>Kullanıcı ekle</button>
           </div>
