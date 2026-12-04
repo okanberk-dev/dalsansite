@@ -726,6 +726,11 @@ function panoyuBaslat() {
     $("kenar-ad").textContent = oturum.ad;
     $("kenar-rol").textContent = rolAdi;
     $("kenar-bas").textContent = basHarfler(oturum.ad);
+    // Bağ Sistem ekranını açar: ekran okuyucu yalnız kullanıcı adını duymasın
+    document.querySelector(".kenar .hesap-bagi").setAttribute(
+      "aria-label",
+      oturum.ad + (rolAdi ? ", " + rolAdi : "") + ": Sistem ve hesabınız"
+    );
     $("ust-bas").textContent = basHarfler(oturum.ad);
     const kurucu = oturum.kurucu;
     $("sifre-ac").hidden = kurucu || !$("hesabim-formu").hidden;
@@ -1788,7 +1793,20 @@ function panoyuBaslat() {
     for (const sayac of document.querySelectorAll("[data-sayac]")) {
       const n = sayac.dataset.sayac === "kamera" ? kopuk : bekleyen;
       sayac.hidden = n === 0;
-      sayac.textContent = n > 99 ? "99+" : String(n);
+      // Görünen yalnız sayı; ekran okuyucu ne sayıldığını duyar ("Kameralar,
+      // 2 kopuk kamera"), çıplak "Kameralar 2" değil
+      const metin = n > 99 ? "99+" : String(n);
+      const anlam = sayac.dataset.sayac === "kamera" ? " kopuk kamera" : " ihlal inceleme bekliyor";
+      if (sayac.dataset.yazili !== metin) {
+        sayac.dataset.yazili = metin;
+        const gorunen = document.createElement("span");
+        gorunen.setAttribute("aria-hidden", "true");
+        gorunen.textContent = metin;
+        const okunan = document.createElement("span");
+        okunan.className = "gorsel-gizli";
+        okunan.textContent = ", " + metin + anlam;
+        sayac.replaceChildren(gorunen, okunan);
+      }
       sayac.classList.toggle("dikkat", sayac.dataset.sayac === "kamera" && n > 0);
     }
   }

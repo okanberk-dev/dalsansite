@@ -79,6 +79,9 @@
     if (olay.key !== "b" && olay.key !== "B") return;
     const hedef = olay.target;
     if (hedef && (hedef.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(hedef.tagName))) return;
+    // Geniş menü yalnız 1024 px ve üstünde var: daha darda kısayol tercihi
+    // sessizce çevirmesin, tarayıcının kendi Ctrl+B'si de çalışsın
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
     olay.preventDefault();
     kenar("degistir");
   });
