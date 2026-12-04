@@ -10634,7 +10634,11 @@ textarea {
 :root[data-kit="yumusak"] .tek-kutu {
   border: 0;
   border-radius: var(--kit-kose-3);
-  box-shadow: var(--kit-golge-4);
+}
+/* Kart yalnız geniş ekranda kart (dolgu + zemin, KABUK'tan önceki @media); dar ekranda
+   form zemine düz oturur, gölge yazının kenarına yapışık çerçeve gibi kalmasın. */
+@media (min-width: 1024px) {
+  :root[data-kit="yumusak"] .tek-kutu { box-shadow: var(--kit-golge-4); }
 }
 :root[data-kit="yumusak"] .tek-basligi h1 {
   font-family: var(--kit-yazi);
