@@ -6253,3 +6253,436 @@ textarea {
     color: var(--secili-simge);
   }
 }
+
+/* =============================== BİLEŞENLER 2: AsilPOS form, seçim ve not (04.12.2026)
+   Sahibinin isteği: "tasarım component olarak yapmadığın varsa yap veya daha iyi
+   tasarla". Kurallar lafpos DESIGN.md §0 ve src/styles/keel.css'ten (yalnız değerler):
+   - alan: etiket üstte, 44 px, köşe 12 (düğmeyle aynı), kenar güçlü çizgi; odakta
+     turuncu kenar (2 px görünür) ve 3 px yumuşak turuncu hale; hatada kırmızı kenar ve
+     açık kırmızı hale;
+   - açılır liste: kapalıyken alan; Chrome ve Edge 135+'da tarayıcının özelleştirilebilir
+     listesi (appearance: base-select): köşe 14 yüzen yüzey, 40 px satır, seçili satır
+     mürekkep ve kalın, tik sağda; telefonda işletim sisteminin listesi kalır;
+   - anahtar: 46 x 26, kapalıyken alan kenarı grisi (3:1), açıkken turuncu; beyaz top
+     yumuşak gölgeli, açıkken içinde mürekkep tik (durum yalnız renge kalmaz);
+   - seçim kartı: dinlenmede saç teli, seçili mürekkep kenar (2 px görünür) ve kart
+     zemini, seçim dairesi mürekkep; renkli seçim yok;
+   - onay kutusu: köşe 6, seçili mürekkep dolgu ve tik;
+   - not: yumuşak ton zemin, aynı tonda ince çizgi, simge beyaz dairede ya da LED nokta;
+   - gelen işin şeridi (inceleme bandı): sakin kart, işin renginden hafif yıkama ve
+     ince çizgi, başta dolu dairede zil.
+   Top ve tik arka plan resmidir: ::before her tarayıcıda onay kutusunda çizilmez. */
+.alan input,
+.onay-formu input,
+.secici,
+.giris-adimi .alan input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cizgi-guclu);
+  border-radius: 12px;
+  background-color: var(--yuzey);
+  color: var(--metin);
+  transition:
+    border-color var(--gecis) var(--egri),
+    box-shadow var(--gecis) var(--egri);
+}
+.giris-adimi .alan input {
+  min-height: 50px;
+}
+.secici {
+  padding-right: 40px;
+}
+.secici-kap .simge {
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--metin-3);
+}
+.alan input:hover,
+.onay-formu input:hover,
+.secici:hover,
+.giris-adimi .alan input:hover {
+  border-color: var(--alan-kenari);
+}
+.alan input:focus,
+.onay-formu input:focus,
+.secici:focus,
+.giris-adimi .alan input:focus {
+  border-color: var(--marka-vurgu);
+  background-color: var(--yuzey);
+  box-shadow:
+    0 0 0 1px var(--marka-vurgu),
+    0 0 0 4px color-mix(in srgb, var(--marka-vurgu) 18%, transparent);
+  outline: 2px solid transparent;
+}
+.alan input[aria-invalid="true"],
+.onay-formu input[aria-invalid="true"] {
+  border-color: var(--tehlike-dolu);
+  background-color: var(--yuzey);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tehlike-dolu) 14%, transparent);
+}
+.alan input[aria-invalid="true"]:focus,
+.onay-formu input[aria-invalid="true"]:focus {
+  box-shadow:
+    0 0 0 1px var(--tehlike-dolu),
+    0 0 0 4px color-mix(in srgb, var(--tehlike-dolu) 16%, transparent);
+}
+.alan > label,
+.onay-formu > label {
+  color: var(--metin-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+/* Açılır listenin oku: her tarayıcıda aynı ince ok (kendi simgesi olan secici-kap
+   hariç). Demo şeridinin seçicileri de aynı: 32 px, köşe 10. */
+.secici,
+.demo-secim .secici {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+:root[data-tema="koyu"] .secici,
+:root[data-tema="koyu"] .demo-secim .secici {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa59f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.secici-kap .secici,
+:root[data-tema="koyu"] .secici-kap .secici {
+  background-image: none;
+}
+.demo-secim .secici {
+  padding-right: 30px;
+  border-radius: 10px;
+  background-position: right 9px center;
+  background-size: 14px 14px;
+}
+
+/* Açılır liste: tarayıcı destekliyorsa Keel'in yüzen listesi (bilgisayar ve tablet) */
+@supports (appearance: base-select) {
+  @media (min-width: 48rem) {
+    .secici,
+    .demo-secim .secici,
+    .secici::picker(select) {
+      appearance: base-select;
+    }
+    .secici {
+      align-items: center;
+    }
+    /* Ok alanın arka planında (kapalı listeyle aynı): tarayıcının oku çizilmez */
+    .secici::picker-icon {
+      display: none;
+    }
+    .secici::picker(select) {
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid var(--cizgi);
+      border-radius: 14px;
+      background: var(--yuzey);
+      color: var(--metin);
+      box-shadow: var(--golge-lg);
+      font: 400 14px/20px var(--yazi);
+    }
+    .secici option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      color: var(--metin-2);
+      cursor: pointer;
+    }
+    .secici option:is(:hover, :focus-visible) {
+      background: var(--kuyu);
+      color: var(--metin);
+      outline: none;
+    }
+    .secici option:checked {
+      background: transparent;
+      color: var(--metin);
+      font-weight: 600;
+    }
+    .secici option:checked:is(:hover, :focus-visible) {
+      background: var(--kuyu);
+    }
+    .secici option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+      color: var(--metin);
+    }
+  }
+}
+
+/* Anahtar */
+.secim-anahtari {
+  width: 46px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='14' r='10.5' fill='%230d1012' fill-opacity='.2'/%3E%3Ccircle cx='13' cy='13' r='10' fill='%23fff'/%3E%3C/svg%3E")
+      0 0 / 26px 26px no-repeat,
+    var(--alan-kenari);
+  box-shadow: none;
+  transition:
+    background-color 0.2s var(--egri),
+    background-position 0.2s var(--egri);
+}
+.secim-anahtari:checked {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='14' r='10.5' fill='%230d1012' fill-opacity='.2'/%3E%3Ccircle cx='13' cy='13' r='10' fill='%23fff'/%3E%3Cpath d='M17 10l-5.5 5.5L9 13' fill='none' stroke='%230d1012' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      20px 0 / 26px 26px no-repeat,
+    var(--marka-vurgu);
+}
+.anahtar-satiri:hover .secim-anahtari:not(:checked) {
+  background-color: var(--metin-3);
+}
+.anahtar-satiri:hover .secim-anahtari:checked {
+  background-color: var(--odak);
+}
+
+/* Seçim kartı (anons mesajı): seçili mürekkep kenar, mürekkep seçim dairesi */
+.secim {
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  background: var(--yuzey);
+  color: var(--metin-2);
+  transition:
+    border-color var(--gecis) var(--egri),
+    box-shadow var(--gecis) var(--egri);
+}
+.secim:hover {
+  border-color: var(--cizgi-guclu);
+  color: var(--metin);
+}
+.secim:has(input:checked) {
+  border-color: var(--metin);
+  background: var(--yuzey);
+  box-shadow: inset 0 0 0 1px var(--metin);
+  color: var(--metin);
+  font-weight: 500;
+}
+.secim input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--alan-kenari);
+  border-radius: 50%;
+  background: var(--yuzey);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--egri),
+    background 0.15s var(--egri);
+}
+.secim input[type="radio"]:checked {
+  border-color: var(--metin);
+  background: radial-gradient(circle, var(--yuzey) 0 3.5px, var(--metin) 4px);
+}
+
+/* Onay kutusu (rol yetkileri): köşe 6, seçili mürekkep dolgu ve tik */
+.yetki-hucre input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--alan-kenari);
+  border-radius: 6px;
+  background: var(--yuzey);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--egri),
+    background-color 0.15s var(--egri);
+}
+.yetki-hucre input[type="checkbox"]:hover:not(:disabled) {
+  border-color: var(--metin);
+}
+.yetki-hucre input[type="checkbox"]:checked {
+  border-color: var(--metin);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 14px 14px no-repeat,
+    var(--metin);
+}
+:root[data-tema="koyu"] .yetki-hucre input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='%230d1012' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.yetki-hucre input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+/* Notlar: yumuşak ton zemin, aynı tonda saç teli; simge beyaz dairede, simgesiz
+   notta LED nokta (AsilPOS rozetinin 8 px kare ışığı) */
+.islem-karti p.dikkat-notu {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--uyari-acik);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--uyari-nokta) 30%, transparent);
+  color: var(--uyari);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.islem-karti p.dikkat-notu::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: var(--uyari-nokta);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--uyari-nokta) 70%, transparent);
+  vertical-align: 1px;
+}
+.cakisma-kutusu,
+.sonuc-kutusu {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+}
+.cakisma-kutusu {
+  background: var(--uyari-acik);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--uyari-nokta) 30%, transparent);
+  color: var(--uyari);
+}
+.sonuc-kutusu {
+  align-items: center;
+  background: var(--basari-acik);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--basari-nokta) 26%, transparent);
+  color: var(--basari);
+}
+.cakisma-kutusu .simge,
+.sonuc-kutusu .simge {
+  box-sizing: content-box;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--yuzey);
+  box-shadow: 0 1px 2px rgba(13, 16, 18, 0.08);
+}
+.durum-notu {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--cizgi);
+}
+.onay-formu,
+.onay-kutusu,
+.uzak-bilgi {
+  border-radius: 14px;
+  background: var(--birincil-acik);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--marka-vurgu) 22%, transparent);
+}
+
+/* İnceleme bandı: gelen işin şeridi (sakin kart, sarı yıkama, dolu dairede zil) */
+.inceleme-bandi {
+  min-height: 56px;
+  padding: 8px 8px 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--uyari-kenar) 70%, var(--yuzey));
+  border-radius: var(--kose);
+  background: color-mix(in srgb, var(--uyari-acik) 55%, var(--yuzey));
+  color: var(--metin);
+}
+.inceleme-bandi > p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.inceleme-bandi > p::before {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d1012' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E")
+      center / 16px 16px no-repeat,
+    var(--uyari-nokta);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--uyari-nokta) 16%, transparent);
+}
+
+/* Açılır ayrıntı (Başka sürüm kur, ek bilgi): üçgen yerine dönen ince ok */
+.surum-listesi summary,
+.ek-bilgi summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  list-style: none;
+}
+.surum-listesi summary::-webkit-details-marker,
+.ek-bilgi summary::-webkit-details-marker {
+  display: none;
+}
+.surum-listesi summary::before,
+.ek-bilgi summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 0 3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--gecis) var(--egri);
+}
+.surum-listesi[open] > summary::before,
+.ek-bilgi[open] > summary::before {
+  transform: rotate(45deg);
+}
+.surum-listesi summary:hover,
+.ek-bilgi summary:hover {
+  color: var(--metin);
+}
+
+/* Komut bildiriminin simge karosu: durum değişince yaylanarak belirir (AsilPOS tostu) */
+@media (prefers-reduced-motion: no-preference) {
+  .bildirim .ikon-kutu {
+    animation: karo-belir 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) 0.12s both;
+  }
+}
+@keyframes karo-belir {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secim-anahtari,
+  .secim,
+  .secim input[type="radio"],
+  .yetki-hucre input[type="checkbox"],
+  .surum-listesi summary::before,
+  .ek-bilgi summary::before {
+    transition: none;
+  }
+}
+/* Windows yüksek karşıtlık modu: çizilen anahtar, seçim dairesi ve onay kutusu
+   sistem renklerinde kaybolur; tarayıcının kendi kutusu döner */
+@media (forced-colors: active) {
+  .secim-anahtari,
+  .secim input[type="radio"],
+  .yetki-hucre input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    background: none;
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+  .inceleme-bandi > p::before {
+    display: none;
+  }
+}
