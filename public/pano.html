@@ -138,6 +138,10 @@
 
     <div class="sayfa-karti">
       <header class="ust-cubuk">
+        <!-- Geniş ekranda (768 px ve üstü) etkin ekranın araç satırı (sekmeler ve
+             yanındaki eylemler) buraya taşınır: AsilPOS'un üst çubuğu (pano.js
+             aracSatiriniYerlestir). Telefonda araç satırı içerikte kalır. -->
+        <div id="ust-sekmeler" class="ust-sekmeler" hidden></div>
         <div class="ust-sol">
           <a id="geri-dugmesi" class="ikon-dugme geri-dugmesi" href="#sistem" aria-label="Sistem ekranına dön" hidden><svg class="simge" aria-hidden="true"><use href="#i-geri"/></svg></a>
           <img id="mobil-logo" class="mobil-logo" src="/logo.svg" alt="" width="44" height="44">
@@ -289,7 +293,7 @@
 
         <!-- KAMERALAR -->
         <div class="gorunum" data-gorunum="kameralar" hidden>
-          <div class="arac-satiri">
+          <div class="arac-satiri" data-ust-arac>
             <div id="kamera-cipleri" class="cipler" role="radiogroup" aria-label="Kamera süzgeci">
               <button class="cip" type="button" data-suzgec="hepsi" role="radio" aria-checked="true" tabindex="0">Tümü<span class="cip-sayi" data-cip="hepsi">0</span></button>
               <button class="cip" type="button" data-suzgec="sorunlu" role="radio" aria-checked="false" tabindex="-1">Sorunlu<span class="cip-sayi" data-cip="sorunlu">0</span></button>
@@ -307,7 +311,7 @@
 
         <!-- OLAYLAR -->
         <div class="gorunum" data-gorunum="olaylar" hidden>
-          <div class="arac-satiri">
+          <div class="arac-satiri" data-ust-arac>
             <div id="olay-segmenti" class="segment iri sekmeler" role="radiogroup" aria-label="Olay türü">
               <button type="button" data-tur="hepsi" role="radio" aria-checked="true" tabindex="0" data-text="Tümü">Tümü</button>
               <button type="button" data-tur="ihlal" role="radio" aria-checked="false" tabindex="-1" data-text="İhlal">İhlal</button>
@@ -745,7 +749,7 @@
 
         <!-- KULLANICILAR (yalnız yönetici) -->
         <div class="gorunum" data-gorunum="kullanicilar" hidden>
-          <div class="arac-satiri">
+          <div class="arac-satiri" data-ust-arac>
             <div id="kullanici-segmenti" class="segment iri sekmeler" role="tablist" aria-label="Bölüm">
               <button id="bolum-hesaplar" type="button" data-bolum="hesaplar" role="tab" aria-selected="true" aria-controls="hesaplar-bolumu" tabindex="0" data-text="Hesaplar">Hesaplar</button>
               <button id="bolum-kayit" type="button" data-bolum="kayit" role="tab" aria-selected="false" aria-controls="kayit-bolumu" tabindex="-1" data-text="İşlem kaydı">İşlem kaydı</button>

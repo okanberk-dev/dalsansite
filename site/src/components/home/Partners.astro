@@ -178,8 +178,13 @@ const note = T.note;
     .brand-caps .brand-name { font-size: 13px; }
     .brand-mono .brand-name { font-size: 14px; }
     .brand-sector { font-size: 11px; }
-    .note { position: static; display: inline-block; margin-top: var(--space-12); }
+    /* Dar telefonda (320 px) etiket ve uzun adlar satır kırar: sayfa yana kaymaz */
+    .note { position: static; display: inline-block; max-width: 100%; margin-top: var(--space-12); white-space: normal; }
     .field { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .item { min-width: 0; }
+    .brand { max-width: 100%; white-space: normal; }
+    .brand-text { min-width: 0; }
+    .brand-name { line-height: 1.1; overflow-wrap: anywhere; }
     .logo { height: 48px; }
   }
 

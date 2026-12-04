@@ -70,6 +70,8 @@ function panoyuBaslat() {
   // Biten komutun bildirimi bu kadar sonra kapanır (üstündeyken beklenir)
   const BILDIRIM_KAPANIS_MS = 6000;
   const DAR_EKRAN = "(max-width: 1023.98px)";
+  // Kabuğun rayı ve üst çubuğu bu genişlikten başlar (pano.css 10. bölüm)
+  const UST_ARAC_EKRANI = "(min-width: 768px)";
 
   const GORUNUMLER = {
     genel: ["Genel bakış", "Fabrikanın bugünkü güvenlik durumu"],
@@ -1189,7 +1191,35 @@ function panoyuBaslat() {
       ad === "olaylar" && arsivAcik ? "Arşiv · son 90 gün" : aciklama;
     $("geri-dugmesi").hidden = !SISTEM_ALTI.includes(ad);
     document.title = baslik + " · Uzak izleme panosu";
+    aracSatiriniYerlestir();
     if (sonVeri) durumBandiniCiz(sonVeri);
+  }
+
+  /* Ekranın araç satırı (sekmeler ve yanındaki eylemler, data-ust-arac) geniş
+     ekranda kabuğun üst çubuğuna taşınır (AsilPOS'un TopTabsSlot'u); başka
+     ekrana geçince ya da telefona inince yerine döner. Öğe aynıdır: dinleyiciler
+     ve seçim durumu korunur. */
+  function aracSatiriniYerlestir() {
+    const yuva = $("ust-sekmeler");
+    const genis = window.matchMedia(UST_ARAC_EKRANI).matches;
+    let tasindi = false;
+    for (const satir of document.querySelectorAll("[data-ust-arac]")) {
+      if (!satir._ev) {
+        satir._ev = {
+          kap: satir.parentNode,
+          sonraki: satir.nextElementSibling,
+          gorunum: satir.closest(".gorunum").dataset.gorunum,
+        };
+      }
+      const ev = satir._ev;
+      if (genis && ev.gorunum === aktifGorunum) {
+        if (satir.parentNode !== yuva) yuva.appendChild(satir);
+        tasindi = true;
+      } else if (satir.parentNode === yuva) {
+        ev.kap.insertBefore(satir, ev.sonraki);
+      }
+    }
+    yuva.hidden = !tasindi;
   }
 
   function gorunumeGit(ad) {
@@ -5434,6 +5464,7 @@ function panoyuBaslat() {
     }
   }, GORECELI_MS);
   // Telefon ile masaüstü arasında geçince grafik etiketleri ve bildirim sayısı yeniden çizilir
+  window.matchMedia(UST_ARAC_EKRANI).addEventListener("change", aracSatiriniYerlestir);
   window.matchMedia(DAR_EKRAN).addEventListener("change", function () {
     if (sonVeri && sonVeri.rapor) grafigiCiz(sonVeri.rapor);
     bildirimleriCiz();

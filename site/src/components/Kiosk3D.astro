@@ -190,6 +190,13 @@ const tone = (name: keyof typeof TONES) => `fill:var(${TONES[name]})`;
   @media (prefers-reduced-motion: reduce) {
     .play .demo { display: none; }
   }
+  /* Dar telefon (375 px altı): dört düğmelik grup sığmaz, sayfayı yana iterdi; grup satır kırar, adım etiketi sabit
+     genişliğini bırakır. */
+  @media (max-width: 374px) {
+    .pills { flex-wrap: wrap; justify-content: center; max-width: 100%; border-radius: 20px; }
+    .play button { padding-inline: 10px; }
+    .play .step { min-width: 0; }
+  }
 
   /* Gece zeminde gövde bir ton açılır: siyah zeminde siyah gövde yalnız yansımalarıyla seçilirdi. */
   :global(.theme-dark) .kiosk3d { --k-body: color-mix(in srgb, var(--color-ink), var(--color-sage) 34%); }

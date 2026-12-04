@@ -4504,7 +4504,7 @@ a:hover {
 }
 
 /* ============================================================== TELEFON */
-@media (max-width: 1023.98px) {
+@media (max-width: 767.98px) {
   body {
     background: var(--yuzey);
   }
@@ -4831,7 +4831,7 @@ a:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   #fabrika-yonetim-karti {
     display: none !important;
   }
@@ -5913,7 +5913,7 @@ textarea {
 }
 
 /* ============================================ KABUK: masaüstünde 72 px ray */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .kabuk {
     grid-template-columns: 72px minmax(0, 1fr);
     gap: 24px;
@@ -6132,7 +6132,7 @@ textarea {
 }
 
 /* ======================================== TELEFON: kâğıt zemin, cam çubuk */
-@media (max-width: 1023.98px) {
+@media (max-width: 767.98px) {
   body {
     background: var(--zemin);
   }
@@ -6172,7 +6172,7 @@ textarea {
    ekranın zemini yok; seçim yalnız renkle okunur (simge marka turuncusu, ad
    mürekkep ve yarı kalın, aria-current). Üzerine gelince zemin yok, yazı
    koyulaşır. Gece teması aynı kuralla (renkler aşağıda, AsilPOS Keel). */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .kabuk {
     grid-template-columns: 100px minmax(0, 1fr);
     gap: 20px;
@@ -6393,7 +6393,7 @@ textarea {
 }
 /* Alçak ekranda satır bir boy sık (AsilPOS: 800 px altında 52, 768 altında 44):
    ekranların hepsi kaydırmadan sığar */
-@media (min-width: 1024px) and (max-height: 800px) {
+@media (min-width: 768px) and (max-height: 800px) {
   .menu-ogesi,
   .hesap-bagi,
   .kenar-alt .ikon-dugme {
@@ -6404,7 +6404,7 @@ textarea {
     min-height: 44px;
   }
 }
-@media (min-width: 1024px) and (max-height: 768px) {
+@media (min-width: 768px) and (max-height: 768px) {
   .kenar {
     gap: 6px;
     padding-block: 8px;
@@ -7159,7 +7159,7 @@ textarea {
   background: color-mix(in oklab, var(--panel), var(--metin) 6%);
 }
 /* Rayın ikon düğmeleri (Yenile, Çıkış) ray öğesi gibi zeminsiz kalır */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .kenar-alt .ikon-dugme:hover,
   .kenar-alt .ikon-dugme:active {
     background: transparent;
@@ -8305,7 +8305,7 @@ textarea {
   }
 }
 /* Masaüstünde gün başlığı en üste yapışır (üst çubuk yapışkan değil) */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .olay-grubu > h2 {
     top: 0;
   }
@@ -8387,7 +8387,7 @@ textarea {
     border-radius: 10px;
   }
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 767.98px) {
   .olay-grubu > h2 {
     top: max(64px, calc(env(safe-area-inset-top) + 56px));
   }
@@ -8464,5 +8464,92 @@ textarea {
   }
   .islem-karti > .dugme.noktali {
     margin-top: auto;
+  }
+}
+
+/* ======================================== 10. TABLET RAYI (04.12.2026)
+   Sahibinin isteği: "tüm ekranlara mobil tablet hepsine uyumlu yap". AsilPOS
+   gibi ray 768 px'ten başlar (lafpos .lp-rail: 48rem'de 5.25rem, 64rem'de
+   6.25rem): tablette 84 px, iç pay 10/7, yazı 11 px; telefonun üst şeridi ve
+   alt menüsü yalnız 768 px altında. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .kabuk {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 14px;
+    padding: 10px 16px 24px 10px;
+  }
+  .kenar {
+    top: 10px;
+    height: calc(100vh - 20px);
+    height: calc(100dvh - 20px);
+    padding: 10px 7px;
+  }
+  .menu-ogesi,
+  .kenar-alt .ikon-dugme,
+  .hesap-bagi,
+  .ray-durum {
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+  .menu-metni,
+  .ray-etiketi,
+  .hesap-bagi .hesap-adi {
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+  .logo-satiri img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ======================================== 11. ÜST ÇUBUKTA SEKMELER (04.12.2026)
+   AsilPOS'ta ekranın sekmeleri kabuğun üst çubuğundadır (lafpos AppShell,
+   TopTabsSlot): 768 px ve üstünde etkin ekranın araç satırı başlığın üstüne,
+   kendi satırına taşınır (pano.js aracSatiriniYerlestir). 1024 px'ten geniş
+   ekranda sekmeler ortada, eylemler sağda; tablette sekmeler solda, eylemler
+   sağda (ortalamaya yer yetmez). Telefonda araç satırı içerikte kalır. */
+.ust-sekmeler {
+  display: none;
+}
+@media (min-width: 768px) {
+  .ust-cubuk:has(> .ust-sekmeler:not([hidden])) {
+    flex-wrap: wrap;
+    row-gap: 20px;
+  }
+  .ust-sekmeler:not([hidden]) {
+    display: block;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .ust-sekmeler > .arac-satiri {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .ust-sekmeler > .arac-satiri {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .ust-sekmeler > .arac-satiri > :first-child {
+    grid-column: 2;
+  }
+  .ust-sekmeler > .arac-satiri > :not(:first-child) {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+@media (min-width: 768px) {
+  /* Sekme satırı rayın üst çizgisinden başlar (çubuğun üst payı kalkar) */
+  .ust-cubuk:has(> .ust-sekmeler:not([hidden])) {
+    padding-top: 0;
+  }
+  /* Raydaki kişinin adı öteki etiketlerle aynı boyda (13 px idi) */
+  .hesap-bagi .hesap-adi b {
+    font-size: inherit;
   }
 }
