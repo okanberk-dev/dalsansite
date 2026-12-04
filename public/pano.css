@@ -3898,6 +3898,7 @@ a:hover {
 }
 .arsiv-sayfalar > span,
 .inceleme-gezinti > span {
+  white-space: nowrap;
   color: var(--metin-2);
   font-size: 14px;
   font-weight: 600;
@@ -4699,10 +4700,15 @@ a:hover {
 }
 
 /* ============================================================== FOTOĞRAF */
-/* Pencere ekrandan uzun olmaz: açıkken dikey esnek kutudur; başlık, düğmeler ve
-   ayrıntı kendi yüksekliğini alır, fotoğraf alanı kalan yere sığar (en çok 16:9,
-   kısa ekranda alçalır; resim object-fit: contain ile hep bütün görünür). Yatay
-   telefonda bile fotoğraf en az 160 px kalır, sığmayan ayrıntı pencerede kayar.
+/* Kanıt görüntüleyici: başlık (simge, ad, yer ve saat, durum rozeti), sahne
+   (fotoğraf ve yakınlaştırma çubuğu), yan panel (karar düğmeleri, inceleme
+   sırası, ayrıntı). Dar ekranda alt alta durur: pencere dikey esnek kutudur,
+   ekrandan uzun olmaz; başlık ve yan panel kendi yüksekliğini alır, fotoğraf
+   kalan yere sığar (en çok 16:9, kısa ekranda alçalır, resim object-fit:
+   contain ile hep bütün). Yatay telefonda fotoğraf en az 160 px kalır,
+   sığmayan ayrıntı pencerede kayar. Geniş ekranda (1100 px ve üstü) yan panel
+   fotoğrafın sağına geçer (Verkada ve Samsara'nın olay ekranı gibi): fotoğraf
+   bütün yüksekliği alır, karar ve ayrıntı kanıtın yanında okunur.
    [open] koşulu: kapalı <dialog> display: none kalsın. */
 .foto-penceresi {
   width: min(960px, calc(100% - 48px));
@@ -4725,24 +4731,33 @@ a:hover {
 .foto-penceresi[open] > * {
   flex: none;
 }
-.foto-penceresi[open] > .foto-alani {
+.foto-penceresi[open] > .foto-sahne {
   flex: 0 1 auto;
   min-height: 160px;
 }
+.foto-sahne {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.foto-sahne > .foto-alani {
+  flex: 0 1 auto;
+  min-height: 0;
+}
 /* Tam ekran (yakınlaştırma çubuğundaki düğme ya da F): pencere ekranı kaplar,
-   fotoğraf boş kalan bütün yüksekliği alır, ayrıntı listesi saklanır. */
+   fotoğraf boş kalan bütün yüksekliği alır; dar ekranda ayrıntı saklanır. */
 .foto-penceresi.tam {
   width: 100%;
   height: 100%;
   max-height: none;
   border-radius: 0;
 }
-.foto-penceresi.tam[open] > .foto-alani {
+.foto-penceresi.tam[open] > .foto-sahne {
+  flex: 1 1 0;
+}
+.foto-penceresi.tam .foto-sahne > .foto-alani {
   flex: 1 1 0;
   aspect-ratio: auto;
-}
-.foto-penceresi.tam > .foto-detay {
-  display: none;
 }
 .foto-penceresi::backdrop {
   background: var(--perde);
@@ -4750,12 +4765,17 @@ a:hover {
 .foto-penceresi .ust {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 12px 12px 12px 18px;
 }
 .foto-penceresi .ust > div {
+  flex: 1;
   min-width: 0;
+}
+.foto-simge,
+.foto-rozet {
+  display: flex;
+  flex: none;
 }
 .foto-penceresi h2 {
   font-size: 15px;
@@ -4765,7 +4785,9 @@ a:hover {
   color: var(--metin-3);
   font-size: 12px;
 }
-/* Resim, yer tutucu yazı ve vizör aynı ızgara hücresinde üst üste durur;
+/* Sahne zemini: fotoğrafın yanında kalan şerit düz gece siyahı (görüntü
+   çerçevesi gibi); çizgili desen yalnız fotoğraf yokken (.bos) "görüntü
+   yok" der. Resim, yer tutucu yazı aynı ızgara hücresinde üst üste durur;
    1fr satır alanın yüksekliğini kesinleştirir ki resmin height: 100%'ü işlesin. */
 .foto-alani {
   display: grid;
@@ -4774,6 +4796,9 @@ a:hover {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   touch-action: pan-y;
+  background: var(--karanlik);
+}
+.foto-alani.bos {
   background: repeating-linear-gradient(
     135deg,
     var(--karanlik-2) 0,
@@ -4808,17 +4833,16 @@ a:hover {
   cursor: grabbing;
   transition: none;
 }
-/* Yakınlaştırma çubuğu: koyu cam hap. Geniş ekranda eksi üst kenar boşluğuyla
-   fotoğrafın sağ alt köşesine biner (yüksekliği kadar geri alır, akışta yer
-   tutmaz); telefonda fotoğrafın altında ortalanır (TELEFON). */
+/* Yakınlaştırma çubuğu: koyu cam hap, fotoğrafın sağ alt köşesinde;
+   telefonda fotoğrafın altında ortalanır (TELEFON). */
 .foto-yakinlik {
-  position: relative;
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 2px;
-  align-self: flex-end;
-  margin: calc(-1 * (var(--dokunma) + 8px + 12px)) 24px 12px 0;
   padding: 4px;
   border-radius: 999px;
   background: color-mix(in oklab, var(--karanlik) 78%, transparent);
@@ -4860,6 +4884,63 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
   .foto-alani img {
     transition: none;
+  }
+}
+/* Geniş ekran: iki sütun. Yan panel boyuna katkı vermez (contain: size),
+   satırı fotoğraf belirler; panelin içi uzunsa kendi içinde kayar.
+   Fotoğraf en çok ekran yüksekliği eksi başlık kadar olur. */
+@media (min-width: 1100px) {
+  .foto-penceresi {
+    width: min(1240px, calc(100% - 48px));
+  }
+  .foto-penceresi[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .foto-penceresi[open] > .ust {
+    grid-column: 1 / -1;
+  }
+  .foto-penceresi[open] > .foto-sahne {
+    min-height: 0;
+    padding-bottom: 12px;
+  }
+  .foto-sahne > .foto-alani {
+    max-height: calc(100dvh - 48px - 84px);
+  }
+  .foto-penceresi.tam .foto-sahne > .foto-alani {
+    max-height: none;
+  }
+  .foto-yakinlik {
+    bottom: 24px;
+  }
+  .foto-yan {
+    contain: size;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .foto-yan > .foto-eylem {
+    padding-top: 0;
+    border-top: 0;
+  }
+  /* Ayrıntı: tek sütun, ad solda değer sağda (yan panelin dar eninde iki
+     sütunlu kutular değeri iki satıra bölüyordu) */
+  .foto-yan .foto-detay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foto-yan .foto-detay > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .foto-yan .foto-detay dd {
+    text-align: right;
+  }
+}
+@media (max-width: 1099.98px) {
+  .foto-penceresi.tam .foto-detay {
+    display: none;
   }
 }
 /* Bekleyen ihlalin fotoğrafı açıkken inceleme düğmeleri fotoğrafın altında:
@@ -5126,8 +5207,9 @@ a:hover {
   }
   /* Telefonda çubuk fotoğrafın altında: dar fotoğrafın dörtte birini örtmesin */
   .foto-yakinlik {
+    position: static;
     align-self: center;
-    margin: 8px 0 0;
+    margin-top: 8px;
   }
   .islem-paneli {
     margin-left: 0;
@@ -11014,6 +11096,15 @@ textarea {
   --kit-vizor-kol: 20px;
   opacity: 0.55;
   pointer-events: none;
+}
+/* Yakınlaştırma çubuğu fotoğrafın 12 px içinde (fotoğraf yanlardan 12 px içeride) */
+:root[data-kit="yumusak"] .foto-yakinlik { right: 24px; }
+/* Geniş ekranda yan panel fotoğrafla aynı hizada başlar, öğeleri arasında 12 px */
+@media (min-width: 1100px) {
+  :root[data-kit="yumusak"] .foto-yan > .foto-eylem { padding: 0 12px 12px 0; }
+  :root[data-kit="yumusak"] .foto-yan > .inceleme-gezinti,
+  :root[data-kit="yumusak"] .foto-yan > .foto-detay { margin: 0 12px 12px 0; }
+  :root[data-kit="yumusak"] .foto-detay > div { padding: 12px 14px; }
 }
 /* Yakınlaştırma çubuğu koyu cam üstünde: kitin gri ikon düğmesi rengi burada açık kalır */
 :root[data-kit="yumusak"] .foto-yakinlik .ikon-dugme,

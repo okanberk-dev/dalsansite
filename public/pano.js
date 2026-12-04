@@ -222,6 +222,7 @@ function panoyuBaslat() {
   };
   const ONEM_ROZETI = { critical: "kritik", high: "tehlike", medium: "uyari", low: "" };
   const ONEM_KUTUSU = { critical: "gul", high: "gul", medium: "bal", low: "" };
+  const KAMERA_KUTUSU = { online: "yesil", connecting: "bal", offline: "gul", pasif: "" };
   const OLAY_DURUMU = {
     new: ["Bekliyor", "mor"],
     reviewed: ["Doğru alarm", ""],
@@ -2215,6 +2216,7 @@ function panoyuBaslat() {
       fotoGoster(kutu.zaman ? kutu.resim.src : "", kutu.kamera.ad, kareAciklamasi(kutu), {
         bos: kutu.bosMetni.textContent,
         detay: kareDetayi(kutu.kamera),
+        simge: ["i-kamera", KAMERA_KUTUSU[kutu.kamera.durum] || ""],
       });
       // Kutu bir düğmedir: Yeniden bağla düğmesi kutuya değil pencereye konur
       kameraEylemiCiz(kutu.kamera);
@@ -2325,6 +2327,7 @@ function panoyuBaslat() {
     if (acikKare === kameraAnahtari(k) && $("foto-penceresi").open) {
       $("foto-alt").textContent = kareAciklamasi(kutu);
       fotoDetayiCiz(kareDetayi(k));
+      fotoBasligi(["i-kamera", KAMERA_KUTUSU[k.durum] || ""], null);
     }
   }
 
@@ -2419,6 +2422,30 @@ function panoyuBaslat() {
     $("foto-bos").textContent = bos || "";
     $("foto-bos").hidden = !!adres;
     $("foto-yakinlik").hidden = !adres;
+    $("foto-alani").classList.toggle("bos", !adres);
+  }
+
+  /* Başlığın solundaki simge kutusu (olayın önemi ya da kameranın durumu
+     rengiyle) ve sağındaki durum rozeti; verilmezse saklanır. */
+  function fotoBasligi(simgeBilgisi, rozetBilgisi) {
+    const kutu = $("foto-simge");
+    temizle(kutu);
+    if (simgeBilgisi) kutu.appendChild(ikonKutu(simgeBilgisi[0], simgeBilgisi[1]));
+    kutu.hidden = !simgeBilgisi;
+    const yer = $("foto-rozet");
+    temizle(yer);
+    if (rozetBilgisi) yer.appendChild(rozet(rozetBilgisi[0], rozetBilgisi[1], true));
+    yer.hidden = !rozetBilgisi;
+  }
+
+  /* Olayın ayrıntı listesi (fotoğraf penceresinde yan panel) */
+  function olayDetayi(o) {
+    const detay = [];
+    if (o.tur !== "sistem") detay.push(["Önem", o.onem_adi || "-"]);
+    detay.push(["Süre", o.suruyor ? "Sürüyor" + (o.sure ? " · " + o.sure : "") : o.sure || "-"]);
+    if (o.ayrinti) detay.push(["Ayrıntı", o.ayrinti]);
+    detay.push(["Olay no", String(o.id)]);
+    return detay;
   }
 
   /* Yakınlaştırma (04.12.2026): fotoğraf pencereye sığar; çubuktaki - / + ya da
@@ -2666,6 +2693,7 @@ function panoyuBaslat() {
     $("foto-baslik").textContent = baslik;
     $("foto-alt").textContent = aciklama;
     fotoDetayiCiz(ek && ek.detay);
+    fotoBasligi(ek && ek.simge, ek && ek.rozet);
     fotoEylemiCiz(null);
     const pencere = $("foto-penceresi");
     if (!pencere.open) pencere.showModal();
@@ -2737,9 +2765,13 @@ function panoyuBaslat() {
     return [o.yer, tarihSaatMetni(o.zaman)].filter(Boolean).join(" · ");
   }
 
+  function olayFotoEki(o) {
+    return { detay: olayDetayi(o), simge: olaySimgesi(o), rozet: o.tur === "sistem" ? null : olayDurumBilgisi(o) };
+  }
+
   function fotoAc(o) {
     acikKare = null;
-    fotoGoster(DEMO ? DEMO.fotoAdresi(o.id) : "/api/foto?olay=" + o.id, o.baslik, olayAciklamasi(o));
+    fotoGoster(DEMO ? DEMO.fotoAdresi(o.id) : "/api/foto?olay=" + o.id, o.baslik, olayAciklamasi(o), olayFotoEki(o));
     fotoEylemiCiz(o);
   }
 
@@ -2779,7 +2811,7 @@ function panoyuBaslat() {
         dugme.append(simge("i-foto"), el("span", "", "Fotoğraf"));
         dugme.addEventListener("click", function () {
           acikKare = null;
-          fotoGoster(DEMO ? DEMO.fotoAdresi(o.id) : "/api/foto?olay=" + o.id, o.baslik, olayAciklamasi(o));
+          fotoGoster(DEMO ? DEMO.fotoAdresi(o.id) : "/api/foto?olay=" + o.id, o.baslik, olayAciklamasi(o), olayFotoEki(o));
         });
         alti.appendChild(dugme);
         satir.appendChild(alti);
@@ -3360,11 +3392,8 @@ function panoyuBaslat() {
       $("foto-buyuk").alt = o.baslik;
       $("foto-baslik").textContent = o.baslik;
       $("foto-alt").textContent = olayAciklamasi(o);
-      fotoDetayiCiz([
-        ["Önem", o.onem_adi || "-"],
-        ["Süre", o.suruyor ? "Sürüyor" + (o.sure ? " · " + o.sure : "") : o.sure || "-"],
-        ["Olay no", String(o.id)],
-      ]);
+      fotoDetayiCiz(olayDetayi(o));
+      fotoBasligi(olaySimgesi(o), null);
     }
     yaz($("inceleme-sayac"), sayiMetni(inceleme.sira + 1) + " / " + sayiMetni(sayi));
     $("inceleme-onceki").disabled = inceleme.sira === 0;

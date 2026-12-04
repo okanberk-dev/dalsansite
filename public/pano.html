@@ -862,31 +862,39 @@
   </div>
 
   <dialog id="foto-penceresi" class="foto-penceresi" aria-labelledby="foto-baslik">
+    <!-- Başlıkta olayın ya da kameranın simgesi (önem ve durum rengiyle), adı, yeri ve saati; olayda durum rozeti
+         (Bekliyor, İncelendi...). Hepsini pano.js fotoGoster doldurur. -->
     <div class="ust">
-      <div><h2 id="foto-baslik"></h2><p id="foto-alt"></p></div>
+      <span id="foto-simge" class="foto-simge" hidden></span>
+      <div class="foto-basliklar"><h2 id="foto-baslik"></h2><p id="foto-alt"></p></div>
+      <span id="foto-rozet" class="foto-rozet" hidden></span>
       <button id="foto-kapat" class="ikon-dugme gri iri" type="button" aria-label="Kapat"><svg class="simge" aria-hidden="true"><use href="#i-kapat"/></svg></button>
     </div>
-    <!-- Fotoğraf pencereye sığar (pano.css FOTOĞRAF). Altındaki yakınlaştırma çubuğu geniş ekranda fotoğrafın sağ alt
-         köşesine biner, telefonda fotoğrafın altında durur: -, oran (dokununca sığdırır), +, tam ekran. Sürükleyince
-         kayar, iki parmakla ya da tekerlekle büyür, çift dokunuş 2,5 kat yapar (pano.js fotoYakinlik). Kısayollar:
-         + - 0 ve F. -->
-    <div id="foto-alani" class="foto-alani"><img id="foto-buyuk" alt="" draggable="false"><span id="foto-bos" class="foto-bos" hidden></span></div>
-    <div id="foto-yakinlik" class="foto-yakinlik" role="toolbar" aria-label="Fotoğrafı yakınlaştır" aria-controls="foto-buyuk" hidden>
-      <button id="foto-uzaklas" class="ikon-dugme" type="button" aria-label="Uzaklaştır" aria-keyshortcuts="-" title="Uzaklaştır (-)"><svg class="simge" aria-hidden="true"><use href="#i-uzaklas"/></svg></button>
-      <button id="foto-sigdir" class="foto-oran" type="button" aria-label="Ekrana sığdır" aria-keyshortcuts="0" title="Sığdır (0)">%100</button>
-      <button id="foto-yakinlas" class="ikon-dugme" type="button" aria-label="Yakınlaştır" aria-keyshortcuts="+" title="Yakınlaştır (+)"><svg class="simge" aria-hidden="true"><use href="#i-yakinlas"/></svg></button>
-      <button id="foto-buyut" class="ikon-dugme" type="button" aria-label="Tam ekran" aria-pressed="false" aria-keyshortcuts="F" title="Tam ekran (F)"><svg class="simge" aria-hidden="true"><use href="#i-buyut"/></svg></button>
+    <!-- Sahne: fotoğraf pencereye sığar (pano.css FOTOĞRAF). Yakınlaştırma çubuğu geniş ekranda fotoğrafın sağ alt
+         köşesine biner, telefonda altında durur: -, oran (dokununca sığdırır), +, tam ekran. Sürükleyince kayar, iki
+         parmakla ya da tekerlekle büyür, çift dokunuş 2,5 kat yapar (pano.js fotoYakinlik). Kısayollar: + - 0 ve F. -->
+    <div class="foto-sahne">
+      <div id="foto-alani" class="foto-alani"><img id="foto-buyuk" alt="" draggable="false"><span id="foto-bos" class="foto-bos" hidden></span></div>
+      <div id="foto-yakinlik" class="foto-yakinlik" role="toolbar" aria-label="Fotoğrafı yakınlaştır" aria-controls="foto-buyuk" hidden>
+        <button id="foto-uzaklas" class="ikon-dugme" type="button" aria-label="Uzaklaştır" aria-keyshortcuts="-" title="Uzaklaştır (-)"><svg class="simge" aria-hidden="true"><use href="#i-uzaklas"/></svg></button>
+        <button id="foto-sigdir" class="foto-oran" type="button" aria-label="Ekrana sığdır" aria-keyshortcuts="0" title="Sığdır (0)">%100</button>
+        <button id="foto-yakinlas" class="ikon-dugme" type="button" aria-label="Yakınlaştır" aria-keyshortcuts="+" title="Yakınlaştır (+)"><svg class="simge" aria-hidden="true"><use href="#i-yakinlas"/></svg></button>
+        <button id="foto-buyut" class="ikon-dugme" type="button" aria-label="Tam ekran" aria-pressed="false" aria-keyshortcuts="F" title="Tam ekran (F)"><svg class="simge" aria-hidden="true"><use href="#i-buyut"/></svg></button>
+      </div>
     </div>
-    <!-- Bekleyen ihlalde Doğru alarm / Yanlış alarm, karardan sonra Kalıcı sakla (pano.js fotoEylemiCiz; inceleme modunda
-         incelemeyiCiz); kamerada Yeniden bağla (kameraEylemiCiz) -->
-    <div id="foto-eylem" class="foto-eylem" hidden></div>
-    <!-- İnceleme modu: sıradaki / önceki ihlal ve sayaç ("3 / 12") -->
-    <nav id="inceleme-gezinti" class="inceleme-gezinti" aria-label="İnceleme sırası" hidden>
-      <button id="inceleme-onceki" class="dugme ikincil" type="button" aria-keyshortcuts="ArrowLeft"><svg class="simge" aria-hidden="true"><use href="#i-geri"/></svg><span>Önceki</span></button>
-      <span id="inceleme-sayac" class="sayi" aria-live="polite"></span>
-      <button id="inceleme-sonraki" class="dugme ikincil" type="button" aria-keyshortcuts="ArrowRight"><span>Sonraki</span><svg class="simge" aria-hidden="true"><use href="#i-ileri"/></svg></button>
-    </nav>
-    <dl id="foto-detay" class="foto-detay" hidden></dl>
+    <!-- Yan panel: geniş ekranda fotoğrafın sağında (kanıta bakarken karar ve ayrıntı yanında), dar ekranda altında -->
+    <div class="foto-yan">
+      <!-- Bekleyen ihlalde Doğru alarm / Yanlış alarm, karardan sonra Kalıcı sakla (pano.js fotoEylemiCiz; inceleme
+           modunda incelemeyiCiz); kamerada Yeniden bağla (kameraEylemiCiz) -->
+      <div id="foto-eylem" class="foto-eylem" hidden></div>
+      <!-- İnceleme modu: sıradaki / önceki ihlal ve sayaç ("3 / 12") -->
+      <nav id="inceleme-gezinti" class="inceleme-gezinti" aria-label="İnceleme sırası" hidden>
+        <button id="inceleme-onceki" class="dugme ikincil" type="button" aria-keyshortcuts="ArrowLeft"><svg class="simge" aria-hidden="true"><use href="#i-geri"/></svg><span>Önceki</span></button>
+        <span id="inceleme-sayac" class="sayi" aria-live="polite"></span>
+        <button id="inceleme-sonraki" class="dugme ikincil" type="button" aria-keyshortcuts="ArrowRight"><span>Sonraki</span><svg class="simge" aria-hidden="true"><use href="#i-ileri"/></svg></button>
+      </nav>
+      <dl id="foto-detay" class="foto-detay" hidden></dl>
+    </div>
   </dialog>
 </body>
 </html>
