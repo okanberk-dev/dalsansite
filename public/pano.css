@@ -262,6 +262,23 @@
   --secili-zemin: #0d1012;
   --secili-yazi: #ffffff;
   --ray-soluk: #535d58;
+  /* Bento yüzeyi (sahibinin düğmesi, 04.12.2026): dinlenen her denetimin
+     zemini; soldan sağa çinko geçiş, saç teli, üstüne gelince bir ton koyu ve
+     yumuşak yükselme. Karo: düğme içindeki beyaz simge kutusu. Noktalı desen:
+     Yönetim kartlarının tetik düğmesi. */
+  --bento-1: #f4f4f5;
+  --bento-2: #fafafa;
+  --bento-1-ust: #e4e4e7;
+  --bento-2-ust: #f4f4f5;
+  --bento-kenar: #e4e4e7;
+  --bento-kenar-ust: #d4d4d8;
+  --bento-golge: 0 10px 25px -12px rgba(13, 16, 18, 0.24);
+  --bento-karo: #ffffff;
+  --bento-karo-kenar: #f4f4f5;
+  --bento-karo-golge: 0 2px 8px rgba(13, 16, 18, 0.1);
+  --bento-karo-golge-ust: 0 8px 16px rgba(13, 16, 18, 0.15);
+  --bento-ok: #a1a1aa;
+  --nokta-desen: #e5e7eb;
   color-scheme: light;
 }
 
@@ -422,6 +439,19 @@
   --secili-zemin: #eef0ec;
   --secili-yazi: #0d1012;
   --ray-soluk: #9aa59f;
+  --bento-1: #17191b;
+  --bento-2: #121416;
+  --bento-1-ust: #212427;
+  --bento-2-ust: #191c1e;
+  --bento-kenar: #25292c;
+  --bento-kenar-ust: #363a3e;
+  --bento-golge: 0 10px 25px -12px rgba(0, 0, 0, 0.7);
+  --bento-karo: #0d1012;
+  --bento-karo-kenar: #25292c;
+  --bento-karo-golge: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --bento-karo-golge-ust: 0 8px 16px rgba(0, 0, 0, 0.55);
+  --bento-ok: #6b7175;
+  --nokta-desen: rgba(255, 255, 255, 0.08);
 }
 
 /* Telefonda ve dokunmatik ekranda dokunma hedefi en az 44 px */
@@ -7791,4 +7821,578 @@ textarea {
   .inceleme-bandi > p::before {
     display: none;
   }
+}
+
+/* ======================================== 7. DÜĞME AİLESİ (04.12.2026)
+   Sahibinin isteği: "beyaz olanları değiştir", verdiği bento ve noktalı
+   düğmeler "kullanılabilecek yerlerde kullan, tek düze yap". Aile:
+   - birincil / koyu: mürekkep dolgu ve turuncu ok halkası (6. bölüm);
+   - ikincil (eski beyaz düğme), çip, sekme, kenarlı ikon düğmesi: BENTO YÜZEYİ:
+     soldan sağa çinko geçiş, saç teli; üstüne gelince bir ton koyu, kenar
+     belirginleşir, yumuşak yükselir. İçindeki simge beyaz karoda turuncu durur
+     (karo üstüne gelince %105 büyür, basınca %95 küçülür);
+   - bento (gezinme): iri karo + ad + sağda ok; ok üstüne gelince 4 px kayar
+     (Sistem ekranının Yönetim / Kullanıcılar / Tesisler bağları);
+   - noktalı: beyaz zemin, noktalı desen, 2 px mürekkep kenar, kalın yazı;
+     Yönetim kartlarının tetik düğmesi (makineye dokunan, kasıtlı eylem);
+   - gri (metin), tehlike (kırmızı kenar), onayla (sarı soru) olduğu gibi.
+   Tek düze ölçü: köşe 32 px'te 10, 40-48 px'te 12, iri bentoda 16; basınca
+   hepsi %96; geçiş 200 ms çıkış eğrisi; odak turuncu halka (genel kural);
+   devre dışı yarı saydam. */
+.dugme,
+.cip,
+.ikon-dugme,
+.segment.sekmeler button {
+  transition:
+    background-color 200ms var(--egri-cikis),
+    background-image 200ms var(--egri-cikis),
+    border-color 200ms var(--egri-cikis),
+    color 200ms var(--egri-cikis),
+    box-shadow 200ms var(--egri-cikis),
+    filter 200ms var(--egri-cikis),
+    transform 200ms var(--egri-cikis);
+}
+.dugme {
+  border-radius: 12px;
+}
+.dugme.kucuk {
+  border-radius: 10px;
+}
+.dugme.iri {
+  border-radius: 12px;
+}
+.dugme:active:not([disabled]),
+.cip:active:not([disabled]),
+.ikon-dugme:active,
+.segment.sekmeler button:active {
+  transform: scale(0.96);
+}
+
+/* Bento yüzeyi */
+.dugme.ikincil:not(.onayla),
+.cip:not([aria-pressed="true"]):not([aria-checked="true"]),
+.segment.sekmeler button:not([aria-checked="true"]):not([aria-selected="true"]) {
+  border: 1px solid var(--bento-kenar);
+  background: linear-gradient(to right, var(--bento-1), var(--bento-2));
+  box-shadow: none;
+  color: var(--metin);
+}
+.segment.sekmeler button:not([aria-checked="true"]):not([aria-selected="true"]) {
+  color: var(--metin-2);
+}
+.dugme.ikincil:not(.onayla):hover:not([disabled]),
+.cip:hover:not([disabled]):not([aria-pressed="true"]):not([aria-checked="true"]),
+.segment.sekmeler button:hover:not([aria-checked="true"]):not([aria-selected="true"]) {
+  border-color: var(--bento-kenar-ust);
+  background: linear-gradient(to right, var(--bento-1-ust), var(--bento-2-ust));
+  box-shadow: var(--bento-golge);
+  color: var(--metin);
+}
+.dugme.ikincil:not(.onayla):active:not([disabled]),
+.cip:active:not([disabled]):not([aria-pressed="true"]):not([aria-checked="true"]),
+.segment.sekmeler button:active:not([aria-checked="true"]):not([aria-selected="true"]) {
+  background: linear-gradient(to right, var(--bento-1-ust), var(--bento-1-ust));
+  box-shadow: none;
+}
+/* Sekmenin saç teli kenarla çizilir (eski iç gölge yerine): seçili sekme de
+   aynı kalınlıkta saydam kenar taşır, seçim değişince yazı kaymaz */
+.segment.sekmeler button {
+  border: 1px solid transparent;
+}
+.segment.sekmeler button[aria-checked="true"],
+.segment.sekmeler button[aria-selected="true"] {
+  border-color: var(--secili-zemin);
+}
+.ikon-dugme.kenarli,
+.ust-sag .ikon-dugme.kenarli {
+  background: linear-gradient(to right, var(--bento-1), var(--bento-2));
+  box-shadow: inset 0 0 0 1px var(--bento-kenar);
+}
+.ikon-dugme.kenarli:hover,
+.ust-sag .ikon-dugme.kenarli:hover {
+  background: linear-gradient(to right, var(--bento-1-ust), var(--bento-2-ust));
+  box-shadow:
+    inset 0 0 0 1px var(--bento-kenar-ust),
+    var(--bento-golge);
+}
+
+/* Bento karosu: ikincil düğmenin ve çipin baş (ya da son) simgesi beyaz
+   karoda turuncu. Karo simgenin kendisidir (iç pay + zemin), işaretleme değişmez. */
+.dugme.ikincil > .simge,
+.cip > .simge {
+  box-sizing: content-box;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--bento-karo);
+  box-shadow:
+    0 0 0 1px var(--bento-karo-kenar),
+    var(--bento-karo-golge);
+  color: var(--ember);
+  transition:
+    box-shadow 200ms var(--egri-cikis),
+    transform 200ms var(--egri-cikis);
+}
+.dugme.ikincil:has(> .simge:first-child),
+.cip:has(> .simge:first-child) {
+  gap: 10px;
+  padding-left: 6px;
+}
+.dugme.ikincil:has(> .simge:last-child) {
+  gap: 10px;
+  padding-right: 6px;
+}
+.dugme.ikincil.kucuk > .simge,
+.cip > .simge {
+  width: 14px;
+  height: 14px;
+  padding: 4px;
+  border-radius: 7px;
+}
+.dugme.ikincil.kucuk:has(> .simge:first-child),
+.cip:has(> .simge:first-child) {
+  gap: 8px;
+  padding-left: 5px;
+}
+.dugme.ikincil.kucuk:has(> .simge:last-child) {
+  gap: 8px;
+  padding-right: 5px;
+}
+.dugme.ikincil.iri > .simge {
+  width: 18px;
+  height: 18px;
+  padding: 6px;
+  border-radius: 9px;
+}
+.dugme.ikincil:hover:not([disabled]) > .simge,
+.cip:hover:not([disabled]) > .simge {
+  box-shadow:
+    0 0 0 1px var(--bento-karo-kenar),
+    var(--bento-karo-golge-ust);
+  transform: scale(1.05);
+}
+.dugme.ikincil:active:not([disabled]) > .simge,
+.cip:active:not([disabled]) > .simge {
+  transform: scale(0.95);
+}
+/* İnceleme satırında iki düğme yan yana eşit: karo payı aynı kalır */
+.incele-satiri .dugme.ikincil {
+  padding-right: 12px;
+}
+.incele-satiri .dugme .simge {
+  width: 16px;
+  height: 16px;
+}
+
+/* Bento (gezinme): Sistem ekranının bağları; iri karo, ad, kayan ok */
+.gezinme-karti {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.gezinme-karti a {
+  gap: 0;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid var(--bento-kenar);
+  border-radius: 16px;
+  background: linear-gradient(to right, var(--bento-1), var(--bento-2));
+  transition:
+    background-color 200ms var(--egri-cikis),
+    border-color 200ms var(--egri-cikis),
+    box-shadow 200ms var(--egri-cikis),
+    transform 200ms var(--egri-cikis);
+}
+.gezinme-karti a + a {
+  border-top: 1px solid var(--bento-kenar);
+}
+.gezinme-karti a:hover {
+  border-color: var(--bento-kenar-ust);
+  background: linear-gradient(to right, var(--bento-1-ust), var(--bento-2-ust));
+  box-shadow: var(--bento-golge);
+}
+.gezinme-karti a:active {
+  opacity: 1;
+  transform: scale(0.97);
+}
+.gezinme-karti a > .simge:first-child {
+  box-sizing: content-box;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bento-karo);
+  box-shadow:
+    0 0 0 1px var(--bento-karo-kenar),
+    var(--bento-karo-golge);
+  color: var(--ember);
+  transition:
+    box-shadow 200ms var(--egri-cikis),
+    transform 200ms var(--egri-cikis);
+}
+.gezinme-karti a:hover > .simge:first-child {
+  box-shadow:
+    0 0 0 1px var(--bento-karo-kenar),
+    var(--bento-karo-golge-ust);
+  transform: scale(1.05);
+}
+.gezinme-karti a:active > .simge:first-child {
+  transform: scale(0.95);
+}
+.gezinme-karti span {
+  padding: 4px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.gezinme-karti .ok {
+  margin-right: 8px;
+  color: var(--bento-ok);
+  transition:
+    color 200ms var(--egri-cikis),
+    transform 200ms var(--egri-cikis);
+}
+.gezinme-karti a:hover .ok {
+  color: var(--metin-2);
+  transform: translateX(4px);
+}
+
+/* Kart başlığının bağı (Olaylar ›, Tümü ›): bento oku gibi kayar, çizgi yok */
+.bag:hover {
+  text-decoration: none;
+}
+.bag .simge {
+  transition: transform 200ms var(--egri-cikis);
+}
+.bag:hover .simge {
+  transform: translateX(3px);
+}
+
+/* Noktalı düğme: Yönetim kartlarının tetiği */
+.dugme.noktali {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 2px solid var(--metin);
+  border-radius: 12px;
+  background-color: var(--yuzey);
+  background-image: radial-gradient(var(--nokta-desen) 1px, transparent 1px);
+  background-size: 10px 10px;
+  background-position: 4px 4px;
+  box-shadow: none;
+  color: var(--metin);
+  font-weight: 700;
+}
+.dugme.noktali:hover:not([disabled]) {
+  background-color: var(--kuyu);
+  box-shadow: var(--bento-golge);
+}
+.dugme.noktali:active:not([disabled]) {
+  background-color: var(--panel);
+  box-shadow: none;
+}
+.dugme.noktali.onayla {
+  border-color: var(--uyari);
+  background-image: none;
+}
+@media (pointer: coarse), (max-width: 1023.98px) {
+  .dugme.noktali {
+    min-height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dugme.ikincil > .simge,
+  .cip > .simge,
+  .gezinme-karti a,
+  .gezinme-karti a > .simge:first-child,
+  .gezinme-karti .ok,
+  .bag .simge {
+    transition: none;
+  }
+  .dugme.ikincil:hover > .simge,
+  .cip:hover > .simge,
+  .gezinme-karti a:hover > .simge:first-child,
+  .gezinme-karti a:hover .ok,
+  .bag:hover .simge {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .dugme.ikincil > .simge,
+  .cip > .simge,
+  .gezinme-karti a > .simge:first-child {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* ======================================== 8. OLAY IZGARASI (04.12.2026)
+   Sahibinin isteği: "olaylar sayfasının UI UX tasarımını grid olarak düzelt".
+   640 px'ten geniş ekranda her olay kendi kartı: üstte 16:9 kanıt (fotoğraf;
+   fotoğrafsız olayda tonlu, noktalı zeminde iri simge), altında ad ve
+   rozetler, sağda saat ve durum, dipte eylemler. Kartlar satırda eşit boy,
+   eylemler hep dipte hizalı. Gün başlığı kartın dışında, zeminde yapışkan
+   etiket. Telefonda (640 altı) liste satırları olduğu gibi: tarama hızı. */
+@media (min-width: 640px) {
+  .olay-gruplari {
+    gap: 28px;
+  }
+  .olay-grubu {
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .olay-grubu > h2 {
+    margin: 0 0 4px;
+    padding: 8px 2px 12px;
+    border: 0;
+    background: var(--zemin);
+    color: var(--metin-2);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .olay-grubu > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(288px, 1fr));
+    gap: 16px;
+    padding: 0;
+  }
+  .olay-satiri {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "medya medya"
+      "govde sag"
+      "alti alti";
+    gap: 14px 12px;
+    align-items: start;
+    min-width: 0;
+    padding: 8px 8px 16px;
+    border: 1px solid var(--cizgi);
+    border-radius: var(--kose);
+    background: var(--yuzey);
+    box-shadow: none;
+  }
+  .olay-satiri + .olay-satiri {
+    border-top: 1px solid var(--cizgi);
+  }
+  .olay-satiri > .olay-govde,
+  .olay-satiri > .olay-sag,
+  .olay-satiri > .olay-alti {
+    margin: 0 8px;
+  }
+  .olay-satiri > .olay-alti {
+    align-self: end;
+  }
+  /* Kanıt alanı: fotoğraf, alınamayan fotoğraf ya da (fotoğrafsız olayda)
+     simge kutusu aynı 16:9 yeri tutar */
+  .olay-satiri > .olay-foto,
+  .olay-satiri > .foto-yok,
+  .olay-satiri > .ikon-kutu {
+    grid-area: medya;
+    justify-self: stretch;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+  }
+  .olay-satiri.fotolu > .ikon-kutu {
+    display: none;
+  }
+  .olay-satiri > .ikon-kutu {
+    background-image: radial-gradient(color-mix(in oklab, currentColor 22%, transparent) 1px, transparent 1px);
+    background-size: 10px 10px;
+    background-position: 4px 4px;
+  }
+  .olay-satiri > .ikon-kutu .simge {
+    box-sizing: content-box;
+    width: 24px;
+    height: 24px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--bento-karo);
+    box-shadow:
+      0 0 0 1px var(--bento-karo-kenar),
+      var(--bento-karo-golge);
+  }
+  .olay-satiri > .foto-yok {
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    background: var(--panel);
+    font-size: 12px;
+    text-align: center;
+  }
+  .olay-foto {
+    position: relative;
+  }
+  .olay-foto img {
+    transition: transform 320ms var(--egri-cikis);
+  }
+  .olay-foto:hover img {
+    transform: scale(1.04);
+  }
+  .olay-ust {
+    gap: 6px 8px;
+  }
+  .olay-ust b {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .olay-govde {
+    gap: 4px;
+  }
+  .olay-sag {
+    gap: 8px;
+    padding-top: 1px;
+  }
+  .olay-sag time {
+    font-size: 14px;
+  }
+  /* Eylemler kartın genişliğinde: iki inceleme düğmesi yarı yarıya, Kalıcı
+     sakla tam genişlik (kenarlar aynı çizgide) */
+  .olay-satiri .incele-kutusu {
+    max-width: none;
+  }
+  .olay-satiri .sifreli-onay > .dugme {
+    justify-self: stretch;
+  }
+  .olay-alti {
+    gap: 8px;
+  }
+
+  /* Arşiv kartı: fotoğraf küçüğü yok (sayfa 25 fotoğraf indirmesin); simge
+     başta küçük, Fotoğraf düğmesi dipte */
+  #arsiv-listesi .olay-satiri {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "ikon govde sag"
+      "alti alti alti";
+    gap: 12px;
+    padding: 16px;
+  }
+  #arsiv-listesi .olay-satiri > * {
+    margin: 0;
+  }
+  #arsiv-listesi .olay-satiri > .ikon-kutu {
+    grid-area: ikon;
+    width: 32px;
+    height: 32px;
+    aspect-ratio: auto;
+    border-radius: 10px;
+    background-image: none;
+  }
+  #arsiv-listesi .olay-satiri > .ikon-kutu .simge {
+    box-sizing: border-box;
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #arsiv-listesi .arsiv-foto {
+    justify-self: start;
+  }
+}
+/* Masaüstünde gün başlığı en üste yapışır (üst çubuk yapışkan değil) */
+@media (min-width: 1024px) {
+  .olay-grubu > h2 {
+    top: 0;
+  }
+}
+@media (min-width: 640px) and (prefers-reduced-motion: reduce) {
+  .olay-foto img {
+    transition: none;
+  }
+  .olay-foto:hover img {
+    transform: none;
+  }
+}
+
+/* Araç satırı tek boy: sekme 44 px, yanındaki çipler de 44 px ve köşe 12
+   (köşe merdiveni); karo 26 px, iki yanda 8 px eşit pay */
+.arac-satiri .cip {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.arac-satiri .cip > .simge {
+  width: 16px;
+  height: 16px;
+  padding: 5px;
+  border-radius: 8px;
+}
+.arac-satiri .cip:has(> .simge:first-child) {
+  gap: 10px;
+  padding-left: 8px;
+}
+.arac-satiri .cip:has(> .sayac:last-child) {
+  padding-right: 11px;
+}
+
+/* Telefonda da her olay kendi kartı (masaüstüyle aynı aile): gün kabı
+   kalkar, satırlar beyaz, saç telli, köşe 18; düzen sıkı liste olarak kalır
+   (solda 80 px kanıt). Gün başlığı zeminde yapışkan etiket, 64 px'lik üst
+   şeridin hemen altında (çentikte şerit uzar). */
+@media (max-width: 639.98px) {
+  .olay-gruplari {
+    gap: 20px;
+  }
+  .olay-grubu {
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .olay-grubu > h2 {
+    margin: 0 0 2px;
+    padding: 6px 2px 10px;
+    border: 0;
+    background: var(--zemin);
+    color: var(--metin-2);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .olay-grubu > ul {
+    gap: 10px;
+  }
+  .olay-satiri {
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--cizgi);
+    border-radius: var(--kose);
+    background: var(--yuzey);
+    box-shadow: none;
+  }
+  .olay-satiri + .olay-satiri {
+    border-top: 1px solid var(--cizgi);
+  }
+  .olay-satiri > .olay-foto,
+  .olay-satiri > .ikon-kutu,
+  .olay-satiri > .foto-yok {
+    border-radius: 10px;
+  }
+}
+@media (max-width: 1023.98px) {
+  .olay-grubu > h2 {
+    top: max(64px, calc(env(safe-area-inset-top) + 56px));
+  }
+}
+/* Kalıcı sakla her genişlikte inceleme düğmeleriyle aynı kenarda */
+.olay-satiri .sifreli-onay > .dugme {
+  justify-self: stretch;
 }
