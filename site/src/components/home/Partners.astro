@@ -150,7 +150,7 @@ const note = T.note;
   /* Logo dosyası gelene kadar ad, aynı kutuda nötr bir söz işareti olarak durur. */
   .word {
     display: flex; align-items: center; color: var(--text-title); white-space: nowrap;
-    font-size: var(--font-size-h3); font-weight: 500; letter-spacing: -0.045em;
+    font-size: var(--font-size-h3); font-weight: 500; letter-spacing: -0.02em;
   }
 
   /* Hayali işletme: kendi işareti + ad + küçük tür satırı. Dört yazı biçimi logoları birbirinden ayırır. */
@@ -164,10 +164,10 @@ const note = T.note;
   .brand-file { display: flex; width: auto; }
   .brand-file :global(svg) { width: auto; height: 100%; fill: currentColor; }
   .brand-text { display: flex; flex-direction: column; gap: 4px; }
-  .brand-name { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.05em; }
+  .brand-name { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.025em; }
   .brand-caps .brand-name { font-size: 19px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
-  .brand-mono .brand-name { font-family: var(--font-mono); font-size: 21px; font-weight: 500; letter-spacing: -0.02em; }
-  .brand-light .brand-name { font-size: 32px; font-weight: 300; letter-spacing: -0.04em; }
+  .brand-mono .brand-name { font-family: var(--font-mono); font-size: 21px; font-weight: 500; letter-spacing: -0.01em; }
+  .brand-light .brand-name { font-size: 32px; font-weight: 300; letter-spacing: -0.015em; }
   .brand-sector { font-size: 13px; line-height: 1; letter-spacing: 0.02em; color: var(--text-body); }
 
   @media (max-width: 767px) {

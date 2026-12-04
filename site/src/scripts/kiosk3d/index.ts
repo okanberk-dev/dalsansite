@@ -367,7 +367,7 @@ function setup(root: HTMLElement) {
   canvas.addEventListener('webglcontextrestored', start);
 
   // Yazı tipi sonradan yüklenirse ekran dokusu yeniden çizilir.
-  document.fonts?.load('600 34px "Space Grotesk Variable"').then(repaint, () => {});
+  document.fonts?.load('600 34px "Marka Display"').then(repaint, () => {});
   document.fonts?.ready.then(repaint, () => {});
 
   new ResizeObserver(() => {

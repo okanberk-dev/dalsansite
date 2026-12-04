@@ -3,7 +3,6 @@
 // Site arama motorlarına kapalıdır (robots noindex, nofollow; sunucu ayrıca X-Robots-Tag gönderir). Satır içi betik
 // yoktur (CSP script-src 'self'): js sınıfı /js-var.js'ten, tema /tema.js'ten gelir. Dış adres yok.
 import '@/styles/global.css';
-import groteskUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import Header from '@/components/Header.astro';
 import Dock from '@/components/Dock.astro';
 import Footer from '@/components/Footer.astro';
@@ -24,7 +23,7 @@ const { title, description, rawTitle, headerTone = 'light' } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/';
 const fullTitle = rawTitle ? title : `${title} · ${SITE.name}`;
 // Tarayıcı çubuğu sayfanın tepesiyle aynı renkte: gece siyahı ya da sis beyazı (global.css --color-black / --color-mist).
-const themeColor = headerTone === 'dark' ? '#050607' : '#fafaf7';
+const themeColor = headerTone === 'dark' ? '#070707' : '#f7f7f7';
 ---
 <!doctype html>
 <html lang="tr" dir="ltr">
@@ -46,7 +45,8 @@ const themeColor = headerTone === 'dark' ? '#050607' : '#fafaf7';
     <link rel="icon" href="/logo-kucuk.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/simge-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" as="font" type="font/woff2" href={groteskUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/MarkaDisplay-Regular.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/MarkaDisplay-Medium.woff2" crossorigin />
   </head>
   <body>
     <a href="#icerik" class="skip-link">İçeriğe geç</a>

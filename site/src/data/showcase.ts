@@ -35,7 +35,7 @@ export const SHOWCASE: ShowcaseItem[] = [
   },
   {
     title: 'Kanıt ve pano',
-    body: 'Her olay kanıt fotoğrafıyla saklanır; yetkili kişi İncelendi ya da Yanlış alarm der. Uzak izleme panosu fabrikadan 30 saniyede bir imzalı özet alır.',
+    body: 'Her olay kanıt fotoğrafıyla saklanır; yetkili kişi Doğru alarm ya da Yanlış alarm der. Uzak izleme panosu fabrikadan 30 saniyede bir imzalı özet alır.',
     href: '/#ekranlar',
     glyph: 'panel',
   },

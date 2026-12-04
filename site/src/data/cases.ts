@@ -150,7 +150,7 @@ export const CASES: CaseItem[] = [
     href: '/demo#olaylar',
     mark: 'Üretim hattı',
     title: 'Baret ve yelek zorunlu alanda eksik olan kişi için uyarı çalar; görüntü emin olmaya yetmiyorsa ihlal yazılmaz.',
-    palette: { accent: '#ff5a1f', ink: '#1f1d1c', tint: '#fde2d6', paper: '#fdf7f4' },
+    palette: { accent: '#f96116', ink: '#1e1e1e', tint: '#fee6da', paper: '#fff2ec' },
     thumb: { kind: 'tilt', variant: 'widget', icon: 'hard-hat', label: 'Üretim hattı', value: 'KKD', title: 'zorunlu alan', note: 'baret ve yelek, kişi başına' },
   },
   {
@@ -200,7 +200,7 @@ export const CASES: CaseItem[] = [
     id: 'inceleme',
     href: '/demo#olaylar',
     mark: 'Sevkiyat',
-    title: 'Vardiya sonunda bekleyen ihlaller kanıt fotoğrafıyla tek tek açılır; her biri İncelendi ya da Yanlış alarm olur.',
+    title: 'Vardiya sonunda bekleyen ihlaller kanıt fotoğrafıyla tek tek açılır; her biri Doğru alarm ya da Yanlış alarm olur.',
     palette: { accent: '#0a78f0', ink: '#0d1b33', tint: '#d8e9fd', paper: '#f4f8fe' },
     thumb: {
       kind: 'gauge',

@@ -1317,7 +1317,7 @@ tarayıcı ──(kişisel hesapla giriş, oturum çerezi)──> /api/durum, /a
 Yalnız Python'un standart kütüphanesi ve sade HTML/CSS/JS kullanılır: kurulacak
 paket, npm, derleme adımı yoktur. Her Vercel işlevi (`api/` altındaki adresler)
 ayrı bir dosyadır; `_pano.py` adres değil, ortak parçadır. Yazı tipleri
-(panoda Marka Display, tanıtım sayfasında Space Grotesk) siteyle birlikte gelir
+(Marka Display; panoda, tanıtım ve 404 sayfasında) siteyle birlikte gelir
 (CDN yok). Logo DALSAN'ın "Eşik" logosudur (köşeden
 bakan kameranın görüş alanı ve eşikteki kişi), ince ayarlı sürümü.
 
@@ -1381,8 +1381,9 @@ Renkler: Black #070707, Orange #F96116, Platinum #DDDDDD, White ve ölçekleri;
 yeşil / sarı / kırmızı / mavi durum renkleri güvenlik anlamı taşıdığı için
 değişmedi. Biçim dili (köşe, gölge, düğme ölçüleri, uyarı ailesi, tespit kartı,
 zaman şeridi) Yumuşak Kit'ten: `pano.css` 13-21. bölümler, davranışı `kit.js`;
-`pano.html`'de `data-kit="kapali"` yazılırsa kit kapanır. Tanıtım sayfası kendi
-yazısını (Space Grotesk) ve renklerini korur. Yazı tipi dosyaları hiç değişmediği
+`pano.html`'de `data-kit="kapali"` yazılırsa kit kapanır. Tanıtım ve 404 sayfası
+(`site/`, Astro) aynı yazıyı ve paleti kullanır; sitedeki pano görüntüleri
+`site/scripts/ekranlar.mjs` ile örnek panodan yeniden çekilir. Yazı tipi dosyaları hiç değişmediği
 için bir yıl önbellekte kalır (`vercel.json`).
 
 ## Güvenlik

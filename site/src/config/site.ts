@@ -14,7 +14,7 @@ export const SITE = {
   phoneHref: '',
   liveDemoUrl: '' as string,
   ogImage: '/simge-512.png',
-  themeColor: '#FF5A1F',
+  themeColor: '#F96116',
 } as const;
 
 // Ana eylemler: Dock'taki turuncu düğme ve üst çubuk.
