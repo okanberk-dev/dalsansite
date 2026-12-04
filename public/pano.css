@@ -372,9 +372,11 @@
   /* --- Kitin renkli belirteçleri: AÇIK tema --- */
   --kit-golge-renk: 7, 7, 7; /* markanın siyahı (#070707) */
   --kit-golge-1: 0 0 0 1px rgba(7, 7, 7, 0.04), 0 2px 4px rgba(7, 7, 7, 0.03);
-  --kit-golge-2: 0 0 0 1px rgba(7, 7, 7, 0.04), 0 4px 8px rgba(7, 7, 7, 0.06);
-  --kit-golge-3: 0 0 0 1px rgba(7, 7, 7, 0.035), 0 8px 16px rgba(7, 7, 7, 0.06);
-  --kit-golge-4: 0 0 0 1px rgba(7, 7, 7, 0.03), 0 16px 32px rgba(7, 7, 7, 0.09);
+  /* 2-4: tasarım sistemi Small (0 30 30, %5), Medium (0 16 16, %10), Large (0 10 16, %20);
+     saç teli halkası korunur */
+  --kit-golge-2: 0 0 0 1px rgba(7, 7, 7, 0.04), 0 30px 30px rgba(7, 7, 7, 0.05);
+  --kit-golge-3: 0 0 0 1px rgba(7, 7, 7, 0.035), 0 16px 16px rgba(7, 7, 7, 0.1);
+  --kit-golge-4: 0 0 0 1px rgba(7, 7, 7, 0.03), 0 10px 16px rgba(7, 7, 7, 0.2);
   --kit-golge-dugme: 0 4px 8px rgba(7, 7, 7, 0.12);
   --kit-dolu-yazi: #ffffff; /* dolu kırmızı / turuncu zeminde yazı, iki temada aynı */
   /* Görüntü üstü (iki temada da koyu görüntünün üstünde) */
@@ -9146,10 +9148,11 @@ textarea {
      tehlike          = Tertiary, kırmızı tonda
    Durumlar: üstüne gelince bir ton açılır + gölge (Behance Hover), odakta
    panonun turuncu halesi, basınca bir ton koyu ve %98, devre dışı gri zemin. */
+/* Ölçü (tasarım sistemi Button Large): 40 boy, yatay dolgu 24, simge-yazı arası 8, köşe 8 */
 :root[data-kit="yumusak"] .dugme {
   gap: var(--kit-b2);
   min-height: var(--kit-dugme-m);
-  padding: 0 var(--kit-b6);
+  padding: 0 var(--kit-b5);
   border: var(--kit-cizgi-2) solid transparent;
   border-radius: var(--kit-kose-1);
   background-image: none;
@@ -9401,13 +9404,14 @@ textarea {
    Odak / yazarken: 1.5 px odak rengi kenar + yumuşak hale.
    Dolu: varsayılan görünüm. Hata: kırmızı kenar + çok açık kırmızı zemin.
    Arama: kenarsız ton zemin, solda büyüteç. */
-:root[data-kit="yumusak"] .alan { gap: var(--kit-b2); }
+/* Ölçü (tasarım sistemi Text Field): etiket satırı 20, 4 ara, kutu 40, 4 ara, not satırı 16 */
+:root[data-kit="yumusak"] .alan { gap: var(--kit-b1); }
 :root[data-kit="yumusak"] .alan > label,
 :root[data-kit="yumusak"] .onay-formu > label {
   color: var(--metin-2);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: var(--kit-g3-satir);
+  font-size: var(--kit-g2);
+  font-weight: 500;
+  line-height: var(--kit-g2-satir);
 }
 :root[data-kit="yumusak"] .alan input,
 :root[data-kit="yumusak"] .onay-formu input,
@@ -9423,8 +9427,8 @@ textarea {
   box-shadow: none;
   color: var(--metin);
   font-family: var(--kit-yazi);
-  font-size: var(--kit-g2);
-  font-weight: 600;
+  font-size: var(--kit-g1);
+  font-weight: 400;
   transition:
     border-color var(--kit-gecis) var(--kit-egri),
     box-shadow var(--kit-gecis) var(--kit-egri),
@@ -9543,18 +9547,18 @@ textarea {
 :root[data-kit="yumusak"] .alan-notu {
   color: var(--metin-3);
   font-size: var(--kit-g3);
-  line-height: var(--kit-g3-satir);
+  line-height: var(--kit-g4-satir);
 }
 
 /* Anahtar (Behance Toggle): panonun anahtarı zaten Behance biçiminde (hap, beyaz
    top, açıkken tik); kit yalnız odak ve devre dışı halini ekler. */
 :root[data-kit="yumusak"] .secim-anahtari:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Onay kutusu (Behance Checkbox): 18 px, köşe 4, 1.5 px kenar, seçili dolu */
+/* Onay kutusu (tasarım sistemi Checkbox Small): 20 px, köşe 4, 1.5 px kenar, seçili dolu */
 :root[data-kit="yumusak"] .yetki-hucre input[type="checkbox"],
 :root[data-kit="yumusak"] input[type="checkbox"].onay {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-width: var(--kit-cizgi-2);
   border-radius: 4px;
 }
@@ -9563,8 +9567,8 @@ textarea {
 :root[data-kit="yumusak"] input[type="radio"].secim-dugmesi {
   appearance: none;
   -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   flex: none;
   border: var(--kit-cizgi-2) solid var(--alan-kenari);
@@ -9982,10 +9986,10 @@ textarea {
   font-weight: 600;
 }
 
-/* Pencere / iletişim kutusu (Behance Large Radius + Large Shadow) */
+/* Pencere / iletişim kutusu (tasarım sistemi Dialog: köşe 16, Large gölge) */
 :root[data-kit="yumusak"] dialog {
   border: 0;
-  border-radius: var(--kit-kose-3);
+  border-radius: var(--kit-kose-2);
   box-shadow: var(--kit-golge-4);
 }
 :root[data-kit="yumusak"] dialog::backdrop { background: var(--perde); }
@@ -11070,7 +11074,7 @@ textarea {
 
 /* ---- 21c. KANIT PENCERESİ (.foto-penceresi) */
 :root[data-kit="yumusak"] .foto-penceresi {
-  border-radius: var(--kit-kose-3);
+  border-radius: var(--kit-kose-2);
   box-shadow: var(--kit-golge-4), var(--kit-gece-golge);
 }
 :root[data-kit="yumusak"] .foto-penceresi::backdrop {
@@ -11079,7 +11083,7 @@ textarea {
   backdrop-filter: blur(6px) saturate(1.2);
 }
 :root[data-kit="yumusak"] .foto-penceresi .ust { padding: 14px 14px 12px 22px; }
-:root[data-kit="yumusak"] .foto-penceresi h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+:root[data-kit="yumusak"] .foto-penceresi h2 { font-size: var(--kit-g1); font-weight: 600; line-height: var(--kit-g1-satir); letter-spacing: -0.01em; }
 :root[data-kit="yumusak"] .foto-penceresi .ust p { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 :root[data-kit="yumusak"] .foto-alani {
   position: relative;
