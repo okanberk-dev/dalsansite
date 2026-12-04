@@ -13,7 +13,6 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-tour]')) {
     name: root.querySelector<HTMLElement>('[data-cap-name]')!,
     title: root.querySelector<HTMLElement>('[data-cap-title]')!,
     body: root.querySelector<HTMLElement>('[data-cap-body]')!,
-    href: root.querySelector<HTMLAnchorElement>('[data-cap-href]')!,
   };
   const tabName = (key: string) => tabs.find((t) => t.dataset.tab === key)?.textContent?.trim() ?? '';
   let last = tabs[0]?.dataset.tab ?? 'pano';
@@ -28,7 +27,6 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-tour]')) {
     cap.name.textContent = s.dataset.name ?? '';
     cap.title.textContent = s.dataset.title ?? '';
     cap.body.textContent = s.dataset.body ?? '';
-    if (s.dataset.href) cap.href.href = s.dataset.href;
   };
   const warm = (key: string) => devs.get(key)?.querySelectorAll<HTMLImageElement>('img').forEach((img) => { img.loading = 'eager'; });
 

@@ -1,14 +1,13 @@
 ---
-// Alt bilgi. Referanstaki gece alt bilgisinin karşılığı: solda LED cihaz + kısa metin ve "Örnek pano" bağlantısı,
+// Alt bilgi. Referanstaki gece alt bilgisinin karşılığı: solda LED cihaz + kısa metin (pano ve örnek pano bağlantısı yok),
 // sağda bağlantı sütunları (FOOTER), altta ince çizgiyle ayrılan marka satırı (logo, © satırı).
 // ≤ 991 px tek sütun ve dock için alt boşluk; ≤ 767 px bağlantı grupları akordeon olur (fx.ts; betik yoksa açık kalır).
 // Üstündeki kenar (DarkEdge, derin siyah ton) açık zeminden geceye geçiştir; sayfa zaten gece bölümüyle bitiyorsa gizlenir.
 import Logo from './Logo.astro';
 import DarkEdge from './DarkEdge.astro';
 import LedDevice from './led/LedDevice.astro';
-import Button from './Button.astro';
 import Icon from './Icon.astro';
-import { SITE, FOOTER, CTA } from '@/config/site';
+import { SITE, FOOTER } from '@/config/site';
 
 const year = new Date().getFullYear();
 const groups = FOOTER.map((g, i) => ({ ...g, id: `footer-links-${i}`, href: 'href' in g ? (g.href as string) : undefined }));
@@ -20,7 +19,6 @@ const groups = FOOTER.map((g, i) => ({ ...g, id: `footer-links-${i}`, href: 'hre
       <div class="footer-led"><LedDevice glyph="kamera" /></div>
       <p class="line text-body-s">
         <span class="line-name">{SITE.name} · {SITE.owner}</span>
-        <Button variant="link" size="s" href={CTA.secondary.href}>{CTA.secondary.label}</Button>
       </p>
     </div>
     <nav class="groups" aria-label="Site haritası">

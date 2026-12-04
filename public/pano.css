@@ -593,6 +593,11 @@
   :root {
     --dugme-boyu: 44px;
     --dokunma: 44px;
+    /* Yumuşak Kit'in M ve S düğmesi, çipi ve alanı da (masaüstünde 40 / 32) */
+    --kit-dugme-m: 44px;
+    --kit-dugme-s: 44px;
+    --kit-alan: 44px;
+    --kit-alan-s: 44px;
   }
 }
 @media (max-width: 1023.98px) {
@@ -2993,6 +2998,16 @@ a:hover {
 .patron .grup-basligi .segment button[aria-checked="true"] {
   box-shadow: var(--segment-golge);
   font-weight: 500;
+}
+@media (pointer: coarse), (max-width: 1023.98px) {
+  .patron .grup-basligi .segment button,
+  .patron .grup-basligi .bag {
+    height: auto;
+    min-height: var(--dokunma);
+  }
+  .patron .grup-basligi .segment button {
+    min-width: var(--dokunma);
+  }
 }
 .grup-notu {
   color: var(--metin-3);
@@ -8010,7 +8025,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
+  min-height: var(--dokunma);
   list-style: none;
 }
 .surum-listesi summary::-webkit-details-marker,
@@ -8977,9 +8992,6 @@ textarea {
 }
 :root[data-kit="yumusak"] .dugme.kucuk:has(> .simge:first-child) { padding-left: var(--kit-b3); padding-right: var(--kit-b4); }
 :root[data-kit="yumusak"] .dugme.kucuk .simge { width: var(--kit-simge-s); height: var(--kit-simge-s); }
-@media (pointer: coarse), (max-width: 1023.98px) {
-  :root[data-kit="yumusak"] .dugme.kucuk { min-height: var(--dokunma); }
-}
 
 /* Primary: birincil ve koyu (mürekkep dolgu) */
 :root[data-kit="yumusak"] .dugme.birincil,
@@ -9608,7 +9620,7 @@ textarea {
 :root[data-kit="yumusak"] .segment.sekmeler button,
 :root[data-kit="yumusak"] .segment.sekmeler button:not([aria-checked="true"]):not([aria-selected="true"]) {
   position: relative;
-  min-height: 40px;
+  min-height: var(--kit-dugme-m);
   padding: 0 2px;
   border: 0;
   border-radius: 0;
@@ -9624,6 +9636,10 @@ textarea {
   background: none;
   box-shadow: none;
   color: var(--metin);
+}
+/* Kısa sekme adı ("İhlal") dokunmatikte de 44 px genişlikte basılır */
+@media (pointer: coarse), (max-width: 1023.98px) {
+  :root[data-kit="yumusak"] .segment.sekmeler button { min-width: var(--dokunma); }
 }
 :root[data-kit="yumusak"] .segment.sekmeler button[aria-checked="true"],
 :root[data-kit="yumusak"] .segment.sekmeler button[aria-selected="true"] {
@@ -9650,9 +9666,6 @@ textarea {
   box-shadow: none;
   color: var(--metin-2);
   font-weight: 600;
-}
-@media (pointer: coarse), (max-width: 1023.98px) {
-  :root[data-kit="yumusak"] .cip { min-height: var(--dokunma); }
 }
 :root[data-kit="yumusak"] .cip:hover:not([disabled]):not([aria-pressed="true"]):not([aria-checked="true"]) {
   background: var(--ikincil-hover);
@@ -9788,10 +9801,11 @@ textarea {
    Enrolliq AI uyarı arayüzü 2026) + Behance Forecast biçimi. Renkler panonun.
 
    Ortak dil:
-   - ÖNE ÇIKAN SİMGE: tonun dolu dairesi + iki yumuşak hale (4 px ve 9 px);
+   - ÖNE ÇIKAN SİMGE: tonun dolu dairesi + bir yumuşak hale (4 px);
      "şu an bozuk" (tehlike) durumunda hale nabız gibi atar.
-   - IŞIK YIKAMASI: sol üst köşeden tonun ışığı, soldan sağa sönen zemin; düz
-     boya yok. Sol kenarda 3 px ton çubuğu (taranır, renk körlüğünde de okunur).
+   - SADE ZEMİN (04.12.2026): tonun açık zemini düz; yıkama, köşe ışığı ve renkli
+     gölge yok, öne çıkan simgede tek hale. Sol kenarda 3 px ton çubuğu (taranır,
+     renk körlüğünde de okunur). --ton-yikama / --ton-parilti adları kalır.
    - ŞİDDET ETİKETİ: başlığın üstünde küçük aralıklı yazı ("KRİTİK · KAM-04").
    - YAPAY ZEKÂ: öneri kutusu degrade saç teli + parıltı etiketi; tespit kartı
      kanıt karesi, güven ölçeri, nesne / süre / bölge, "Yanlış alarm" + "İncele".
@@ -9813,8 +9827,9 @@ textarea {
   .sonuc-kutusu, .durum-notu, .dikkat-notu, .inceleme-bandi, .mesaj, .tespit, .siddet, .noscript-uyarisi) {
   --ton-cizgi: color-mix(in oklab, var(--ton-nokta) 26%, transparent);
   --ton-isik: color-mix(in oklab, var(--ton-nokta) 16%, transparent);
-  --ton-yikama: linear-gradient(90deg, color-mix(in oklab, var(--ton-zemin) 88%, var(--yuzey)) 0%, color-mix(in oklab, var(--ton-zemin) 30%, var(--yuzey)) 72%, var(--yuzey) 100%);
-  --ton-parilti: radial-gradient(260px 120px at 0% 0%, var(--ton-isik), transparent 70%);
+  --ton-duz: color-mix(in oklab, var(--ton-zemin) 55%, var(--yuzey));
+  --ton-yikama: linear-gradient(var(--ton-duz), var(--ton-duz));
+  --ton-parilti: linear-gradient(transparent, transparent);
 }
 :root[data-kit="yumusak"] .mesaj[data-ton="bilgi"],
 :root[data-kit="yumusak"] .tespit[data-ton="bilgi"],
@@ -9909,7 +9924,7 @@ textarea {
   border: 1px solid var(--ton-cizgi);
   border-radius: var(--kit-kose-2);
   background: var(--ton-parilti), var(--ton-yikama);
-  box-shadow: var(--kit-golge-1), 0 14px 32px -24px color-mix(in oklab, var(--ton-nokta) 70%, transparent);
+  box-shadow: var(--kit-golge-1);
   animation: kit-gel 420ms var(--kit-egri) backwards;
 }
 :root[data-kit="yumusak"] .uyari-bandi::before,
@@ -9932,7 +9947,7 @@ textarea {
   margin: 0 4px;
   border-radius: var(--kit-kose-tam);
   background: var(--ton-nokta);
-  box-shadow: 0 0 0 4px var(--ton-isik), 0 0 0 9px color-mix(in oklab, var(--ton-nokta) 7%, transparent);
+  box-shadow: 0 0 0 4px var(--ton-isik);
   color: var(--kit-dolu-yazi);
 }
 :root[data-kit="yumusak"] .uyari-bandi.tehlike .uyari-diski {
@@ -10004,7 +10019,14 @@ textarea {
 }
 @media (pointer: coarse), (max-width: 1023.98px) {
   :root[data-kit="yumusak"] .uyari-eylemi,
-  :root[data-kit="yumusak"] .uyari-bandi .uyari-eylemi { min-height: var(--dokunma); }
+  :root[data-kit="yumusak"] .uyari-bandi .uyari-eylemi,
+  :root[data-kit="yumusak"] .uyari-bandi.turuncu .uyari-eylemi,
+  :root[data-kit="yumusak"] .uyari-bandi.tehlike .uyari-eylemi { min-height: var(--dokunma); }
+}
+@media (max-width: 639.98px) {
+  :root[data-kit="yumusak"] .uyari-bandi .uyari-eylemi,
+  :root[data-kit="yumusak"] .uyari-bandi.turuncu .uyari-eylemi,
+  :root[data-kit="yumusak"] .uyari-bandi.tehlike .uyari-eylemi { width: var(--dokunma); padding: 0; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -10137,10 +10159,10 @@ textarea {
   border: 1px solid var(--ton-cizgi);
   border-radius: var(--kit-kose-2);
   background: var(--ton-parilti), var(--ton-yikama);
-  box-shadow: var(--kit-golge-1), 0 14px 32px -24px color-mix(in oklab, var(--ton-nokta) 70%, transparent);
+  box-shadow: var(--kit-golge-1);
 }
 :root[data-kit="yumusak"] .inceleme-bandi > p::before {
-  box-shadow: 0 0 0 4px var(--ton-isik), 0 0 0 9px color-mix(in oklab, var(--ton-nokta) 7%, transparent);
+  box-shadow: 0 0 0 4px var(--ton-isik);
 }
 :root[data-kit="yumusak"] .inceleme-bandi b { font-weight: 600; }
 
@@ -10261,11 +10283,11 @@ textarea {
 :root[data-kit="yumusak"] .mesaj.ic > .simge { width: 20px; height: 20px; padding: 0; background: none; box-shadow: none; }
 :root[data-kit="yumusak"] .mesaj.ic::before { top: 10px; bottom: 10px; }
 
-/* Yüzen kart (bildirim): yüzey, büyük gölge ve tonun ışığı alttan */
+/* Yüzen kart (bildirim): yüzey ve büyük gölge */
 :root[data-kit="yumusak"] .mesaj.yuzen {
   border-color: var(--cizgi);
   background: var(--ton-parilti), var(--yuzey);
-  box-shadow: var(--kit-golge-4), 0 22px 40px -26px color-mix(in oklab, var(--ton-nokta) 75%, transparent);
+  box-shadow: var(--kit-golge-4);
 }
 :root[data-kit="yumusak"] .mesaj.yuzen::before { content: none; }
 
@@ -10379,7 +10401,7 @@ textarea {
   animation: kit-gel 360ms var(--kit-egri) backwards;
 }
 :root[data-kit="yumusak"] .tespit.yuzen {
-  box-shadow: var(--kit-golge-4), 0 22px 40px -26px color-mix(in oklab, var(--ton-nokta) 75%, transparent);
+  box-shadow: var(--kit-golge-4);
 }
 :root[data-kit="yumusak"] .tespit-kare {
   position: relative;
@@ -10443,9 +10465,9 @@ textarea {
 /* Gece paneli: panonun karanlık belirteçleriyle, iki temada da koyu */
 :root[data-kit="yumusak"] .tespit.gece {
   border-color: var(--karanlik-2);
-  background: radial-gradient(240px 120px at 0% 0%, color-mix(in oklab, var(--ton-nokta) 22%, transparent), transparent 70%), var(--karanlik);
+  background: var(--karanlik);
   color: var(--kit-dolu-yazi);
-  box-shadow: var(--kit-gece-golge), 0 18px 36px -26px color-mix(in oklab, var(--ton-nokta) 80%, transparent);
+  box-shadow: var(--kit-gece-golge);
 }
 :root[data-kit="yumusak"] .tespit.gece .tespit-bilgi,
 :root[data-kit="yumusak"] .tespit.gece .guven { color: var(--karanlik-metin); }
@@ -10486,6 +10508,16 @@ textarea {
   color: var(--karanlik-metin);
 }
 :root[data-kit="yumusak"] .tespit > .geri-sayim { grid-column: 1 / -1; }
+@media (max-width: 639.98px) {
+  :root[data-kit="yumusak"] .tespit {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+  :root[data-kit="yumusak"] .tespit-kare { border-radius: 10px; }
+  :root[data-kit="yumusak"] .tespit-govde > b { font-size: 14px; line-height: 18px; }
+}
 
 /* ---------------------------------------------------------------------------
    7g. ALAN HATASI (form): kırmızı simge + kalın 12 px yazı, yumuşak giriş */
@@ -10612,7 +10644,7 @@ textarea {
   letter-spacing: -0.01em;
 }
 :root[data-kit="yumusak"] .tek-basligi p { color: var(--metin-3); font-weight: 600; }
-:root[data-kit="yumusak"] .giris-adimi .alan input { min-height: 44px; font-size: 15px; }
+:root[data-kit="yumusak"] .giris-adimi .alan input { min-height: 44px; font-size: 16px; } /* 16: iOS yakınlaştırmasın */
 :root[data-kit="yumusak"] .tek-notu { color: var(--metin-3); font-weight: 600; }
 :root[data-kit="yumusak"] .bekleme-kutusu { border-radius: var(--kit-kose-tam); }
 :root[data-kit="yumusak"] .marka-metni h2 { font-family: var(--kit-yazi); font-weight: 600; }
@@ -10923,6 +10955,9 @@ textarea {
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
+}
+@media (pointer: coarse) {
+  :root[data-kit="yumusak"] .kisayol { display: none; }
 }
 :root[data-kit="yumusak"] .dugme.koyu .kisayol,
 :root[data-kit="yumusak"] .dugme.birincil .kisayol {

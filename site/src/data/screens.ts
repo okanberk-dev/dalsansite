@@ -1,7 +1,8 @@
 // Gerçek ekran görüntüleri: tek kaynak. Hepsi örnek panodan (/demo) çekildi; örnek fabrikanın verisidir, gerçek bir
-// fabrikanın değil (her görüntüde "Demo" şeridi görünür). Dosyalar ve düğmelerin yeri (ekranlar.json) aynı çekimde
-// scripts/ekranlar.mjs ile üretilir (Playwright); saat 14.12'ye alınır ki örnek olaylar gündüze düşsün. Pano
-// görünüşü değişince yeniden çekin (son: 04.12.2026, Marka Display + AI Sound paleti + Yumuşak Kit).
+// fabrikanın değil (örnek panonun "Demo" şeridi çekimde gizlenir; verinin örnek olduğunu bölüm metni söyler). Dosyalar
+// ve düğmelerin yeri (ekranlar.json) aynı çekimde scripts/ekranlar.mjs ile üretilir (Playwright); saat 14.12'ye alınır
+// ki örnek olaylar gündüze düşsün. Pano görünüşü değişince yeniden çekin (son: 04.12.2026, Marka Display + AI Sound
+// paleti + Yumuşak Kit).
 // Sitede astro:assets AVIF/WebP ve birkaç genişlik üretir.
 import type { ImageMetadata } from 'astro';
 import panoGenel from '@/assets/dalsan/pano-genel.webp';
@@ -36,7 +37,7 @@ export const SHOTS = {
 export type ShotId = keyof typeof SHOTS;
 
 /** Görüntülerin altındaki not: her yerde aynı cümle. */
-export const SHOTS_NOTE = 'Görüntüler örnek panodan alındı; kameralar, olaylar ve sayılar örnek fabrikanındır.';
+export const SHOTS_NOTE = 'Kameralar, olaylar ve sayılar örnek fabrikanındır.';
 
 /** Alanlar duvarının dar hücresindeki (3 sütun) telefon ekranları; sırayla dönülür. */
 export const WALL_SHOTS: { shot: ShotId; label: string; title: string }[] = [

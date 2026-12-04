@@ -190,6 +190,14 @@ const tone = (name: keyof typeof TONES) => `fill:var(${TONES[name]})`;
   @media (prefers-reduced-motion: reduce) {
     .play .demo { display: none; }
   }
+  /* Dokunmatikte: hap 32 px görünür, basılan alanı 44 px'e uzanır (grup çerçevesinin 2 px dışına; gruplar arası 12 px,
+     alanlar çakışmaz). Simge düğmesi dört yana uzanır. */
+  @media (pointer: coarse) {
+    :global(.js) .controls { gap: 12px 8px; }
+    .pills button { position: relative; }
+    .pills button::before { content: ""; position: absolute; inset: -6px 0; }
+    .play .demo::before { inset: -6px; }
+  }
   /* Dar telefon (375 px altı): dört düğmelik grup sığmaz, sayfayı yana iterdi; grup satır kırar, adım etiketi sabit
      genişliğini bırakır. */
   @media (max-width: 374px) {

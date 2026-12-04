@@ -1,6 +1,6 @@
 ---
 // Ana sayfa "izleme ekranı" bölümü (#izleme-ekrani, açık zemin). ≥992 px'te iki sütun: solda başlık, onay işaretli
-// maddeler ve örnek panoya bağlantı; sağda sürüklenerek dönen 3B saha ekranı (Kiosk3D): ekranda canlı izleme,
+// maddeler; sağda sürüklenerek dönen 3B saha ekranı (Kiosk3D): ekranda canlı izleme,
 // kameraya dokununca uyarı bandı ve anons, altta iki hoparlör. ≤991 px'te tek sütun: önce metin, sonra model.
 // Maddeler ürünün gerçekten yaptığıdır (DALSAN docs/01, docs/17 §11, docs/19); ekrandaki kameralar ve olaylar örnektir.
 import Button from '@/components/Button.astro';
@@ -33,7 +33,7 @@ const {
     'Her olay kanıt fotoğrafıyla saklanır',
     'Uzak pano fabrikadan 30 saniyede bir özet alır',
   ],
-  cta = { label: 'Örnek panoyu açın', href: '/demo' },
+  cta,
   id = 'izleme-ekrani',
   class: cls,
 } = Astro.props;
@@ -47,7 +47,7 @@ const {
           {facts.map((fact) => <li><LedArrow shape="check" still />{fact}</li>)}
         </ul>
       )}
-      <Button variant="link" href={cta.href}>{cta.label}</Button>
+      {cta && <Button variant="link" href={cta.href}>{cta.label}</Button>}
     </div>
     <div class="model">
       <Kiosk3D size="l" />

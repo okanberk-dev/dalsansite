@@ -45,6 +45,11 @@ const ring = size === 'l' || size === 'hero';
   .mark-hero { width: var(--mark-size, 200px); height: var(--mark-size, 200px); }
   .accent { fill: var(--text-link); }
   .name { font-weight: 500; white-space: nowrap; }
+  /* Bağ olan logo (üst çubuk): dokunmatikte basılan alan 44 px'e genişler, görünüş aynı. */
+  @media (pointer: coarse) {
+    a.logo { position: relative; }
+    a.logo::before { content: ""; position: absolute; inset: -10px -6px; }
+  }
   @media (max-width: 991px) { .mark-hero { --mark-size: 160px; } }
   @media (max-width: 479px) { .mark-s { width: 16px; height: 16px; } .mark-hero { --mark-size: 56px; } }
   @media (prefers-reduced-motion: no-preference) {

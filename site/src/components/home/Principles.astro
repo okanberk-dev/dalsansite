@@ -39,7 +39,7 @@ const {
     { letter: 'G', title: 'Güvenli bağlantı', body: 'Bağlantı yalnız fabrikadan dışarı doğrudur, fabrikada port açılmaz. Panodan verilen iş fabrikaya ancak program sorduğunda gider.' },
   ],
   aside = 'Emin olunamayan durum ihlal sayılmaz; "belirsiz" diye yazılır. Her olayı yetkili kişi "Doğru alarm" ya da "Yanlış alarm" diye işaretler.',
-  link = { label: 'Örnek panoyu açın', href: '/demo' },
+  link,
   glyph = 'shield',
   id,
   class: cls,
@@ -64,7 +64,7 @@ const {
         <p class="text-h4 say">{aside}</p>
         <div class="more">
           <span class="seal" aria-hidden="true"><span></span></span>
-          <Button variant="link" href={link.href}>{link.label}</Button>
+          {link && <Button variant="link" href={link.href}>{link.label}</Button>}
         </div>
       </div>
     </div>

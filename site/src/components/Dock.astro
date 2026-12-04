@@ -1,17 +1,18 @@
 ---
 // Dock: ekranın altında yüzen cam hap menü. Referanstaki alt gezinme bloğunun karşılığı.
-//   Çubuk    - mini LED ekran (13×7 nokta, ana sayfa bağlantısı) · bağlantılar · turuncu "Panoya giriş".
-//              Sayfanın tepesinde ve sonunda açıktır; aşağı kaydırınca bağlantılar kapanır (yalnız ekran + düğme),
+//   Çubuk    - mini LED ekran (13×7 nokta, ana sayfa bağlantısı) · bağlantılar. Panoya giriş ve örnek pano
+//              düğmesi yoktur (sahibinin isteği, 04.12.2026).
+//              Sayfanın tepesinde ve sonunda açıktır; aşağı kaydırınca bağlantılar kapanır (yalnız ekran),
 //              yukarı kaydırınca 2,6 sn açılır, fare çubuğa yaklaşınca ya da odak içine girince açık kalır.
 //   Panel    - bir başlığın üzerine gelince çubuğun üstünde açılan cam kutu: solda satır listesi, sağda sahne
 //              (0,6 ölçekli LED cihaz + satırın açıklaması). Satır değişince cihazın glifi o satırınkine döner
 //              (dock.ts cihaz kökünde data-glyph yazar). Klavye ve dokunmayla başlık menüyü açıp kapatır.
 //   Ekran    - görünümdeki bölümün `data-dock-glyph` değerini gösterir: simge adı ("bars", "heart"…) ya da adım
 //              ("2/4"). Varsayılan NextGen Detector işaretidir. Başlığın üzerindeyken o başlığın simgesi görünür.
-//   Mobil    - ≤ 991 px: çubukta menü düğmesi + "Panoya giriş"; düğme tam ekran menüyü açar.
+//   Mobil    - ≤ 991 px: çubukta yalnız menü düğmesi; tam ekran menüyü açar.
 //   Yuva     - sayfada `[data-dock-place]` varsa (kapanış bölümü) dock oraya ulaşınca yerine oturur ve onunla kayar.
 // Davranış: src/scripts/dock.ts. Betik yoksa çubuk açık kalır, bağlantılar çalışır.
-import { SITE, NAV, CTA } from '@/config/site';
+import { SITE, NAV } from '@/config/site';
 import Logo from './Logo.astro';
 import Button from './Button.astro';
 import LedDevice from './led/LedDevice.astro';
@@ -20,7 +21,7 @@ import Icon from './Icon.astro';
 interface Props {
   path: string;
 }
-const T = { all: 'Tüm ', posts: 'Tümü', main: 'Ana menü', home: 'ana sayfa', open: 'Menüyü aç', demo: CTA.primary.label, site: 'Site menüsü', homePage: 'Ana sayfa' };
+const T = { all: 'Tüm ', posts: 'Tümü', main: 'Ana menü', home: 'ana sayfa', open: 'Menüyü aç', site: 'Site menüsü', homePage: 'Ana sayfa' };
 const path = Astro.props.path;
 
 interface Link { label: string; href: string; desc?: string; icon?: string; kicker?: string; badge?: string }
@@ -31,7 +32,7 @@ const HOVER_GLYPH: Record<string, string> = { '/#ne-yapar': 'screen', '/#ekranla
 // Sahnedeki LED cihazın satıra göre glifi (adlar DESIGN §5 listesinden).
 const LED_GLYPH: Record<string, string> = {
   '/#tanir': 'kamera', '/#kurallar': 'bolge', '/#anons': 'hoparlor', '/#kurulum': 'terminal', '/#ne-yapar': 'nextgen',
-  '/#ekranlar': 'panel', '/#izleme-ekrani': 'kiosk', '/demo': 'grafik', '/pano': 'kalkan',
+  '/#ekranlar': 'panel', '/#izleme-ekrani': 'kiosk',
 };
 const ROW_LED: Record<string, string> = {
   'Forklift koridoru': 'forklift', 'Yükleme rampası': 'paket', 'Üretim hattı': 'kisi', 'Depo ve yaya yolu': 'bolge',
@@ -95,9 +96,6 @@ const plain = NAV.flatMap((item) => ('children' in item ? [] : [{ label: item.la
         </div>
       </div>
       <span class="line" aria-hidden="true" data-dock-line></span>
-      <div class="cta" data-dock-cta data-glyph="arrow">
-        <Button size="s" href={CTA.primary.href}>{T.demo}</Button>
-      </div>
     </nav>
 
     {menus.map((m, i) => (
@@ -186,7 +184,12 @@ const plain = NAV.flatMap((item) => ('children' in item ? [] : [{ label: item.la
     background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-white) 12%, transparent), color-mix(in srgb, var(--color-white) 3%, transparent));
     box-shadow: inset 0 1px 0.5px color-mix(in srgb, var(--color-white) 26%, transparent), inset 0 -1px 1px color-mix(in srgb, var(--color-black) 40%, transparent);
   }
-  .menu-button { display: none; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-title); }
+  .menu-button { position: relative; display: none; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-title); }
+  /* Çubuk 40 px; menü düğmesinin basılan alanı dokunmatikte 44 px'e uzar. */
+  /* Dokunmatikte basılan alan en az 44 px yüksek: satır 16 px, düğmenin görünüşü değişmez. */
+  @media (pointer: coarse) {
+    .menu-button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); translate: 0 -50%; }
+  }
   .menu-button :global(.icon-close), .menu-button[aria-expanded="true"] :global(.icon-open) { display: none; }
   .menu-button[aria-expanded="true"] :global(.icon-close) { display: block; }
 
@@ -219,7 +222,6 @@ const plain = NAV.flatMap((item) => ('children' in item ? [] : [{ label: item.la
       opacity var(--duration-fast) var(--ease-out);
   }
   .line[data-shown] { opacity: 1; }
-  .cta { margin-left: 2px; }
 
   /* ---------- mini LED ekran: 13 × 7 nokta, 24 px yükseklik ---------- */
   .screen {

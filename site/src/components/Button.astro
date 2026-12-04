@@ -102,6 +102,13 @@ const attrs = href
   .btn-link { --underline-offset: -8px; padding: 0; width: fit-content; color: var(--text-title); }
   .btn-link :global(.arrow) { color: var(--text-link); }
 
+  /* Dokunmatikte: küçük hap 44 px; metin biçimli düğmenin görünüşü aynı kalır, basılan alanı 12 px genişler
+     (üst çubuktaki .phone gibi). */
+  @media (pointer: coarse) {
+    .btn-wipe.btn-s { height: 44px; }
+    .btn-link::before { content: ""; position: absolute; inset: -12px -6px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .btn-wipe { transition: color var(--duration-fast) var(--ease-out); }
   }

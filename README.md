@@ -28,9 +28,9 @@ hiçbir şey kaydedilmez (sayfa yenilenince başa döner). Kamera görüntüleri
 kanıt fotoğrafları tarayıcıda çizilir. `demo.js`'i yalnız `/demo` adresinde
 `pano.js` kendisi yükler (dosyanın sonundaki küçük yükleyici); `/pano`'da hiç
 inmez. Yönlendirme `vercel.json`'daki `rewrites` satırıdır; demoyu kaldırmak
-için o satırı, `pano.js`'in sonundaki yükleyiciyi (yalnız `panoyuBaslat()`
-kalsın) ve tanıtım sayfasındaki (`index.html`) iki `/demo` bağlantısını
-("Örnek verilerle incele", "Örnek pano") silmek yeter.
+için o satırı ve `pano.js`'in sonundaki yükleyiciyi (yalnız `panoyuBaslat()`
+kalsın) silmek yeter. Tanıtım sayfası `/demo`'ya da `/pano`'ya da bağlanmaz
+(04.12.2026'dan beri): iki adres de doğrudan yazılarak açılır.
 
 Fabrikadaki program bu siteye düzenli aralıkla (varsayılan 30 sn) kısa, **imzalı**
 bir durum özeti, ihlallerin kanıt fotoğrafını ve (Kameralar ekranı açıkken)
@@ -1383,7 +1383,7 @@ değişmedi. Biçim dili (köşe, gölge, düğme ölçüleri, uyarı ailesi, te
 zaman şeridi) Yumuşak Kit'ten: `pano.css` 13-21. bölümler, davranışı `kit.js`;
 `pano.html`'de `data-kit="kapali"` yazılırsa kit kapanır. Tanıtım ve 404 sayfası
 (`site/`, Astro) aynı yazıyı ve paleti kullanır; sitedeki pano görüntüleri
-`site/scripts/ekranlar.mjs` ile örnek panodan yeniden çekilir. Açılış yükleyicisi
+`site/scripts/ekranlar.mjs` ile örnek panodan yeniden çekilir (üstteki demo bandı çekimde gizlenir). Açılış yükleyicisi
 (04.12.2026) iki yerde aynıdır: NextGen'in LED "Odak" işareti göz bebeğinden ayaklara
 doğru yanar (tanıtımda `site/src/components/Loader.astro`, panoda "Pano açılıyor…"
 ekranı); siteye ulaşılamazsa panodaki işaret söner. Yazı tipi dosyaları hiç değişmediği

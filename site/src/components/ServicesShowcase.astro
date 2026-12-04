@@ -129,6 +129,8 @@ const { title, muted, lead, items, cta = 'İncele', glyph = 'bars', id, class: c
     color: var(--text-body); font-size: var(--font-size-body); line-height: 1.6;
   }
   .tab[aria-pressed='true'] .chip { border-color: var(--border-accent); color: var(--text-title); }
+  /* Dokunmatikte basılan alan 44 px: hap aynı, düğme üstten ve alttan boşluk alır. */
+  @media (pointer: coarse) { .tab { padding-block: 6px; } }
   .lamp {
     display: block; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill);
     background-color: var(--background-dot-glow);

@@ -1,12 +1,10 @@
 ---
-// Üst çubuk. Referanstaki sabit üst çubuğun karşılığı: saydam, 24 px dikey dolgu, solda logo + ad, sağda iki küçük
-// bağlantı ("Örnek pano", "Panoya giriş"). Aşağı kaydırınca çekilir (opaklık, 16 px yukarı, 4 px bulanıklık; 0,8 sn),
+// Üst çubuk. Referanstaki sabit üst çubuğun karşılığı: saydam, 24 px dikey dolgu, solda logo + ad. Panoya giriş ve
+// örnek pano bağlantısı tanıtımda yoktur (sahibinin isteği, 04.12.2026). Aşağı kaydırınca çekilir (opaklık, 16 px yukarı, 4 px bulanıklık; 0,8 sn),
 // yukarı kaydırınca, fare tepeye yaklaşınca ya da klavye odağı içine girince geri gelir (fx.ts → .is-scrolled-away).
 // Yazı rengi çubuğun altındaki zemine uyar: fx.ts, tepeden bir gece bölümü geçerken .theme-dark ekler.
 // `tone` yalnız ilk boyamayı belirler (betik çalışmadan önce ve betiksiz tarayıcıda).
 import Logo from './Logo.astro';
-import LedArrow from './LedArrow.astro';
-import { CTA } from '@/config/site';
 
 interface Props {
   path: string;
@@ -19,16 +17,6 @@ const { tone = 'light' } = Astro.props;
   <div class="container">
     <div class="row">
       <Logo size="m" name glass href="/" class="pointer-events-auto" />
-      <div class="side pointer-events-auto">
-        <a class="phone text-body-s transition-color" href={CTA.secondary.href}>{CTA.secondary.label}</a>
-        <div class="demo-slot">
-          <a class="demo text-body-s transition-color liquid" href={CTA.primary.href}>
-            <span class="live-dot" aria-hidden="true"></span>
-            <span class="demo-name">{CTA.primary.label}</span>
-            <LedArrow shape="rise" class="demo-mark" />
-          </a>
-        </div>
-      </div>
     </div>
   </div>
 </header>
@@ -41,24 +29,4 @@ const { tone = 'light' } = Astro.props;
   /* Mobil menü açıkken çubuk gece zeminine oturur (fx.ts). */
   .site-header:global(.is-menu-open) { background-color: var(--background-default); }
   .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-24); padding-block: var(--space-16); }
-  .side { display: flex; align-items: center; gap: var(--space-24); }
-  .phone, .demo { color: var(--text-body); white-space: nowrap; }
-  .phone:hover, .demo:hover { color: var(--text-title); }
-  /* Küçük metnin dokunma alanı 12 px genişler. */
-  .phone { position: relative; display: inline-flex; align-items: center; }
-  .phone::before { content: ""; position: absolute; inset: -12px; }
-  .demo { position: relative; display: inline-flex; align-items: center; gap: var(--space-12); padding: 6px 14px 6px 12px; border-radius: var(--radius-pill); --shadow-dock: 0 6px 20px color-mix(in srgb, var(--color-black) 12%, transparent); }
-  .live-dot {
-    width: 6px; height: 6px; border-radius: 50%; background: var(--background-success);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--background-success) 22%, transparent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .live-dot { animation: header-live 2.4s ease-in-out infinite; }
-  }
-  @keyframes header-live { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--background-success) 0%, transparent); } }
-  .demo-name { color: var(--text-title); font-weight: 500; }
-  .demo :global(.demo-mark) { width: 12px; height: 12px; color: var(--text-link); }
-  @media (max-width: 767px) {
-    .demo-slot { display: none; }
-  }
 </style>

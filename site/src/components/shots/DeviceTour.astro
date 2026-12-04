@@ -1,14 +1,13 @@
 ---
 // DeviceTour: tıklanabilir ürün turu. Gerçek ekranlar bilgisayar ve telefon çerçevesinde durur; ekrandaki turuncu
 // noktalar (ve panonun kendi menüsü) tıklanabilir: Kameraları gör'e dokununca kameralar, İncelemeye başla'ya dokununca
-// inceleme açılır. Altta ekran listesi (doğrudan geçiş), seçili ekranın açıklaması, örnek panoya bağlantı ve "Büyüt".
+// inceleme açılır. Altta ekran listesi (doğrudan geçiş), seçili ekranın açıklaması ve "Büyüt".
 // Görünüm (data-view): 'pano' (bilgisayarda pano + yanında telefon) ve 'telefon' (yalnız telefon; dar ekranda sekme
 // olarak). Geniş ekranda telefon bilgisayarın yanında durur, ayrı sekmesi gizlenir.
 // Veri: src/data/tour.ts (adımlar ve noktalar), src/data/screens.ts (görseller), ekranlar.json (düğmelerin yeri).
 // Betik yoksa ilk ekranlar görünür; davranış src/scripts/tour.ts'te.
 import { Picture, getImage } from 'astro:assets';
 import SectionHead from '@/components/SectionHead.astro';
-import LedArrow from '@/components/LedArrow.astro';
 import type { ShotId } from '@/data/screens';
 import type { TourDevice } from '@/data/tour';
 import { SHOTS } from '@/data/screens';
@@ -24,7 +23,7 @@ interface Props {
   class?: string;
 }
 const { id = 'tur', devices = ['pano', 'telefon'], title, muted, lead, class: cls } = Astro.props;
-const T = { group: 'Ekran grubu', more: 'Örnek panoda açın', zoom: 'Büyüt', hint: 'Ekrandaki turuncu noktalara dokunun; panonun kendi menüsü de çalışır.', big: 'Ekranın büyük hâli', close: 'Kapat' };
+const T = { group: 'Ekran grubu', zoom: 'Büyüt', hint: 'Ekrandaki turuncu noktalara dokunun; panonun kendi menüsü de çalışır.', big: 'Ekranın büyük hâli', close: 'Kapat' };
 const list = TOUR.filter((d) => devices.includes(d.key));
 const hasPhoneWithPos = devices.includes('pano') && devices.includes('telefon');
 const boxes = meta as Record<string, { w: number; h: number; boxes: Record<string, number[]> }>;
@@ -66,7 +65,7 @@ const uid = (key: string) => `${id}-${key}`;
               {d.steps.map((st, i) => (
                 <div
                   class="scr" data-step={st.id} data-active={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}
-                  data-name={st.name} data-title={st.title} data-body={st.body} data-href={st.href} data-full={st.full} data-parent={st.parent}
+                  data-name={st.name} data-title={st.title} data-body={st.body} data-full={st.full} data-parent={st.parent}
                 >
                   <Picture
                     src={SHOTS[st.id].src} alt={SHOTS[st.id].alt}
@@ -101,7 +100,6 @@ const uid = (key: string) => `${id}-${key}`;
         <h3 class="cap-title" data-cap-title>{devs[0].steps[0].title}</h3>
         <p class="cap-body" data-cap-body>{devs[0].steps[0].body}</p>
         <div class="cap-actions">
-          <a class="cap-link focus-ring" href={devs[0].steps[0].href ?? '#'} data-cap-href>{T.more} <LedArrow /></a>
           <button type="button" class="zoom focus-ring" data-zoom>{T.zoom}</button>
         </div>
       </div>
@@ -194,8 +192,6 @@ const uid = (key: string) => `${id}-${key}`;
   .cap-title { margin: var(--space-12) 0; font-size: var(--font-size-h4); }
   .cap-body { max-width: 52ch; color: var(--text-body); text-wrap: pretty; }
   .cap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-24); margin-top: var(--space-24); }
-  .cap-link { display: inline-flex; align-items: center; gap: var(--space-12); color: var(--text-title); font-weight: 500; text-decoration: none; --led-on: var(--text-link); }
-  .cap-link:hover { color: var(--text-link); }
   .zoom { padding: 6px 14px; border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); color: var(--text-title); background-color: var(--background-raised); font: inherit; font-size: var(--font-size-body-s); cursor: pointer; }
   .zoom:hover { border-color: var(--text-title); }
   .lists { display: flex; flex-direction: column; gap: var(--space-16); }
@@ -241,6 +237,23 @@ const uid = (key: string) => `${id}-${key}`;
     .stand::before { height: 18px; }
     .spot-dot { width: 12px; height: 12px; border-width: 2px; }
   }
+  /* Dokunmatikte: sekme 44 px; çip ve büyüt düğmesinin basılan alanı görünüşü değişmeden 44 px'e genişler; tur noktası
+     en az 44 × 44 (telefonda ekran küçülünce düğmenin kutusu 19 × 13'e iniyordu). */
+  @media (pointer: coarse) {
+    .tab { min-height: 44px; }
+    .chips { gap: 12px 6px; }
+    .chip, .zoom, .zoom-close { position: relative; }
+    .chip::before, .zoom::before, .zoom-close::before { content: ""; position: absolute; inset: -6px 0; }
+    .spot::before {
+      content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%;
+    }
+  }  /* Telefonda bilgisayar ekranı ~330 px'e küçülür: panonun kendi menüsünün düğmeleri 19 × 13 px, aralarında 1 px kalır;
+     44 px'lik alanları üst üste biner, biri ötekini örter. Orada yalnız turuncu nokta kalır; ekranlar arası geçiş
+     alttaki çiplerdendir. */
+  @media (pointer: coarse) and (max-width: 767px) {
+    .dev-pc .spot:not(.spot-primary) { display: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .spot-dot::after { animation: none; }
     .scr, .scr[data-active] { transition: none; }

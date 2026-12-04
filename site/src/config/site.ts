@@ -1,5 +1,5 @@
-// Sitenin tek doğruluk kaynağı: marka ve gezinme. Site tek sayfadır (tanıtım) + /pano (giriş) + /demo (örnek pano);
-// arama motorlarına kapalıdır (Base.astro, vercel.json X-Robots-Tag). Alan adı astro.config.mjs'te.
+// Sitenin tek doğruluk kaynağı: marka ve gezinme. Site tek sayfadır (tanıtım); /pano (giriş) ve /demo (örnek pano)
+// ayrı adreslerdir, tanıtımdan bağlantı verilmez (sahibinin isteği, 04.12.2026). Arama motorlarına kapalıdır (Base.astro, vercel.json X-Robots-Tag). Alan adı astro.config.mjs'te.
 export const SITE = {
   name: 'NextGen Detector',
   owner: 'DALSAN İSG',
@@ -17,19 +17,12 @@ export const SITE = {
   themeColor: '#F96116',
 } as const;
 
-// Ana eylemler: Dock'taki turuncu düğme ve üst çubuk.
-export const CTA = {
-  primary: { label: 'Panoya giriş', href: '/pano' },
-  secondary: { label: 'Örnek pano', href: '/demo' },
-} as const;
-
 // Eski şablonla uyum için (bazı bileşenler içe aktarır); bu sitede ürün sayfası yok.
 export const PRODUCTS = {
   program: { name: 'Fabrika programı', path: '/#ne-yapar' },
   pano: { name: 'Uzak izleme panosu', path: '/#ekranlar' },
 } as const;
 export type ProductId = keyof typeof PRODUCTS;
-export const whatsappLink = (_text?: string) => '/pano';
 
 // Dock menü (altta yüzen cam hap). Üç başlık açılır menüdür; dördüncüsü düz bağlantıdır.
 // Adresler ana sayfanın bölümleridir; menünün sahnesindeki LED cihaz satırın glifini gösterir (Dock.astro).
@@ -51,8 +44,6 @@ export const NAV = [
     children: [
       { label: 'Uzak izleme panosu', href: '/#ekranlar', desc: 'Kişisel hesapla, telefondan ve bilgisayardan', icon: 'layout-dashboard', kicker: 'Uzaktan' },
       { label: 'İzleme ekranı', href: '/#izleme-ekrani', desc: 'Fabrikadaki ekran, 3B modelde', icon: 'monitor', kicker: '3B' },
-      { label: 'Örnek pano', href: '/demo', desc: 'Girişsiz, örnek fabrika verisiyle', icon: 'play', kicker: 'Girişsiz', badge: 'Girişsiz' },
-      { label: 'Panoya giriş', href: '/pano', desc: 'İzleyici, Operatör ve Yönetici hesapları', icon: 'log-in' },
     ],
   },
   {
@@ -83,8 +74,6 @@ export const FOOTER = [
     links: [
       { label: 'Uzak izleme panosu', href: '/#ekranlar' },
       { label: 'İzleme ekranı', href: '/#izleme-ekrani' },
-      { label: 'Örnek pano', href: '/demo' },
-      { label: 'Panoya giriş', href: '/pano' },
     ],
   },
   {

@@ -8,7 +8,6 @@
 // Mantık: src/scripts/journey.ts. Ekrandaki rakamların hepsi temsilidir; pano çerçevesi bunu etiketle söyler.
 import Paperclip from '@lucide/astro/icons/paperclip';
 import ArrowUp from '@lucide/astro/icons/arrow-up';
-import ArrowRight from '@lucide/astro/icons/arrow-right';
 import Check from '@lucide/astro/icons/check';
 import Receipt from '@lucide/astro/icons/cctv';
 
@@ -32,8 +31,6 @@ interface Props {
   railLabel?: string;
   /** Dört aşama. Sahne dört aşamaya göre çizilir, sayı değişmez. */
   steps?: JourneyStep[];
-  /** Son bildirimin gittiği adres. */
-  href?: string;
   class?: string;
 }
 
@@ -49,7 +46,7 @@ const T = {
     file: 'yerlesim-plani.pdf',
   },
   sent: 'Kameralar bağlandı',
-  shipped: { title: 'Pano canlı', hint: 'Örnek panoyu açın' },
+  shipped: { title: 'Pano canlı' },
   app: { url: 'dalsan / pano', name: 'İzleme panosu', nav: ['Genel bakış', 'Kameralar', 'Olaylar', 'Raporlar'], title: 'Bugün', note: 'Temsili veri' },
   hour: (h: number) => `${h}.00`,
   pct: (n: number | string) => `%${n}`,
@@ -83,7 +80,6 @@ const {
   label = T.label,
   railLabel = T.rail,
   steps = STEPS,
-  href = '/demo',
   class: className,
   id,
 } = Astro.props;
@@ -412,14 +408,12 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
           )}
 
           {has(view, 3) && (
-            <a class="jr-notice jr-shipped jr-show jr-shadow focus-ring" href={href} {...on(view, 3)} style={delay(0, 'stagger', true)}>
-              <span class="icon-m flex flex-none items-center justify-center rounded-pill bg-accent" aria-hidden="true">
+            <div class="jr-notice jr-shipped jr-show jr-shadow" {...on(view, 3)} style={delay(0, 'stagger', true)} aria-hidden="true">
+              <span class="icon-m flex flex-none items-center justify-center rounded-pill bg-accent">
                 <Check class="icon-xs" />
               </span>
               <b class="font-medium whitespace-nowrap">{shipped.title}</b>
-              <span class="sr-only">. {shipped.hint}</span>
-              <ArrowRight class="icon-xs flex-none" />
-            </a>
+            </div>
           )}
         </div>
       ))
@@ -574,7 +568,6 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
   }
   .jr-notice.jr-over { margin-bottom: calc(var(--space-16) + 32px); }
   .jr-pop { opacity: 0; }
-  .jr-shipped { pointer-events: auto; }
   @media (max-width: 767px) {
     .jr-box > .jr-shipped { grid-area: 2 / 1; margin: var(--space-16) 0 0; }
   }

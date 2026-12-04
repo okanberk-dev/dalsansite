@@ -8,7 +8,8 @@
 // Playwright gerekir; sitenin bağımlılığı değildir (bir kez: npm i -g playwright && npx playwright install chromium,
 // sonra NODE_PATH="$(npm root -g)" ile çalıştırın). Saat bugünün 14.12'sine sabitlenir (Türkiye): örnek olaylar
 // gündüze düşer, "son rapor" sayacı çekim boyunca kıpırdamaz. Açık tema, dar kenar menüsü, Yönetici rolü. Yeni ihlal
-// kartları (tespit kartı) kapatılır: tur noktalarının üstüne binmesin. Görüntüler WebP'ye sharp ile çevrilir.
+// kartları (tespit kartı) kapatılır: tur noktalarının üstüne binmesin. Örnek panonun üst şeridi (Demo, Rol, Bağlantı)
+// gizlenir: tanıtımda örnek pano anılmaz (verinin örnek olduğunu bölüm metni söyler). Görüntüler WebP'ye sharp ile çevrilir.
 import { createRequire } from 'node:module';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -94,6 +95,9 @@ try {
     s.on('pageerror', (e) => hatalar.push(e.message));
     await s.goto(`${ADRES}/demo#${c.ekran}`, { waitUntil: 'networkidle' });
     await s.waitForTimeout(1200);
+    // Örnek pano şeridi görüntüye girmez (CSSOM; CSP satır içi stil etiketine izin vermez)
+    await s.evaluate(() => document.querySelectorAll('.demo-bandi').forEach((e) => e.style.setProperty('display', 'none', 'important')));
+    await s.waitForTimeout(100);
     // Kapatılan kartın yerine sıradaki gelir: liste boşalana dek ilk kart kapatılır
     for (let i = 0; i < 10 && (await s.locator('#tespit-listesi .tespit').count()); i++) {
       await s.locator('#tespit-listesi .tespit-kapat').first().click();

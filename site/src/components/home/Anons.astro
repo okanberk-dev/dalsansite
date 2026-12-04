@@ -1,8 +1,6 @@
 ---
-// Ana sayfa "Sesli uyarı" bölümü (#anons, açık zemin). Solda rozet, başlık, kısa metin, üç madde ve örnek panoya
-// bağlantı; sağda gece panelde örnek bir anons akışı: çalan satırın yanında ses dalgası, altta bölüm hoparlörleri.
-// Mesajlar ve bölümler örnek panodaki hazır anonslarla aynıdır (Müdahale ekranı); saatler örnektir.
-import Button from '@/components/Button.astro';
+// Ana sayfa "Sesli uyarı" bölümü (#anons, açık zemin). Solda rozet, başlık, kısa metin ve üç madde; sağda gece panelde örnek bir anons akışı: çalan satırın yanında ses dalgası, altta bölüm hoparlörleri.
+// Mesajlar ve bölümler panodaki hazır anonslarla aynıdır (Müdahale ekranı); saatler örnektir.
 import LedArrow from '@/components/LedArrow.astro';
 import Icon from '@/components/Icon.astro';
 
@@ -15,8 +13,6 @@ const T = {
     'Kritik uyarı olay bitene ya da kabul edilene kadar ekranda kalır',
     'Panodan hazır anons ve hoparlör denemesi; her müdahale kayda geçer',
   ],
-  cta: 'Örnek panoda deneyin',
-  href: '/demo#mudahale',
   panel: 'Anons akışı',
   meta: 'örnek',
 };
@@ -38,7 +34,6 @@ const ZONES = ['Tüm fabrika', 'Üretim', 'Depo', 'Sevkiyat'];
       <ul class="points">
         {T.points.map((t) => <li><LedArrow shape="check" still />{t}</li>)}
       </ul>
-      <Button href={T.href}>{T.cta}</Button>
     </div>
 
     <div class="panel theme-dark" aria-hidden="true">

@@ -1,5 +1,5 @@
-// Alanlar duvarının tek kaynağı (#alanlar). Gerçek müşteri hikâyemiz yok: her kart fabrikada bir ALAN senaryosudur ve
-// örnek panonun ilgili ekranına bağlanır.
+// Alanlar duvarının tek kaynağı (#alanlar). Gerçek müşteri hikâyemiz yok: her kart fabrikada bir ALAN senaryosudur.
+// Kartlar bağlantı değildir (tanıtımda pano ve örnek pano bağlantısı yok).
 // Kurallar:
 //  - Kutucuklardaki sayılar kural motorunun varsayılanlarıdır (DALSAN docs/03-KURAL-MOTORU.md); performans iddiası
 //    (kaza azalması, tasarruf) yazılmaz.
@@ -98,8 +98,8 @@ export type CaseThumb = TilesThumb | GraphThumb | GaugeThumb | TiltThumb;
 
 export interface CaseItem {
   id: string;
-  /** Kartın açtığı yer: örnek panonun ilgili ekranı. */
-  href: string;
+  /** Kartın açtığı yer; verilmezse kart bağlantı değildir. */
+  href?: string;
   /** Kart altında, logo yerinde duran alan adı. */
   mark: string;
   /** Kart altındaki açıklama cümlesi (tam cümle, noktalı). */
@@ -108,12 +108,11 @@ export interface CaseItem {
   thumb: CaseThumb;
 }
 
-export const caseHref = (c: Pick<CaseItem, 'href'>) => c.href;
+export const caseHref = (c: Pick<CaseItem, 'href'>) => c.href || undefined;
 
 export const CASES: CaseItem[] = [
   {
     id: 'forklift-koridoru',
-    href: '/demo#olaylar',
     mark: 'Forklift koridoru',
     title: 'Yaya hareket eden forkliftin 3 metre yakınına girince uyarı çalar; araç duruyorsa uyarı üretilmez.',
     palette: { accent: '#f5b301', ink: '#1b1b1b', tint: '#fbecc0', paper: '#fdf8ea', onAccent: '#1b1b1b' },
@@ -131,7 +130,6 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'yukleme-rampasi',
-    href: '/demo#kameralar',
     mark: 'Yükleme rampası',
     title: 'Tır yanaşırken rampadaki kişiyle arası ölçülür; tırın yere değen en yakın kenarı esas alınır.',
     palette: { accent: '#2f7fd6', ink: '#10294d', tint: '#d6e6f8', paper: '#f2f7fc' },
@@ -147,7 +145,6 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'uretim-hatti',
-    href: '/demo#olaylar',
     mark: 'Üretim hattı',
     title: 'Baret ve yelek zorunlu alanda eksik olan kişi için uyarı çalar; görüntü emin olmaya yetmiyorsa ihlal yazılmaz.',
     palette: { accent: '#f96116', ink: '#1e1e1e', tint: '#fee6da', paper: '#fff2ec' },
@@ -155,7 +152,6 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'yaya-gecidi',
-    href: '/demo#olaylar',
     mark: 'Yaya yolu',
     title: 'Yaya yolu kuralı yol dışında yürüyeni yakalar; yaya-araç geçidinde yürümek ihlal sayılmaz.',
     palette: { accent: '#1f9d5f', ink: '#10291d', tint: '#d7efe2', paper: '#f3faf6' },
@@ -172,7 +168,6 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'depo',
-    href: '/demo#genel',
     mark: 'Depo',
     title: 'Depodaki yasak alana girişler saat saat sayılır; en yoğun saat panonun ilk ekranında yazar.',
     palette: { accent: '#7c5cff', ink: '#1d1740', tint: '#e4defc', paper: '#f7f5ff' },
@@ -190,7 +185,6 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'bakim-alani',
-    href: '/demo#olaylar',
     mark: 'Bakım alanı',
     title: 'Bakım alanında aynı anda izin verilenden çok kişi varsa birkaç saniye sonra uyarı çalar; araçtaki sürücü sayılmaz.',
     palette: { accent: '#e2231a', ink: '#1f1d1c', tint: '#f9e1df', paper: '#fbf8f6' },
@@ -198,7 +192,6 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'inceleme',
-    href: '/demo#olaylar',
     mark: 'Sevkiyat',
     title: 'Vardiya sonunda bekleyen ihlaller kanıt fotoğrafıyla tek tek açılır; her biri Doğru alarm ya da Yanlış alarm olur.',
     palette: { accent: '#0a78f0', ink: '#0d1b33', tint: '#d8e9fd', paper: '#f4f8fe' },
@@ -214,7 +207,6 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'gece-vardiyasi',
-    href: '/demo#mudahale',
     mark: 'Gece vardiyası',
     title: 'Gece de aynı kurallar çalışır: uyarı sahada çalar, olay sabah panoda kanıtıyla bekler.',
     palette: { accent: '#1ccbb0', ink: '#13235b', tint: '#c6ebe3', paper: '#f1f8f6', onAccent: '#13235b' },
@@ -230,11 +222,10 @@ export const CASES: CaseItem[] = [
   },
   {
     id: 'tesisler',
-    href: '/demo#tesisler',
     mark: 'Tesisler',
     title: 'Birden çok tesis tek panoda izlenir; 90 saniye haber gelmeyen tesis kırmızıya döner.',
     palette: { accent: '#f2a930', ink: '#0a1d36', tint: '#fcecd2', paper: '#fdf9f2', onAccent: '#0a1d36' },
-    thumb: { kind: 'tilt', variant: 'widget', icon: 'factory', label: 'Tesisler', value: '3', title: 'tesis tek panoda', note: 'örnek pano' },
+    thumb: { kind: 'tilt', variant: 'widget', icon: 'factory', label: 'Tesisler', value: '3', title: 'tesis tek panoda', note: 'örnek veri' },
   },
 ];
 

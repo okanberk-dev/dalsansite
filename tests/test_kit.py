@@ -114,3 +114,21 @@ def test_acilis_yukleyicisi():
         assert metin.index("data-loader") < metin.index('class="skip-link"'), sayfa
     js_var = (PUBLIC / "js-var.js").read_text(encoding="utf-8")
     assert 'classList.add("js")' in js_var and "acilis-tekrar" in js_var
+
+
+def test_tanitim_panoya_baglanmaz():
+    """Tanıtım ve 404 sayfası panoya giriş ya da örnek pano bağlantısı vermez
+    (sahibinin isteği, 04.12.2026): /pano ve /demo yalnız adresi yazılarak açılır.
+    Sitedeki pano görüntülerinde örnek panonun demo bandı da görünmez (çekimde gizlenir)."""
+    import re
+
+    for sayfa in ("index.html", "404.html"):
+        metin = (PUBLIC / sayfa).read_text(encoding="utf-8")
+        baglar = re.findall(r'href="([^"]*)"', metin)
+        yasak = [b for b in baglar if re.match(r"(https?://[^/]+)?/(pano|demo)\b", b)]
+        assert not yasak, (sayfa, yasak)
+        gorunen = re.sub(r"<[^>]+>", " ", metin)
+        for ifade in ("Panoya giriş", "Örnek pano", "örnek pano"):
+            assert ifade not in gorunen, (sayfa, ifade)
+    cekim = (PUBLIC.parent / "site" / "scripts" / "ekranlar.mjs").read_text(encoding="utf-8")
+    assert ".demo-bandi" in cekim
