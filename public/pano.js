@@ -2418,7 +2418,234 @@ function panoyuBaslat() {
     resim.hidden = !adres;
     $("foto-bos").textContent = bos || "";
     $("foto-bos").hidden = !!adres;
+    $("foto-yakinlik").hidden = !adres;
   }
+
+  /* Yakınlaştırma (04.12.2026): fotoğraf pencereye sığar; çubuktaki - / + ya da
+     tekerlek, iki parmak ve çift dokunuşla büyür, büyükken sürükleyince kayar.
+     Ölçek ve kayma CSSOM ile CSS değişkenine yazılır (CSP satır içi stil
+     yasaklar). Kayma, resmin görünen kısmı alanın dışına kaçmayacak kadardır.
+     Yeni fotoğrafta ve kapanışta sıfırlanır; aynı kameranın canlı yenilenen
+     karesinde yakınlık korunur. */
+  const YAKINLIK_EN_COK = 6;
+  const YAKINLIK_ADIM = 1.5;
+  const yakinlik = { olcek: 1, x: 0, y: 0 };
+
+  function yakinlikSiniri() {
+    const resim = $("foto-buyuk");
+    const en = resim.clientWidth;
+    const boy = resim.clientHeight;
+    // object-fit: contain ile resmin alan içinde gerçekten kapladığı kutu
+    const oran = resim.naturalWidth && resim.naturalHeight ? Math.min(en / resim.naturalWidth, boy / resim.naturalHeight) : 1;
+    const gEn = resim.naturalWidth ? resim.naturalWidth * oran : en;
+    const gBoy = resim.naturalHeight ? resim.naturalHeight * oran : boy;
+    return {
+      x: Math.max(0, (gEn * yakinlik.olcek - en) / 2),
+      y: Math.max(0, (gBoy * yakinlik.olcek - boy) / 2),
+    };
+  }
+
+  function yakinlikUygula() {
+    const sinir = yakinlikSiniri();
+    yakinlik.x = Math.min(sinir.x, Math.max(-sinir.x, yakinlik.x));
+    yakinlik.y = Math.min(sinir.y, Math.max(-sinir.y, yakinlik.y));
+    const resim = $("foto-buyuk");
+    resim.style.setProperty("--foto-olcek", String(yakinlik.olcek));
+    resim.style.setProperty("--foto-x", yakinlik.x + "px");
+    resim.style.setProperty("--foto-y", yakinlik.y + "px");
+    const yakin = yakinlik.olcek > 1.001;
+    $("foto-alani").classList.toggle("yakin", yakin);
+    const yuzde = Math.round(yakinlik.olcek * 100);
+    $("foto-sigdir").textContent = "%" + yuzde;
+    $("foto-sigdir").setAttribute("aria-label", "Ekrana sığdır, şu an yüzde " + yuzde);
+    // disabled değil aria-disabled: düğme odağı kaybetmesin (klavyede art arda basılır)
+    $("foto-uzaklas").setAttribute("aria-disabled", String(!yakin));
+    $("foto-sigdir").setAttribute("aria-disabled", String(!yakin));
+    $("foto-yakinlas").setAttribute("aria-disabled", String(yakinlik.olcek >= YAKINLIK_EN_COK - 0.001));
+  }
+
+  /* `merkez`: büyümenin sabit kalan noktası (ekran koordinatı); verilmezse alanın ortası */
+  function yakinlastir(yeni, merkez) {
+    const olcek = Math.min(YAKINLIK_EN_COK, Math.max(1, yeni));
+    const alan = $("foto-alani").getBoundingClientRect();
+    const fx = merkez ? merkez.x - (alan.left + alan.width / 2) : 0;
+    const fy = merkez ? merkez.y - (alan.top + alan.height / 2) : 0;
+    const k = olcek / yakinlik.olcek;
+    yakinlik.x = fx - (fx - yakinlik.x) * k;
+    yakinlik.y = fy - (fy - yakinlik.y) * k;
+    yakinlik.olcek = olcek;
+    if (olcek === 1) yakinlik.x = yakinlik.y = 0;
+    yakinlikUygula();
+  }
+
+  function yakinlikSifirla() {
+    yakinlik.olcek = 1;
+    yakinlik.x = yakinlik.y = 0;
+    yakinlikUygula();
+  }
+
+  function tamEkran(acik) {
+    const pencere = $("foto-penceresi");
+    pencere.classList.toggle("tam", acik);
+    $("foto-buyut").setAttribute("aria-pressed", String(acik));
+    $("foto-buyut").setAttribute("aria-label", acik ? "Tam ekrandan çık" : "Tam ekran");
+    $("foto-buyut").title = acik ? "Tam ekrandan çık (F)" : "Tam ekran (F)";
+    // Alan boyu değişti: kayma sınırı yeniden hesaplanır (yerleşim bitince)
+    requestAnimationFrame(yakinlikUygula);
+  }
+
+  function dugmeEtkinMi(dugme) {
+    return dugme.getAttribute("aria-disabled") !== "true";
+  }
+  $("foto-uzaklas").addEventListener("click", function () {
+    if (dugmeEtkinMi(this)) yakinlastir(yakinlik.olcek / YAKINLIK_ADIM);
+  });
+  $("foto-yakinlas").addEventListener("click", function () {
+    if (dugmeEtkinMi(this)) yakinlastir(yakinlik.olcek * YAKINLIK_ADIM);
+  });
+  $("foto-sigdir").addEventListener("click", function () {
+    if (dugmeEtkinMi(this)) yakinlikSifirla();
+  });
+  $("foto-buyut").addEventListener("click", function () {
+    tamEkran(!$("foto-penceresi").classList.contains("tam"));
+  });
+  // Canlı karede ya da tam ekranda resim boyu değişince kayma sınırı tazelenir
+  $("foto-buyuk").addEventListener("load", yakinlikUygula);
+  window.addEventListener("resize", function () {
+    if ($("foto-penceresi").open) yakinlikUygula();
+  });
+
+  // Tekerlek (dokunmatik yüzeyde iki parmak sıkıştırma da ctrl+tekerlek gelir)
+  $("foto-alani").addEventListener(
+    "wheel",
+    function (olay) {
+      if ($("foto-buyuk").hidden) return;
+      olay.preventDefault();
+      const hiz = olay.ctrlKey ? 0.01 : 0.0015;
+      const fark = olay.deltaMode === 1 ? olay.deltaY * 16 : olay.deltaY;
+      this.classList.add("suruk");
+      yakinlastir(yakinlik.olcek * Math.exp(-fark * hiz), { x: olay.clientX, y: olay.clientY });
+      clearTimeout(yakinlik.tekerSure);
+      yakinlik.tekerSure = setTimeout(() => this.classList.remove("suruk"), 120);
+    },
+    { passive: false }
+  );
+
+  // Sürükleme ve iki parmak: Pointer Events. Tek parmak yalnız büyükken kaydırır
+  // (1x'te pencere dikey kayabilsin diye alan touch-action: pan-y).
+  const parmaklar = new Map();
+  let sikistirma = null;
+  let surukleme = null;
+  let sonDokunus = null;
+
+  function parmakOrtasi() {
+    const [a, b] = [...parmaklar.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, uzaklik: Math.hypot(a.x - b.x, a.y - b.y) };
+  }
+
+  function suruklemeBaslat(nokta) {
+    surukleme = { x: nokta.x, y: nokta.y, kx: yakinlik.x, ky: yakinlik.y };
+  }
+
+  $("foto-alani").addEventListener("pointerdown", function (olay) {
+    if ($("foto-buyuk").hidden || (olay.pointerType === "mouse" && olay.button !== 0)) return;
+    parmaklar.set(olay.pointerId, { x: olay.clientX, y: olay.clientY });
+    if (parmaklar.size === 2) {
+      const orta = parmakOrtasi();
+      sikistirma = { uzaklik: orta.uzaklik || 1, olcek: yakinlik.olcek, x: orta.x, y: orta.y };
+      surukleme = null;
+    } else if (parmaklar.size === 1 && yakinlik.olcek > 1) {
+      suruklemeBaslat(parmaklar.get(olay.pointerId));
+    } else {
+      return;
+    }
+    this.setPointerCapture(olay.pointerId);
+    this.classList.add("suruk");
+  });
+
+  $("foto-alani").addEventListener("pointermove", function (olay) {
+    if (!parmaklar.has(olay.pointerId)) return;
+    parmaklar.set(olay.pointerId, { x: olay.clientX, y: olay.clientY });
+    if (sikistirma && parmaklar.size === 2) {
+      const orta = parmakOrtasi();
+      // Parmak ortası kayarsa resim de kayar, aralık açılırsa büyür
+      yakinlik.x += orta.x - sikistirma.x;
+      yakinlik.y += orta.y - sikistirma.y;
+      sikistirma.x = orta.x;
+      sikistirma.y = orta.y;
+      yakinlastir((sikistirma.olcek * orta.uzaklik) / sikistirma.uzaklik, orta);
+    } else if (surukleme) {
+      yakinlik.x = surukleme.kx + (olay.clientX - surukleme.x);
+      yakinlik.y = surukleme.ky + (olay.clientY - surukleme.y);
+      yakinlikUygula();
+    }
+  });
+
+  function parmakBirak(olay) {
+    if (!parmaklar.has(olay.pointerId)) return;
+    const ilk = parmaklar.get(olay.pointerId);
+    parmaklar.delete(olay.pointerId);
+    if (parmaklar.size === 1) {
+      // Sıkıştırmadan tek parmak kaldı: kaldığı yerden sürüklemeye geçer
+      sikistirma = null;
+      if (yakinlik.olcek > 1) suruklemeBaslat([...parmaklar.values()][0]);
+      return;
+    }
+    if (parmaklar.size) return;
+    sikistirma = surukleme = null;
+    $("foto-alani").classList.remove("suruk");
+    // Dokunmatikte çift dokunuş (dblclick dokunmada her tarayıcıda gelmez)
+    if (olay.type === "pointerup" && olay.pointerType !== "mouse") {
+      const simdi = Date.now();
+      if (sonDokunus && simdi - sonDokunus.zaman < 320 && Math.hypot(ilk.x - sonDokunus.x, ilk.y - sonDokunus.y) < 30) {
+        ciftDokunus(ilk);
+        sonDokunus = null;
+      } else {
+        sonDokunus = { zaman: simdi, x: ilk.x, y: ilk.y };
+      }
+    }
+  }
+  $("foto-alani").addEventListener("pointerup", parmakBirak);
+  $("foto-alani").addEventListener("pointercancel", parmakBirak);
+
+  function ciftDokunus(nokta) {
+    if ($("foto-buyuk").hidden) return;
+    if (yakinlik.olcek > 1) yakinlikSifirla();
+    else yakinlastir(2.5, nokta);
+  }
+  $("foto-alani").addEventListener("dblclick", function (olay) {
+    ciftDokunus({ x: olay.clientX, y: olay.clientY });
+  });
+
+  // Klavye: + / - / 0 ve F (inceleme kısayolları ok tuşları, D ve Y'dir)
+  document.addEventListener("keydown", function (olay) {
+    const pencere = $("foto-penceresi");
+    if (!pencere.open || olay.altKey || olay.ctrlKey || olay.metaKey) return;
+    if (olay.target && /^(INPUT|TEXTAREA|SELECT)$/.test(olay.target.tagName)) return;
+    const tus = olay.key;
+    if (tus === "f" || tus === "F") {
+      if (!olay.repeat) tamEkran(!pencere.classList.contains("tam"));
+    } else if ($("foto-buyuk").hidden) {
+      return;
+    } else if (tus === "+" || tus === "=") {
+      yakinlastir(yakinlik.olcek * YAKINLIK_ADIM);
+    } else if (tus === "-" || tus === "_") {
+      yakinlastir(yakinlik.olcek / YAKINLIK_ADIM);
+    } else if (tus === "0") {
+      yakinlikSifirla();
+    } else {
+      return;
+    }
+    olay.preventDefault();
+  });
+
+  // Tam ekrandayken Esc önce tam ekrandan çıkar, ikinci Esc pencereyi kapatır
+  $("foto-penceresi").addEventListener("cancel", function (olay) {
+    if (this.classList.contains("tam")) {
+      olay.preventDefault();
+      tamEkran(false);
+    }
+  });
 
   function fotoDetayiCiz(detay) {
     const liste = $("foto-detay");
@@ -2434,6 +2661,7 @@ function panoyuBaslat() {
 
   function fotoGoster(adres, baslik, aciklama, ek) {
     fotoResmi(adres, ek && ek.bos);
+    yakinlikSifirla();
     $("foto-buyuk").alt = baslik;
     $("foto-baslik").textContent = baslik;
     $("foto-alt").textContent = aciklama;
@@ -2468,6 +2696,8 @@ function panoyuBaslat() {
   $("foto-penceresi").addEventListener("close", function () {
     acikKare = null;
     $("foto-buyuk").removeAttribute("src");
+    yakinlikSifirla();
+    if (this.classList.contains("tam")) tamEkran(false);
     if (inceleme) {
       inceleme = null;
       this.classList.remove("inceleme");
@@ -3126,6 +3356,7 @@ function panoyuBaslat() {
     const sayi = inceleme.liste.length;
     if (tam) {
       fotoResmi(o.foto ? (DEMO ? DEMO.fotoAdresi(o.id) : "/api/foto?olay=" + o.id) : "", "Bu ihlalin fotoğrafı sitede yok.");
+      yakinlikSifirla();
       $("foto-buyuk").alt = o.baslik;
       $("foto-baslik").textContent = o.baslik;
       $("foto-alt").textContent = olayAciklamasi(o);

@@ -219,7 +219,8 @@ def test_tek_secimli_dilimler_radyo_ya_da_sekme():
         assert re.search(rf'role="tab"[^>]*aria-controls="{bolum}-bolumu"', html)
         assert re.search(rf'id="{bolum}-bolumu"[^>]*role="tabpanel"', html)
     basili = re.findall(r"<button[^>]*aria-pressed=[^>]*>", html)
-    assert all(re.search(r'id="(sifre-goster|bekleyen-cipi|arsiv-cipi)"', b) for b in basili)
+    # foto-buyut: kanıt penceresinin Tam ekran aç/kapa düğmesi
+    assert all(re.search(r'id="(sifre-goster|bekleyen-cipi|arsiv-cipi|foto-buyut)"', b) for b in basili)
     assert "function secimOklari" in PANO_JS and '"ArrowRight"' in PANO_JS
     # Özetteki iki "Tümü" bağlantısının ekran okuyucudaki adı ayrı
     adlar = re.findall(r'<a class="bag" href="#[a-z]+" aria-label="([^"]+)">Tümü', html)
