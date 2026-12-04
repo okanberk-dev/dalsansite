@@ -1,0 +1,72 @@
+---
+// LED ok: 5×5 nokta ızgarasında (17×17 görünüm kutusu) çizilen küçük simge. Referanstaki nokta ok bloğunun
+// karşılığı: yanık noktalar düz renkte, sönükler %16'da durur; bir bağlantının ya da düğmenin üzerine gelince
+// noktalar sütun sütun, soldan sağa kayan bir ışık gibi yanıp söner (0,6 sn döngü, sütun başına 0,1 sn gecikme).
+// Renk currentColor'dan gelir; yanık noktaların rengi kapsayıcıdaki --led-on ile değiştirilebilir.
+const SHAPES = {
+  arrow: ['..#..', '...#.', '#####', '...#.', '..#..'],
+  back: ['..#..', '.#...', '#####', '.#...', '..#..'],
+  check: ['.....', '....#', '...#.', '#.#..', '.#...'],
+  cross: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+  plus: ['..#..', '..#..', '#####', '..#..', '..#..'],
+  rise: ['..###', '...##', '..#.#', '.#...', '#....'],
+} as const;
+
+interface Props {
+  /** Simge. Varsayılan sağa ok. */
+  shape?: keyof typeof SHAPES;
+  /** Üzerine gelince kıpırdamasın. */
+  still?: boolean;
+  class?: string;
+}
+const { shape = 'arrow', still = false, class: cls = '' } = Astro.props;
+
+// Izgara: 3.5 birim aralık, kenardan 1.5 birim, nokta yarıçapı 1.15 → 4 × 3.5 + 2 × 1.5 = 17 birim.
+const PITCH = 3.5;
+const EDGE = 1.5;
+const R = 1.15;
+const rows = SHAPES[shape];
+const box = (rows.length - 1) * PITCH + 2 * EDGE;
+// Bir noktayı iki yarım yayla çizen yol parçası (sütundaki bütün noktalar tek <path> olur).
+const dot = (col: number, row: number) => {
+  const cx = col * PITCH + EDGE;
+  const cy = row * PITCH + EDGE;
+  return `M${+(cx - R).toFixed(2)} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0`;
+};
+const columns = [...rows[0]].map((_, col) => ({
+  on: rows.map((line, row) => (line[col] === '#' ? dot(col, row) : '')).join(''),
+  off: rows.map((line, row) => (line[col] === '#' ? '' : dot(col, row))).join(''),
+}));
+---
+<svg class:list={['led-arrow icon-xs', cls]} viewBox={`0 0 ${box} ${box}`} data-still={still ? '' : undefined} aria-hidden="true">
+  {columns.map((c, i) => (
+    <g style={`--c:${i}`}>
+      {c.off && <path class="off" d={c.off} />}
+      {c.on && <path class="on" d={c.on} />}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .led-arrow {
+    --led-period: calc(var(--duration-fast) * 3);
+    --led-stagger: calc(var(--duration-fast) / 2);
+    flex: none; vertical-align: middle;
+  }
+  .off { fill: currentColor; opacity: 0.16; }
+  .on { fill: var(--led-on, currentColor); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:hover) .led-arrow:not([data-still]) .off,
+    :global(button:hover) .led-arrow:not([data-still]) .off {
+      animation: led-marquee-off var(--led-period) steps(1) infinite;
+      animation-delay: calc(var(--c) * var(--led-stagger));
+    }
+    :global(a:hover) .led-arrow:not([data-still]) .on,
+    :global(button:hover) .led-arrow:not([data-still]) .on {
+      animation: led-marquee-on var(--led-period) steps(1) infinite;
+      animation-delay: calc(var(--c) * var(--led-stagger));
+    }
+  }
+  @keyframes led-marquee-off { 0% { opacity: 0.56; } 20%, to { opacity: 0.16; } }
+  @keyframes led-marquee-on { 0% { opacity: 1; } 30% { opacity: 0.4; } 60%, to { opacity: 1; } }
+</style>

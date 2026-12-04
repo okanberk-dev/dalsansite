@@ -1,0 +1,57 @@
+---
+// Proof: gece bölümün ilk bloğu. Solda büyük LED sayaç cihazı (alt şeridinde etiket), sağda başlık (koyu satır +
+// sönük satır) ve kısa açıklama. Sayaç görünüme girince 1,6 sn'de sayar (referansta da görünürken sayar).
+// Sayı uydurma değildir: kamera başına işlenen kare hızı (fabrika programının hedefi).
+// Tema vermez; ana sayfa bu bloğu bir .theme-dark kutusuna koyar.
+// Referans bloğu: gece "OURS" bölümü (layout + sayaç kartı), y≈8800-9434.
+import LedCounter from '@/components/led/LedCounter.astro';
+import SectionHead from '@/components/SectionHead.astro';
+
+interface Props {
+  /** Sayaç değeri. Verilmezse özellik sayfalarındaki madde sayısı. */
+  value?: number;
+  suffix?: string;
+  /** Cihazın alt şeridindeki etiket (sayının neyi saydığı). */
+  label?: string;
+  title?: string;
+  muted?: string;
+  lead?: string;
+  /** view: görününce sayar · scroll: kaydırmayla sayar. */
+  mode?: 'view' | 'scroll';
+  /** Dock menünün mini ekranında bu bölümdeyken görünecek simge. */
+  glyph?: string;
+  id?: string;
+  class?: string;
+}
+
+// Sayı gerçek olgudur: fabrika programı kamera başına saniyede yaklaşık 6 kare işler (KARE_ORNEKLEME_FPS).
+const {
+  value = 6,
+  suffix = '',
+  label = 'Kare / saniye · kamera başına',
+  title = 'Her kameraya saniyede altı bakış',
+  muted = 'insan, araç ve kural, her karede',
+  lead = 'Fabrika programı kamera başına saniyede yaklaşık 6 kare işler; ekran kartı varsa hızlanır. Görüntü bulut yerine fabrikanın kendi bilgisayarında işlenir. Emin olunamayan durum ihlal sayılmaz, "belirsiz" diye yazılır.',
+  mode = 'view',
+  glyph = 'eye',
+  id,
+  class: cls,
+} = Astro.props;
+---
+<section id={id} class:list={['section', cls]} data-dock-glyph={glyph}>
+  <div class="container layout">
+    <div class="device">
+      <LedCounter value={value} suffix={suffix} label={label} mode={mode} />
+    </div>
+    <SectionHead title={title} muted={muted} lead={lead} />
+  </div>
+</section>
+
+<style>
+  .layout { display: flex; align-items: center; gap: var(--space-128); }
+  .device { flex: none; max-width: 100%; }
+  .layout > :global(:last-child) { margin-bottom: 0; }
+  @media (max-width: 991px) {
+    .layout { flex-direction: column; align-items: flex-start; }
+  }
+</style>

@@ -1,0 +1,226 @@
+---
+// Ana sayfa "Kurallar" bölümü (#kurallar, açık zemin). Beş kural tipi ve motorun temel kuralı (üç durumlu karar),
+// her biri küçük, kendi kendine oynayan bir sahneyle: bölgeye giren kişi, yayaya yaklaşan forklift, baretsiz kişi,
+// hızlı forklift, sınırı aşan kalabalık, belirsiz gözlem. Sahneler SVG + CSS; hareket azaltılınca son kare durur.
+// Sayılar DALSAN kural motorunun varsayılanlarıdır (DALSAN docs/03-KURAL-MOTORU.md); kural başına değiştirilir.
+import SectionHead from '@/components/SectionHead.astro';
+
+const T = {
+  title: 'Beş kural',
+  muted: 've hepsinin uyduğu bir ilke',
+  lead: 'Kurallar kameranın görüntüsü üzerine çizilen bölgelerle kurulur. Karar tek kareye değil kişinin ve aracın takibine bakar; sayılar varsayılandır, kural başına ayarlanır.',
+};
+const RULES = [
+  { key: 'bolge', title: 'Bölge ihlali', body: 'Yasak alan, yaya yolu ve yükleme alanı görüntünün üzerine çizilir. Kişi ya da araç kurala aykırı girip kalırsa uyarı çalar.', meta: 'varsayılan: bölgede 2 sn' },
+  { key: 'mesafe', title: 'Güvenli mesafe', body: 'Zemin kalibrasyonuyla yaya ile hareket eden araç arası metreyle ölçülür. Sınırın altında uyarır; çok yakın ayrı bir düzeydir.', meta: 'varsayılan: 3 m · çok yakın 1,5 m' },
+  { key: 'kkd', title: 'Baret ve yelek', body: 'KKD zorunlu alanda baretsiz ya da yeleksiz kişi. Karar birkaç gözlemin oylamasıyla verilir, tek kare yetmez.', meta: 'kişi başına, takip boyunca' },
+  { key: 'hiz', title: 'Araç hızı', body: 'Hız sınırını aşan forklift, tır ve araç. Yanında kimse olmasa da hızlı giden araç tek başına bir risktir.', meta: 'varsayılan: 2,5 m/sn (9 km/sa)' },
+  { key: 'kisi', title: 'Kişi sınırı', body: 'Seçilen bir alanda aynı anda izin verilenden çok kişi. Araçla birlikte giden sürücü sayılmaz.', meta: 'varsayılan: en çok 5 kişi, 5 sn' },
+  { key: 'belirsiz', title: 'Belirsiz, ihlal değildir', body: 'Her karar üç durumludur: var, yok, belirsiz. Görüntü emin olmaya yetmiyorsa sistem ihlal yazmaz, belirsiz der.', meta: 'motorun en önemli kuralı' },
+];
+---
+<section id="kurallar" class="section rules" data-dock-glyph="pin">
+  <div class="container">
+    <SectionHead title={T.title} muted={T.muted} lead={T.lead} />
+    <ol class="grid">
+      {RULES.map((r, i) => (
+        <li class:list={['card', `card-${r.key}`]}>
+          <div class="scene" aria-hidden="true">
+            {r.key === 'bolge' && (
+              <svg viewBox="0 0 240 150">
+                <path class="floor" d="M0 128h240M30 150L80 40M210 150L160 40" />
+                <polygon class="zone" points="112,52 206,60 214,130 104,124" />
+                <polygon class="zone-hot" points="112,52 206,60 214,130 104,124" />
+                <g class="walker"><circle cx="40" cy="78" r="6" /><path d="M33 112V93a7 7 0 0 1 14 0v19" /><circle class="foot" cx="40" cy="116" r="2.6" /></g>
+                <g class="tag tag-hot"><rect x="128" y="14" width="96" height="22" rx="11" /><text x="176" y="29">İhlal · 2 sn</text></g>
+                <text class="lab" x="118" y="47">yasak bölge</text>
+              </svg>
+            )}
+            {r.key === 'mesafe' && (
+              <svg viewBox="0 0 240 150">
+                <path class="floor" d="M0 128h240" />
+                <circle class="ring" cx="186" cy="116" r="44" />
+                <g class="person"><circle cx="186" cy="78" r="6" /><path d="M179 112V93a7 7 0 0 1 14 0v19" /></g>
+                <g class="lift">
+                  <path d="M58 70v54M58 124h14" /><rect x="14" y="92" width="38" height="24" rx="3" /><path d="M20 92V74h22v18" /><circle cx="24" cy="122" r="6" /><circle cx="44" cy="122" r="6" />
+                </g>
+                <path class="gap-line far" d="M76 104H178" /><path class="gap-line near" d="M134 104H178" /><text class="far" x="127" y="98">4,2 m</text><text class="near" x="156" y="98">2,1 m</text>
+                <text class="lab" x="160" y="146">sınır 3 m</text>
+              </svg>
+            )}
+            {r.key === 'kkd' && (
+              <svg viewBox="0 0 240 150">
+                <path class="floor" d="M0 136h240" />
+                <g class="figure">
+                  <path class="hat" d="M106 52a14 14 0 0 1 28 0zM102 52h36" />
+                  <circle cx="120" cy="60" r="9" />
+                  <path class="vest" d="M106 76h28v30h-28z" /><path class="stripe" d="M106 88h28M106 96h28" />
+                  <path d="M110 106v26M130 106v26" />
+                </g>
+                <rect class="box box-ok" x="92" y="34" width="56" height="102" rx="3" />
+                <rect class="box box-bad" x="92" y="34" width="56" height="102" rx="3" />
+                <g class="tag tag-ok"><rect x="92" y="10" width="56" height="20" rx="4" /><text x="120" y="24">Kişi</text></g>
+                <g class="tag tag-bad"><rect x="72" y="10" width="96" height="20" rx="4" /><text x="120" y="24">Baret yok · %92</text></g>
+              </svg>
+            )}
+            {r.key === 'hiz' && (
+              <svg viewBox="0 0 240 150">
+                <path class="floor" d="M0 128h240" />
+                <g class="streak"><path d="M0 96h40M10 108h30M4 84h24" /></g>
+                <g class="lift lift-fast">
+                  <path d="M58 70v54M58 124h14" /><rect x="14" y="92" width="38" height="24" rx="3" /><path d="M20 92V74h22v18" /><circle cx="24" cy="122" r="6" /><circle cx="44" cy="122" r="6" />
+                </g>
+                <g class="tag tag-hot"><rect x="140" y="14" width="86" height="22" rx="11" /><text x="183" y="29">3,4 m/sn</text></g>
+                <text class="lab" x="226" y="50" text-anchor="end">sınır 2,5 m/sn</text>
+              </svg>
+            )}
+            {r.key === 'kisi' && (
+              <svg viewBox="0 0 240 150">
+                <rect class="zone" x="40" y="40" width="160" height="92" rx="6" />
+                <rect class="zone-hot zone-hot-late" x="40" y="40" width="160" height="92" rx="6" />
+                {[[70, 70], [104, 96], [138, 66], [168, 104], [86, 114], [154, 84]].map(([x, y], n) => (
+                  <circle class="crowd" cx={x} cy={y} r="7" style={`--n:${n}`} />
+                ))}
+                <g class="count"><text class="c4" x="200" y="28" text-anchor="end">4 / 5</text><text class="c5" x="200" y="28" text-anchor="end">5 / 5</text><text class="c6" x="200" y="28" text-anchor="end">6 / 5</text></g>
+                <text class="lab" x="40" y="28">toplanma alanı</text>
+              </svg>
+            )}
+            {r.key === 'belirsiz' && (
+              <svg viewBox="0 0 240 150">
+                <g class="figure figure-dim"><circle cx="120" cy="50" r="9" /><path d="M106 66h28v30h-28zM110 96v26M130 96v26" /></g>
+                <rect class="fog" x="96" y="26" width="48" height="40" rx="4" />
+                <g class="states">
+                  <g class="st st-var"><rect x="20" y="124" width="60" height="20" rx="10" /><text x="50" y="138">var</text></g>
+                  <g class="st st-yok"><rect x="90" y="124" width="60" height="20" rx="10" /><text x="120" y="138">yok</text></g>
+                  <g class="st st-bel"><rect x="160" y="124" width="60" height="20" rx="10" /><text x="190" y="138">belirsiz</text></g>
+                </g>
+              </svg>
+            )}
+          </div>
+          <div class="text">
+            <p class="no">{i < 5 ? String(i + 1).padStart(2, '0') : 'İlke'}</p>
+            <h3 class="name">{r.title}</h3>
+            <p class="body">{r.body}</p>
+            <p class="meta">{r.meta}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24); margin: 0; padding: 0; list-style: none; }
+  .card {
+    display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-neutral); border-radius: var(--radius-xl);
+    background-color: var(--background-raised);
+    transition: border-color var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  }
+  .card:hover { border-color: color-mix(in srgb, var(--color-orange) 45%, var(--border-neutral)); transform: translateY(-2px); }
+  .scene {
+    aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border-neutral);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(60% 70% at 100% 0%, color-mix(in srgb, var(--color-orange) 10%, transparent), transparent 70%),
+      radial-gradient(circle, color-mix(in srgb, var(--color-ink) 12%, transparent) 0.75px, transparent 1px);
+    background-size: auto, var(--dot-pitch, 8px) var(--dot-pitch, 8px);
+  }
+  .scene svg { display: block; width: 100%; height: 100%; color: var(--text-title); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .scene text { fill: currentColor; stroke: none; font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
+  .scene .lab { fill: var(--text-body); text-anchor: start; font-size: 10px; }
+  .floor { stroke: color-mix(in srgb, var(--color-ink) 18%, transparent); stroke-width: 1.5; }
+  .zone { stroke-dasharray: 6 5; fill: color-mix(in srgb, var(--color-ink) 4%, transparent); stroke-width: 1.6; }
+  .zone-hot { fill: color-mix(in srgb, var(--color-orange) 22%, transparent); stroke: var(--color-orange); stroke-width: 2; opacity: 0; }
+  .foot { fill: var(--color-orange); stroke: none; }
+  .tag rect { fill: var(--color-ink); stroke: none; }
+  .tag text { fill: var(--color-white); font-size: 10.5px; }
+  .tag-hot rect { fill: var(--color-orange); }
+  .text { display: flex; flex-direction: column; gap: 8px; padding: var(--space-24); }
+  .no { margin: 0; color: var(--text-link); font-family: var(--font-mono); font-size: 0.75rem; }
+  .name { margin: 0; font-size: var(--font-size-h4); }
+  .body { margin: 0; color: var(--text-body); text-wrap: pretty; }
+  .meta { margin: 8px 0 0; color: var(--text-title); font-family: var(--font-mono); font-size: 0.75rem; }
+
+  /* 1. Bölge: kişi soldan yürür, bölgeye girince bölge ve etiket yanar. */
+  .walker { animation: walk 6s var(--ease-out) infinite; }
+  .card-bolge .zone-hot, .card-bolge .tag-hot { animation: hot 6s linear infinite; }
+  @keyframes walk { 0%, 8% { transform: translateX(0); } 50%, 92% { transform: translateX(112px); } 100% { transform: translateX(0); } }
+  @keyframes hot { 0%, 44% { opacity: 0; } 50%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+  /* 2. Mesafe: forklift yayaya yaklaşır; sınırın altında çizgi ve halka turuncu olur. */
+  .ring { stroke-dasharray: 3 5; stroke: color-mix(in srgb, var(--color-ink) 30%, transparent); stroke-width: 1.4; }
+  .card-mesafe .lift { animation: approach 6s var(--ease-out) infinite; }
+  .gap-line { stroke-dasharray: 2 4; stroke: color-mix(in srgb, var(--color-ink) 45%, transparent); }
+  .gap-line.near { stroke: var(--color-orange); stroke-dasharray: none; }
+  .card-mesafe .ring { animation: warn 6s linear infinite; }
+  .near { opacity: 0; fill: var(--color-orange); }
+  .card-mesafe .near { animation: show 6s linear infinite; }
+  .card-mesafe .far { animation: hide 6s linear infinite; }
+  @keyframes approach { 0%, 10% { transform: translateX(0); } 50%, 85% { transform: translateX(58px); } 100% { transform: translateX(0); } }
+  @keyframes warn { 0%, 40% { stroke: color-mix(in srgb, var(--color-ink) 30%, transparent); } 48%, 86% { stroke: var(--color-orange); } 94%, 100% { stroke: color-mix(in srgb, var(--color-ink) 30%, transparent); } }
+  @keyframes show { 0%, 42% { opacity: 0; } 48%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
+  @keyframes hide { 0%, 42% { opacity: 1; } 48%, 86% { opacity: 0; } 92%, 100% { opacity: 1; } }
+
+  /* 3. Baret ve yelek: baret düşer, kutu yeşilden kırmızıya döner. */
+  .hat { fill: var(--color-orange); stroke: var(--color-orange); }
+  .vest { fill: color-mix(in srgb, var(--color-orange) 70%, transparent); stroke: none; }
+  .stripe { stroke: var(--color-white); stroke-width: 2.4; }
+  .box-ok { stroke: #1f9d5f; }
+  .box-bad { stroke: #d92d20; opacity: 0; }
+  .tag-ok rect { fill: #1f9d5f; }
+  .tag-bad rect { fill: #d92d20; }
+  .tag-bad { opacity: 0; }
+  .card-kkd .hat { animation: hat 6s var(--ease-out) infinite; }
+  .card-kkd .box-bad, .card-kkd .tag-bad { animation: show 6s linear infinite; }
+  .card-kkd .box-ok, .card-kkd .tag-ok { animation: hide 6s linear infinite; }
+  @keyframes hat { 0%, 38% { opacity: 1; transform: translateY(0); } 46%, 88% { opacity: 0; transform: translateY(-14px); } 96%, 100% { opacity: 1; transform: translateY(0); } }
+
+  /* 4. Hız: forklift hızla geçer; hız etiketi yanıp söner. */
+  .lift-fast { animation: dash 3.2s cubic-bezier(0.5, 0, 0.6, 1) infinite; }
+  .streak { stroke: color-mix(in srgb, var(--color-orange) 70%, transparent); animation: dash 3.2s cubic-bezier(0.5, 0, 0.6, 1) infinite; }
+  .card-hiz .tag-hot { animation: blink 3.2s linear infinite; }
+  @keyframes dash { 0% { transform: translateX(-80px); } 100% { transform: translateX(260px); } }
+  @keyframes blink { 0%, 20% { opacity: 0; } 30%, 80% { opacity: 1; } 90%, 100% { opacity: 0; } }
+
+  /* 5. Kişi sınırı: kişiler sırayla gelir; altıncıda alan yanar. */
+  .crowd { fill: var(--text-title); stroke: none; opacity: 0; animation: arrive 7s linear infinite; animation-delay: calc(var(--n) * 0.5s); }
+  .zone-hot-late { animation: late 7s linear infinite; }
+  .count text { opacity: 0; font-size: 13px; text-anchor: end; }
+  .c6 { fill: var(--color-orange); }
+  .c4 { animation: c4 7s linear infinite; }
+  .c5 { animation: c5 7s linear infinite; }
+  .c6 { animation: c6 7s linear infinite; }
+  @keyframes arrive { 0% { opacity: 0; transform: translateY(-6px); } 6%, 82% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+  @keyframes late { 0%, 38% { opacity: 0; } 44%, 82% { opacity: 1; } 90%, 100% { opacity: 0; } }
+  @keyframes c4 { 0%, 22% { opacity: 1; } 24%, 100% { opacity: 0; } }
+  @keyframes c5 { 0%, 22% { opacity: 0; } 24%, 36% { opacity: 1; } 38%, 100% { opacity: 0; } }
+  @keyframes c6 { 0%, 36% { opacity: 0; } 38%, 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
+
+  /* 6. Belirsiz: kişinin başı sisle örtülür; durum var → yok → belirsiz arasında gezer. */
+  .figure-dim { stroke: color-mix(in srgb, var(--color-ink) 55%, transparent); }
+  .fog { fill: color-mix(in srgb, var(--color-paper) 82%, transparent); stroke: none; filter: blur(2px); animation: fog 6s linear infinite; }
+  .st rect { fill: transparent; stroke: var(--border-neutral); stroke-width: 1.4; }
+  .st text { fill: var(--text-body); font-size: 10.5px; }
+  .st-var rect { animation: s1 6s linear infinite; }
+  .st-yok rect { animation: s2 6s linear infinite; }
+  .st-bel rect { animation: s3 6s linear infinite; }
+  @keyframes fog { 0%, 60% { opacity: 0; } 68%, 96% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes s1 { 0%, 30% { fill: #1f9d5f; stroke: #1f9d5f; } 33%, 100% { fill: transparent; stroke: var(--border-neutral); } }
+  @keyframes s2 { 0%, 31% { fill: transparent; stroke: var(--border-neutral); } 34%, 62% { fill: #d92d20; stroke: #d92d20; } 65%, 100% { fill: transparent; stroke: var(--border-neutral); } }
+  @keyframes s3 { 0%, 63% { fill: transparent; stroke: var(--border-neutral); } 66%, 97% { fill: var(--color-ink); stroke: var(--color-ink); } 100% { fill: transparent; stroke: var(--border-neutral); } }
+
+  @media (max-width: 991px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 599px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene *, .card { animation: none !important; transition: none; }
+    .card-bolge .walker { transform: translateX(112px); }
+    .card-bolge .zone-hot, .card-bolge .tag-hot, .card-mesafe .near, .card-kkd .box-bad, .card-kkd .tag-bad, .crowd, .c6, .zone-hot-late, .card-hiz .tag-hot { opacity: 1; }
+    .card-mesafe .far, .card-kkd .hat, .card-kkd .box-ok, .card-kkd .tag-ok, .c4, .c5 { opacity: 0; }
+    .card-mesafe .lift { transform: translateX(58px); }
+    .lift-fast { transform: translateX(80px); }
+  }
+</style>

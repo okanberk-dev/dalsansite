@@ -1,0 +1,159 @@
+---
+// ServicesShowcase: yapışkan liste + glifi değişen LED cihaz (ana sayfa ve iç sayfalar).
+// Başlık ve açıklama; altında solda dikey satır listesi (her satır 640 px: başlık, kısa metin, "İncele"),
+// en solda turuncu ilerleme noktaları, sağda yapışan gece kart içinde LED cihaz. Görünümün ortasından geçen
+// satır etkin olur: öbürleri solar, noktası uzar, cihazın glifi tarama çizgisiyle o satırınkine döner; imleç
+// etkin satırdayken glifin efekti oynar. ≤767 px: liste yerine etiketler; dokununca satır ve glif değişir.
+// Betik yoksa bütün satırlar görünür kalır, cihaz ilk glifi gösterir. Mantık: src/scripts/showcase.ts.
+// Referans bloğu: "#services" (body, steps, step, stage, rail, visual, led, tabs + nokta rayı), y≈12760-15263.
+import LedDevice from '@/components/led/LedDevice.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Button from '@/components/Button.astro';
+
+export interface ShowcaseItem {
+  title: string;
+  /** Kısa açıklama: üç dört satır, tam cümle. */
+  body: string;
+  href: string;
+  /** LED cihazın bu satırda gösterdiği glif (adlar DESIGN §5). */
+  glyph: string;
+}
+
+interface Props {
+  title: string;
+  /** Başlığın sönük ikinci satırı. */
+  muted?: string;
+  lead?: string;
+  items: ShowcaseItem[];
+  /** Satır bağlantısının etiketi. */
+  cta?: string;
+  /** Dock menünün mini ekranında bu bölümdeyken görünecek simge. */
+  glyph?: string;
+  id?: string;
+  class?: string;
+}
+
+const { title, muted, lead, items, cta = 'İncele', glyph = 'bars', id, class: cls } = Astro.props;
+---
+<section id={id} class:list={['section', cls]} data-dock-glyph={glyph}>
+  <div class="container">
+    <SectionHead title={title} muted={muted} lead={lead} />
+    <div class="body" data-showcase>
+      <ol class="steps">
+        {items.map((item, i) => (
+          <li class="step" data-showcase-step data-glyph={item.glyph} data-label={item.title} data-on={i === 0 ? '' : undefined}>
+            <div>
+              <h3>{item.title}</h3>
+              <p class="description">{item.body}</p>
+            </div>
+            <Button variant="link" size="s" href={item.href} aria-label={`${cta}: ${item.title}`}>{cta}</Button>
+          </li>
+        ))}
+      </ol>
+      <div class="stage">
+        <div class="tabs">
+          <ul>
+            {items.map((item, i) => (
+              <li>
+                <button type="button" class="tab focus-ring" data-showcase-tab aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <span class="chip"><i class="lamp" aria-hidden="true"></i>{item.title}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rail">
+          <ol>
+            {items.map((item, i) => (
+              <li>
+                <button type="button" class="dot focus-ring" data-showcase-dot aria-label={item.title} title={item.title}
+                  aria-current={i === 0 ? 'step' : undefined}></button>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="visual">
+          <LedDevice glyph={items[0]?.glyph} label={items[0]?.title} />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '@/scripts/showcase';
+</script>
+
+<style>
+  .body { display: grid; grid-template-columns: 24px minmax(0, 4fr) minmax(0, 6fr); column-gap: var(--space-48); }
+  .steps { grid-area: 1 / 2; margin: 0; padding: 0; list-style: none; }
+  .step { display: flex; flex-direction: column; justify-content: center; min-height: 640px; }
+  .step h3 { margin-bottom: var(--space-16); }
+  .step :global(.btn) { align-self: flex-start; }
+  .description { max-width: 400px; margin-bottom: var(--space-24); }
+  /* Sahne listeyle aynı ızgara satırını paylaşır ve üstüne biner; tıklamayı yalnız rayı ve kartı alır. */
+  .stage {
+    position: sticky; top: var(--space-128); grid-area: 1 / 1 / auto / -1; align-self: start;
+    display: grid; grid-template-columns: subgrid; pointer-events: none;
+  }
+  .rail { grid-column: 1; align-self: center; pointer-events: auto; }
+  .rail ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .visual {
+    grid-column: 3; display: flex; justify-content: center; align-items: center; overflow: hidden; pointer-events: auto;
+    width: 100%; max-width: var(--max-width-narrow); margin-inline: auto;
+    padding: var(--space-48) var(--space-48) var(--space-128);
+    border-radius: var(--radius-l); background: var(--background-stage);
+  }
+  .tabs { display: none; pointer-events: auto; }
+  .tabs ul { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+
+  /* Nokta rayı: geçilen satır yarı sönük, etkin satırın noktası uzar. */
+  .dot {
+    --focus-ring-offset: 0px;
+    display: grid; place-items: center; width: 24px; padding: 2px 0; border: 0; border-radius: var(--radius-pill);
+    background: none; cursor: pointer;
+  }
+  .dot::before {
+    content: ''; width: 8px; height: 8px; border-radius: var(--radius-pill); background-color: var(--background-accent);
+    opacity: 0.16; transition: height var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+  }
+  .dot[data-done]::before { opacity: 0.4; }
+  .dot:hover::before { opacity: 0.6; }
+  .dot[aria-current]::before { height: 18px; opacity: 1; }
+
+  /* Etiketler (dar ekran). */
+  .tab { --focus-ring-offset: 2px; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
+  .chip {
+    display: flex; align-items: center; gap: var(--space-12); padding: 8px var(--space-12);
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); background-color: var(--background-default);
+    color: var(--text-body); font-size: var(--font-size-body); line-height: 1.6;
+  }
+  .tab[aria-pressed='true'] .chip { border-color: var(--border-accent); color: var(--text-title); }
+  .lamp {
+    display: block; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill);
+    background-color: var(--background-dot-glow);
+    transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  }
+  .tab[aria-pressed='true'] .lamp {
+    background-color: var(--background-accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--background-accent) 64%, transparent);
+  }
+
+  /* Betik varken etkin olmayan satırlar solar. */
+  :global(.js) .step { opacity: 0.24; transition: opacity var(--duration-slow) var(--ease-out); }
+  :global(.js) .step[data-on] { opacity: 1; }
+
+  @media (max-width: 767px) {
+    .body { grid-template-columns: minmax(0, 1fr); }
+    .stage { position: static; grid-column: 1; display: block; }
+    .rail { display: none; }
+    .steps { grid-area: 2 / 1; }
+    .step { min-height: 0; padding-top: var(--space-24); }
+    :global(.js) .tabs { display: block; margin-bottom: var(--space-24); }
+    :global(.js) .step { opacity: 1; }
+    :global(.js) .step:not([data-on]) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .step, .dot::before, .lamp { transition: none; }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+// Veri kaydındaki `thumb` alanını doğru küçük ekran bileşenine çevirir (kutucuk, grafik, gösterge, eğik kart).
+// <CaseCard> ya da <Thumb> içinde kullanılır: <CaseCard …><CaseVisual thumb={item.thumb} /></CaseCard>
+import type { CaseThumb } from '@/data/cases';
+import StatTiles from './StatTiles.astro';
+import GraphCard from './GraphCard.astro';
+import GaugeCard from './GaugeCard.astro';
+import TiltCard from './TiltCard.astro';
+
+interface Props {
+  thumb: CaseThumb;
+}
+const { thumb } = Astro.props;
+---
+
+{thumb.kind === 'tiles' && <StatTiles layout={thumb.layout} label={thumb.label} rows={thumb.rows} stats={thumb.stats} />}
+{
+  (thumb.kind === 'line' || thumb.kind === 'bars') && (
+    <GraphCard kind={thumb.kind} values={thumb.values} label={thumb.label} sample={thumb.sample} highlightFrom={thumb.highlightFrom} pin={thumb.pin} tip={thumb.tip} ticks={thumb.ticks} />
+  )
+}
+{thumb.kind === 'gauge' && <GaugeCard value={thumb.value} figure={thumb.figure} ends={thumb.ends} label={thumb.label} sample={thumb.sample} tip={thumb.tip} />}
+{
+  thumb.kind === 'tilt' && (
+    <TiltCard variant={thumb.variant} icon={thumb.icon} label={thumb.label} value={thumb.value} title={thumb.title} note={thumb.note} foot={thumb.foot} second={thumb.second} />
+  )
+}

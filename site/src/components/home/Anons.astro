@@ -1,0 +1,151 @@
+---
+// Ana sayfa "Sesli uyarı" bölümü (#anons, açık zemin). Solda rozet, başlık, kısa metin, üç madde ve örnek panoya
+// bağlantı; sağda gece panelde örnek bir anons akışı: çalan satırın yanında ses dalgası, altta bölüm hoparlörleri.
+// Mesajlar ve bölümler örnek panodaki hazır anonslarla aynıdır (Müdahale ekranı); saatler örnektir.
+import Button from '@/components/Button.astro';
+import LedArrow from '@/components/LedArrow.astro';
+import Icon from '@/components/Icon.astro';
+
+const T = {
+  badge: 'Anında',
+  title: 'Uyarı sahada duyulur',
+  lead: 'Kural bozulduğu an fabrika ekranında bant çıkar, Türkçe anons okunur. Ses bilgisayarın hoparlöründen, Bluetooth ya da IP hoparlörden çıkar; anons yalnız ilgili bölümde çalabilir.',
+  points: [
+    'Uyarı, olay kaydedilmeden önce çalar',
+    'Kritik uyarı olay bitene ya da kabul edilene kadar ekranda kalır',
+    'Panodan hazır anons ve hoparlör denemesi; her müdahale kayda geçer',
+  ],
+  cta: 'Örnek panoda deneyin',
+  href: '/demo#mudahale',
+  panel: 'Anons akışı',
+  meta: 'örnek',
+};
+const LINES = [
+  { time: '14:10', zone: 'Üretim', text: 'Lütfen baret takınız', why: 'Baret yok · Üretim Hattı 1', live: true },
+  { time: '14:03', zone: 'Depo', text: 'Forklift alanına yaya girişi yasaktır', why: 'Yasak bölge · Forklift Koridoru' },
+  { time: '13:46', zone: 'Üretim', text: 'Lütfen reflektif yelek giyiniz', why: 'Yelek yok · Üretim Hattı 2' },
+];
+const ZONES = ['Tüm fabrika', 'Üretim', 'Depo', 'Sevkiyat'];
+---
+<section id="anons" class="section anons" data-dock-glyph="screen" aria-labelledby="anons-baslik">
+  <div class="container cols">
+    <div class="copy">
+      <span class="badge"><span class="badge-dot" aria-hidden="true"></span>{T.badge}</span>
+      <div class="head">
+        <h2 id="anons-baslik" class="text-h2">{T.title}</h2>
+        <p class="text-body-l lead">{T.lead}</p>
+      </div>
+      <ul class="points">
+        {T.points.map((t) => <li><LedArrow shape="check" still />{t}</li>)}
+      </ul>
+      <Button href={T.href}>{T.cta}</Button>
+    </div>
+
+    <div class="panel theme-dark" aria-hidden="true">
+      <p class="panel-bar">
+        <span class="panel-icon"><Icon name="megaphone" size={16} class="icon-xs" /></span>
+        <span class="panel-name">{T.panel}</span>
+        <span class="panel-meta">{T.meta}</span>
+      </p>
+      <ol class="lines">
+        {LINES.map((l) => (
+          <li class:list={['line', l.live && 'is-live']}>
+            <span class="time">{l.time}</span>
+            <div class="body">
+              <p class="say">“{l.text}”</p>
+              <p class="why">{l.why}</p>
+            </div>
+            <span class="zone">
+              {l.live ? (
+                <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
+              ) : (
+                <Icon name="volume-2" size={14} class="icon-xs" />
+              )}
+              {l.zone}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="zones">
+        {ZONES.map((z, i) => (
+          <span class:list={['spk', i === 1 && 'is-on']}><Icon name="speaker" size={14} class="icon-xs" />{z}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; gap: var(--space-64) var(--space-24); }
+  .copy { --led-on: var(--text-link); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-40); min-width: 0; }
+  .head { display: flex; flex-direction: column; gap: var(--space-16); max-width: var(--max-width-narrow); }
+  .head h2, .lead { margin: 0; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px;
+    border: 1px solid var(--border-accent); border-radius: var(--radius-pill); color: var(--text-link);
+    font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.4;
+  }
+  .badge-dot { width: 8px; height: 8px; border-radius: 2px; background-color: var(--text-link); box-shadow: 0 0 10px var(--text-link); }
+  .points { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+  .points li { display: flex; align-items: flex-start; gap: var(--space-12); color: var(--text-title); line-height: 1.4; }
+  .points :global(.led-arrow) { flex: none; margin-top: 3px; }
+
+  .panel {
+    overflow: hidden; border: 1px solid var(--border-panel); border-radius: var(--radius-l);
+    background-color: var(--background-panel); color: var(--text-panel); box-shadow: var(--shadow-panel-soft);
+  }
+  .panel-bar {
+    display: flex; align-items: center; gap: var(--space-12); margin: 0; padding: var(--space-16) var(--space-24);
+    border-bottom: 1px solid var(--border-panel); color: var(--text-title); font-size: var(--font-size-body-s);
+  }
+  .panel-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-pill);
+    background-color: var(--background-accent); color: var(--text-on-accent);
+  }
+  .panel-name { font-weight: 500; }
+  .panel-meta { margin-left: auto; color: var(--text-panel-muted); font-family: var(--font-mono); font-size: 0.75rem; }
+  .lines { display: flex; flex-direction: column; margin: 0; padding: 8px var(--space-12); list-style: none; }
+  .line {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-16);
+    padding: var(--space-16) var(--space-12); border-radius: var(--radius-m);
+  }
+  .line + .line { border-top: 1px solid var(--border-panel); }
+  .is-live {
+    background-color: color-mix(in srgb, var(--background-accent) 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--background-accent) 36%, transparent);
+  }
+  .is-live + .line { border-top-color: transparent; }
+  .time { color: var(--text-panel-muted); font-family: var(--font-mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .say { margin: 0; color: var(--text-title); font-size: var(--font-size-body-s); font-weight: 500; line-height: 1.35; }
+  .why { margin: 2px 0 0; color: var(--text-panel-muted); font-size: 0.75rem; line-height: 1.4; }
+  .zone {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--border-panel);
+    border-radius: var(--radius-pill); color: var(--text-panel); font-size: 0.75rem; white-space: nowrap;
+  }
+  .is-live .zone { border-color: color-mix(in srgb, var(--background-accent) 60%, transparent); color: var(--text-title); }
+  /* Çalan satırın ses dalgası: beş çubuk, sırayla. */
+  .wave { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+  .wave i { display: block; width: 2px; height: 100%; border-radius: 2px; background-color: var(--background-accent); transform-origin: center; animation: wave 1.1s var(--ease-out) infinite; }
+  .wave i:nth-child(2) { animation-delay: -0.9s; }
+  .wave i:nth-child(3) { animation-delay: -0.6s; }
+  .wave i:nth-child(4) { animation-delay: -0.3s; }
+  .wave i:nth-child(5) { animation-delay: -0.75s; }
+  @keyframes wave { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+  .zones { display: flex; flex-wrap: wrap; gap: 8px; padding: var(--space-16) var(--space-24) var(--space-24); border-top: 1px solid var(--border-panel); }
+  .spk {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill);
+    background-color: var(--background-panel-highlight); color: var(--text-panel-muted); font-size: 0.75rem;
+  }
+  .spk.is-on { background-color: var(--background-accent); color: var(--text-on-accent); }
+
+  @media (max-width: 991px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 479px) {
+    .line { grid-template-columns: minmax(0, 1fr) auto; }
+    .time { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wave i { animation: none; transform: scaleY(0.7); }
+  }
+</style>

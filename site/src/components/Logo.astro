@@ -1,0 +1,57 @@
+---
+// NextGen Detector logosu: public/logo-kucuk.svg'deki N işaretinin LED nokta karşılığı (+ isteğe bağlı ad).
+// 36×36 görünüm kutusu; noktalar sırayla "dökülerek" yanar, üzerine gelince yeniden yanar. Desenin açıklaması:
+// src/data/mark.ts.
+import { MARK_DOTS, MARK_DOTS_PLAIN, MARK_RADIUS, MARK_DIM } from '@/data/mark';
+import { SITE } from '@/config/site';
+
+interface Props {
+  /** s: 20 px (telefonda 16), m: 24 px, l: 128 px, hero: 200/160/56 px (--mark-size ile değişir). */
+  size?: 's' | 'm' | 'l' | 'hero';
+  /** İşaretin yanında "NextGen Detector" yazsın mı. */
+  name?: boolean;
+  /** İşaret sıvı cam bir karonun içinde dursun (üst çubuk). */
+  glass?: boolean;
+  /** Bağlantı olarak çizilecekse adres (genelde "/"). */
+  href?: string;
+  class?: string;
+}
+const { size = 'm', name = false, glass = false, href, class: cls = '' } = Astro.props;
+const Tag = href ? 'a' : 'span';
+// Sönük ve küçük noktalar (saklı T ve G) yalnız büyük boyutlarda çizilir; küçükte işaret yalın A'dır.
+const dots = size === 'l' || size === 'hero' ? MARK_DOTS : MARK_DOTS_PLAIN;
+---
+<Tag class:list={['logo', cls]} href={href} aria-label={href ? SITE.name : undefined}>
+  <span class:list={[glass && 'tile liquid']}>
+    <svg class:list={['mark', `mark-${size}`]} viewBox="0 0 36 36" aria-hidden="true">
+      {dots.map((d) => (
+        <circle cx={d.x} cy={d.y} r={MARK_RADIUS * d.scale} class:list={['led', d.accent && 'accent']} fill-opacity={d.dim ? MARK_DIM : undefined} style={`--delay:${d.order}s`} />
+      ))}
+    </svg>
+  </span>
+  {name && <span class="name">{SITE.name}</span>}
+</Tag>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: var(--space-12); color: var(--text-title); }
+  .logo > span:first-child { display: contents; }
+  .logo > .tile {
+    position: relative; display: inline-flex; flex: none; padding: 8px; border-radius: 13px;
+    --shadow-dock: 0 6px 18px color-mix(in srgb, var(--color-black) 14%, transparent);
+  }
+  .mark { display: block; flex: none; fill: currentColor; overflow: visible; }
+  .mark-s { width: 20px; height: 20px; }
+  .mark-m { width: 24px; height: 24px; }
+  .mark-l { width: 128px; height: 128px; }
+  .mark-hero { width: var(--mark-size, 200px); height: var(--mark-size, 200px); }
+  .accent { fill: var(--text-link); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--text-link) 60%, transparent)); }
+  .name { font-weight: 500; white-space: nowrap; }
+  @media (max-width: 991px) { .mark-hero { --mark-size: 160px; } }
+  @media (max-width: 479px) { .mark-s { width: 16px; height: 16px; } .mark-hero { --mark-size: 56px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .led { animation: pour var(--duration-base) var(--delay) backwards; }
+    .logo:hover .led { animation-name: pour-again; }
+  }
+  @keyframes pour { 0% { opacity: 0; } 30% { opacity: 1; } 50% { opacity: 0.64; } to { opacity: 1; } }
+  @keyframes pour-again { 0% { opacity: 0; } 30% { opacity: 1; } 50% { opacity: 0.64; } to { opacity: 1; } }
+</style>

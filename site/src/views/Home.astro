@@ -1,0 +1,93 @@
+---
+// Ana sayfa. Blok sırası: gece açılış sahnesi (işaret + başlık; kaydırınca koridor) → Kurulum (açık, dört adım) →
+// gece kutu (Proof + Partners: hız sayacı ve tanıdığı şeyler) → Nasıl çalışır (vitrin) → Kurallar (canlı sahneler)
+// → Sesli uyarı → Pano turu (gerçek ekranlar) → İzleme ekranı (3B model) → Alanlar (kart duvarı) → Veri nerede
+// kalır → gece kutu (İSG ilkeleri) → Karşılaştırma (30 sn / 90 sn) → gece kapanış.
+// Açık ↔ gece geçişlerinde DarkEdge durur; gece kutular üst kenar + .theme-dark + alt kenar sarmalayıcısıyla kurulur.
+// Menü ve alt bilgi bağlantıları (src/config/site.ts) buradaki çapalara gider: kurulum, tanir, ne-yapar, kurallar,
+// anons, ekranlar, izleme-ekrani, alanlar, veri, ilkeler.
+// Sayfa arama motorlarına kapalıdır (Base: noindex); yapılandırılmış veri yoktur.
+import Base from '@/layouts/Base.astro';
+import DarkEdge from '@/components/DarkEdge.astro';
+import Closing from '@/components/Closing.astro';
+import ServicesShowcase from '@/components/ServicesShowcase.astro';
+import Hero from '@/components/home/Hero.astro';
+import Journey from '@/components/home/Journey.astro';
+import Proof from '@/components/home/Proof.astro';
+import Partners from '@/components/home/Partners.astro';
+import Rules from '@/components/home/Rules.astro';
+import Anons from '@/components/home/Anons.astro';
+import Screens from '@/components/home/Screens.astro';
+import KioskSection from '@/components/home/KioskSection.astro';
+import Cases from '@/components/home/Cases.astro';
+import DataFlow from '@/components/home/DataFlow.astro';
+import Principles from '@/components/home/Principles.astro';
+import Compare from '@/components/home/Compare.astro';
+import { SHOWCASE, SHOWCASE_HEAD } from '@/data/showcase';
+
+const T = {
+  title: 'NextGen Detector · DALSAN İSG',
+  description: 'Fabrikanın mevcut kameralarıyla iş güvenliği: kural bozulunca sahada sesli uyarı, kanıtıyla olay kaydı ve uzaktan izleme panosu.',
+};
+---
+<Base rawTitle title={T.title} description={T.description} headerTone="dark">
+
+  <!-- 1. Açılış: gece sahne, işaret + başlık -->
+  <Hero />
+
+  <!-- 2. Kurulum: kameralardan panoya dört adım (açık) -->
+  <Journey id="kurulum" />
+
+  <!-- 3-4. Gece kutu: hız sayacı + tanıdığı şeyler -->
+  <div data-dark-section>
+    <DarkEdge side="top" />
+    <div class="theme-dark">
+      <Proof />
+      <Partners id="tanir" />
+    </div>
+    <DarkEdge side="bottom" />
+  </div>
+
+  <!-- 5. Nasıl çalışır: kameradan karara, karardan uyarıya (açık) -->
+  <ServicesShowcase
+    id="ne-yapar"
+    title={SHOWCASE_HEAD.title}
+    muted={SHOWCASE_HEAD.muted}
+    lead={SHOWCASE_HEAD.lead}
+    items={SHOWCASE}
+    glyph="nextgen"
+  />
+
+  <!-- 6. Kurallar: beş kural ve bir ilke, canlı sahnelerle -->
+  <Rules />
+
+  <!-- 7. Sesli uyarı: anons akışı -->
+  <Anons />
+
+  <!-- 8. Pano turu: gerçek ekranlar, örnek fabrika -->
+  <Screens />
+
+  <!-- 9. İzleme ekranı: 3B saha ekranı -->
+  <KioskSection />
+
+  <!-- 10. Alanlar: kart duvarı -->
+  <Cases />
+
+  <!-- 11. Veri nerede kalır -->
+  <DataFlow />
+
+  <!-- 12. Gece kutu: İSG ilkeleri -->
+  <div data-dark-section>
+    <DarkEdge side="top" />
+    <div class="theme-dark">
+      <Principles id="ilkeler" />
+    </div>
+    <DarkEdge side="bottom" />
+  </div>
+
+  <!-- 13. Karşılaştırma: 30 sn ve 90 sn -->
+  <Compare />
+
+  <!-- 14. Kapanış -->
+  <Closing variant="home" />
+</Base>

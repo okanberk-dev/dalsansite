@@ -1,0 +1,248 @@
+---
+// DeviceTour: tıklanabilir ürün turu. Gerçek ekranlar bilgisayar ve telefon çerçevesinde durur; ekrandaki turuncu
+// noktalar (ve panonun kendi menüsü) tıklanabilir: Kameraları gör'e dokununca kameralar, İncelemeye başla'ya dokununca
+// inceleme açılır. Altta ekran listesi (doğrudan geçiş), seçili ekranın açıklaması, örnek panoya bağlantı ve "Büyüt".
+// Görünüm (data-view): 'pano' (bilgisayarda pano + yanında telefon) ve 'telefon' (yalnız telefon; dar ekranda sekme
+// olarak). Geniş ekranda telefon bilgisayarın yanında durur, ayrı sekmesi gizlenir.
+// Veri: src/data/tour.ts (adımlar ve noktalar), src/data/screens.ts (görseller), ekranlar.json (düğmelerin yeri).
+// Betik yoksa ilk ekranlar görünür; davranış src/scripts/tour.ts'te.
+import { Picture, getImage } from 'astro:assets';
+import SectionHead from '@/components/SectionHead.astro';
+import LedArrow from '@/components/LedArrow.astro';
+import type { ShotId } from '@/data/screens';
+import type { TourDevice } from '@/data/tour';
+import { SHOTS } from '@/data/screens';
+import { TOUR } from '@/data/tour';
+import meta from '@/assets/dalsan/ekranlar.json';
+
+interface Props {
+  id?: string;
+  devices?: TourDevice['key'][];
+  title: string;
+  muted?: string;
+  lead?: string;
+  class?: string;
+}
+const { id = 'tur', devices = ['pano', 'telefon'], title, muted, lead, class: cls } = Astro.props;
+const T = { group: 'Ekran grubu', more: 'Örnek panoda açın', zoom: 'Büyüt', hint: 'Ekrandaki turuncu noktalara dokunun; panonun kendi menüsü de çalışır.', big: 'Ekranın büyük hâli', close: 'Kapat' };
+const list = TOUR.filter((d) => devices.includes(d.key));
+const hasPhoneWithPos = devices.includes('pano') && devices.includes('telefon');
+const boxes = meta as Record<string, { w: number; h: number; boxes: Record<string, number[]> }>;
+const pct = (v: number, total: number) => +((v / total) * 100).toFixed(3);
+// ekranlar.json anahtarı görselin dosya adıdır (ör. odeme-kapandi → v-odeme-2.webp).
+const metaKey = (shot: ShotId) => SHOTS[shot].src.src.split('/').pop()!.split(/[.?]/)[0];
+const spotStyle = (shot: ShotId, box: string) => {
+  const m = boxes[metaKey(shot)];
+  const b = m?.boxes[box];
+  if (!b) return undefined;
+  return `--x:${pct(b[0], m.w)}%;--y:${pct(b[1], m.h)}%;--w:${pct(b[2], m.w)}%;--h:${pct(b[3], m.h)}%`;
+};
+// Büyütme penceresi için tek, büyük dosya (adım başına).
+const fullOf = async (shot: ShotId) => (await getImage({ src: SHOTS[shot].src, width: SHOTS[shot].device === 'phone' ? 900 : 2200, format: 'webp' })).src;
+const devs = await Promise.all(list.map(async (d) => ({ ...d, steps: await Promise.all(d.steps.map(async (s) => ({ ...s, full: await fullOf(s.id) }))) })));
+const pcSizes = hasPhoneWithPos ? '(max-width: 991px) 92vw, 880px' : '(max-width: 991px) 92vw, 1040px';
+const phoneSizes = '(max-width: 991px) 64vw, 230px';
+const uid = (key: string) => `${id}-${key}`;
+---
+<section id={id} class:list={['section', 'tour', cls]} data-tour data-view={list[0].key} data-dock-glyph="screen">
+  <div class="container">
+    <div class="tour-head">
+      <SectionHead title={title} muted={muted} lead={lead} />
+      <div class:list={['tabs', list.length === 1 && 'tabs-single']} role="tablist" aria-label={T.group}>
+        {list.map((d, i) => (
+          <button
+            type="button" role="tab" class:list={['tab', d.key === 'telefon' && hasPhoneWithPos && 'tab-telefon']}
+            id={uid(`tab-${d.key}`)} aria-controls={uid(`dev-${d.key}`)} aria-selected={i === 0 ? 'true' : 'false'} data-tab={d.key}
+          >{d.tab}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class:list={['stage', hasPhoneWithPos && 'stage-duo']}>
+      {devs.map((d) => (
+        <div class:list={['dev', `dev-${d.frame}`, `dev-${d.key}`]} id={uid(`dev-${d.key}`)} role="tabpanel" aria-labelledby={uid(`tab-${d.key}`)} data-dev={d.key}>
+          <div class="frame">
+            <div class="screen">
+              {d.steps.map((st, i) => (
+                <div
+                  class="scr" data-step={st.id} data-active={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}
+                  data-name={st.name} data-title={st.title} data-body={st.body} data-href={st.href} data-full={st.full} data-parent={st.parent}
+                >
+                  <Picture
+                    src={SHOTS[st.id].src} alt={SHOTS[st.id].alt}
+                    widths={d.frame === 'phone' ? [240, 360, 480, 720] : [640, 960, 1280, 1760, 2200]}
+                    sizes={d.frame === 'phone' ? phoneSizes : pcSizes}
+                    formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" decoding="async" class="scr-img"
+                  />
+                  {st.spots.map((sp) => {
+                    const style = spotStyle(st.id, sp.box);
+                    return style && (
+                      <button
+                        type="button" class:list={['spot', sp.primary && 'spot-primary']} style={style} data-to={sp.to}
+                        aria-label={`${sp.label} (${SHOTS[sp.to].label})`} tabindex={i === 0 ? undefined : '-1'}
+                      >
+                        {sp.primary && <span class="spot-dot" aria-hidden="true"></span>}
+                        <span class="spot-tip" aria-hidden="true">{sp.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+          {d.frame === 'pc' && <div class="stand" aria-hidden="true"><span></span></div>}
+        </div>
+      ))}
+    </div>
+
+    <div class="info">
+      <div class="caption" aria-live="polite">
+        <p class="cap-no"><span data-cap-dev>{devs[0].tab}</span> · <span data-cap-name>{devs[0].steps[0].name}</span></p>
+        <h3 class="cap-title" data-cap-title>{devs[0].steps[0].title}</h3>
+        <p class="cap-body" data-cap-body>{devs[0].steps[0].body}</p>
+        <div class="cap-actions">
+          <a class="cap-link focus-ring" href={devs[0].steps[0].href ?? '#'} data-cap-href>{T.more} <LedArrow /></a>
+          <button type="button" class="zoom focus-ring" data-zoom>{T.zoom}</button>
+        </div>
+      </div>
+      <div class="lists">
+        {devs.map((d) => (
+          <div class:list={['list', `list-${d.key}`]} data-list={d.key}>
+            <p class="list-label">{d.tab}</p>
+            <div class="chips">
+              {d.steps.filter((st) => !st.parent).map((st, i) => <button type="button" class="chip" data-go={st.id} aria-pressed={i === 0 ? 'true' : 'false'}>{st.name}</button>)}
+            </div>
+          </div>
+        ))}
+        <p class="hint"><span class="hint-dot" aria-hidden="true"></span>{T.hint}</p>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="zoom-dialog" data-zoom-dialog aria-label={T.big}>
+    <form method="dialog" class="zoom-bar"><span data-zoom-title></span><button class="zoom-close focus-ring">{T.close}</button></form>
+    <img data-zoom-img alt="" width="2200" height="1375" />
+  </dialog>
+</section>
+
+<script>
+  import '@/scripts/tour';
+</script>
+
+<style>
+  .tour-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-24) var(--space-48); }
+  .tour-head :global(.head) { margin-bottom: var(--space-48); }
+  .tabs { display: inline-flex; flex: none; gap: 4px; margin-bottom: var(--space-48); padding: 4px; border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); background-color: var(--background-raised); }
+  .tab { padding: 8px 16px; border: 0; border-radius: var(--radius-pill); color: var(--text-body); background: none; font: inherit; font-size: var(--font-size-body-s); font-weight: 500; cursor: pointer; white-space: nowrap; transition: color var(--duration-fast, 0.2s), background-color var(--duration-fast, 0.2s); }
+  .tab:hover { color: var(--text-title); }
+  .tab[aria-selected='true'] { color: var(--color-white); background-color: var(--color-ink); }
+  .tab:focus-visible { outline: 2px solid var(--border-accent); outline-offset: 2px; }
+  .tabs-single { display: none; }
+
+  /* Sahne: nokta ızgaralı açık panel; içinde cihazlar. */
+  .stage {
+    position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: center; gap: var(--space-40);
+    padding: var(--space-48) var(--space-48) var(--space-40); border: 1px solid var(--border-neutral); border-radius: var(--radius-xl);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(55% 60% at 100% 0%, color-mix(in srgb, var(--color-orange) 13%, transparent), transparent 70%),
+      radial-gradient(circle, color-mix(in srgb, var(--color-ink) 12%, transparent) 0.75px, transparent 1px);
+    background-size: auto, var(--dot-pitch, 8px) var(--dot-pitch, 8px);
+  }
+  .dev { display: none; flex-direction: column; align-items: center; min-width: 0; }
+  .tour[data-view='pano'] .dev-pano, .tour[data-view='telefon'] .dev-telefon { display: flex; }
+  .dev-pc { flex: 1; max-width: 1040px; }
+  .dev-phone { flex: none; width: 236px; }
+
+  /* Bilgisayar: koyu çerçeve, alt pervaz, ayak. */
+  .dev-pc .frame { width: 100%; padding: 10px 10px 22px; border-radius: 20px; background-color: var(--color-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-white) 10%, transparent), var(--shadow-panel); }
+  .dev-pc .screen { aspect-ratio: 16 / 10; border-radius: 8px; }
+  .stand { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .stand::before { content: ""; width: 14%; height: 34px; background: linear-gradient(180deg, #2a2f31, #3b4043); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
+  .stand span { width: 30%; height: 10px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #3b4043, #1d2123); box-shadow: 0 14px 24px -10px color-mix(in srgb, var(--color-black) 40%, transparent); }
+
+  /* Telefon: koyu gövde, ince çerçeve. */
+  .dev-phone .frame { width: 100%; padding: 8px; border-radius: 40px; background-color: var(--color-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-white) 12%, transparent), var(--shadow-panel); }
+  .dev-phone .screen { aspect-ratio: 390 / 844; border-radius: 32px; }
+
+  .screen { position: relative; overflow: hidden; background-color: var(--color-white); }
+  .scr { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.35s var(--ease-out), visibility 0s linear 0.35s; }
+  .scr[data-active] { opacity: 1; visibility: visible; transition: opacity 0.35s var(--ease-out), visibility 0s; }
+  .scr :global(picture), .scr :global(.scr-img) { display: block; width: 100%; height: 100%; }
+  .scr :global(.scr-img) { object-fit: cover; object-position: top left; }
+
+  /* Tıklanabilir yer: düğmenin kendisi kadar; üzerine gelince turuncu çerçeve ve etiket. */
+  .spot {
+    position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 0; border: 0;
+    border-radius: 8px; background: none; cursor: pointer; outline: 2px solid transparent; outline-offset: 1px;
+    transition: outline-color 0.2s, background-color 0.2s;
+  }
+  .spot:hover, .spot:focus-visible { outline-color: var(--color-orange); background-color: color-mix(in srgb, var(--color-orange) 10%, transparent); }
+  .spot-dot { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; translate: -50% -50%; border: 3px solid var(--color-white); border-radius: 50%; background-color: var(--color-orange); box-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 30%, transparent); pointer-events: none; }
+  .spot-dot::after { content: ""; position: absolute; inset: -9px; border: 2px solid var(--color-orange); border-radius: 50%; opacity: 0; animation: spot-pulse 1.8s var(--ease-out) infinite; }
+  .spot-tip {
+    position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 2; translate: -50% 4px; padding: 5px 10px; border-radius: var(--radius-pill);
+    color: var(--color-white); background-color: var(--color-ink); font-size: 12px; font-weight: 500; line-height: 1.3; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, translate 0.2s;
+  }
+  .spot:hover .spot-tip, .spot:focus-visible .spot-tip { opacity: 1; translate: -50% 0; }
+  @keyframes spot-pulse { 0% { opacity: 0.9; scale: 0.6; } 100% { opacity: 0; scale: 1.5; } }
+
+  /* Alt bilgi: solda açıklama, sağda ekran listeleri. */
+  .info { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-24) var(--space-48); margin-top: var(--space-40); }
+  .cap-no { color: var(--text-link); font-family: var(--font-mono); font-size: var(--font-size-body-s); }
+  .cap-title { margin: var(--space-12) 0; font-size: var(--font-size-h4); }
+  .cap-body { max-width: 52ch; color: var(--text-body); text-wrap: pretty; }
+  .cap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-24); margin-top: var(--space-24); }
+  .cap-link { display: inline-flex; align-items: center; gap: var(--space-12); color: var(--text-title); font-weight: 500; text-decoration: none; --led-on: var(--text-link); }
+  .cap-link:hover { color: var(--text-link); }
+  .zoom { padding: 6px 14px; border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); color: var(--text-title); background-color: var(--background-raised); font: inherit; font-size: var(--font-size-body-s); cursor: pointer; }
+  .zoom:hover { border-color: var(--text-title); }
+  .lists { display: flex; flex-direction: column; gap: var(--space-16); }
+  .list { display: none; }
+  .tour[data-view='pano'] .list-pano, .tour[data-view='telefon'] .list-telefon { display: block; }
+  .list-label { margin-bottom: 8px; color: var(--text-body); font-size: var(--font-size-body-s); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 6px 12px; border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); color: var(--text-title); background-color: var(--background-raised); font: inherit; font-size: var(--font-size-body-s); cursor: pointer; transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
+  .chip:hover { border-color: var(--text-title); }
+  .chip[aria-pressed='true'] { border-color: var(--color-orange); color: var(--color-white); background-color: var(--color-orange); }
+  .chip:focus-visible { outline: 2px solid var(--border-accent); outline-offset: 2px; }
+  .hint { display: flex; align-items: center; gap: 10px; color: var(--text-body); font-size: var(--font-size-body-s); }
+  .hint-dot { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background-color: var(--color-orange); }
+
+  .zoom-dialog { width: min(96vw, 1680px); max-height: 94vh; padding: 0; overflow: auto; border: 0; border-radius: var(--radius-l); background-color: var(--color-ink); }
+  .zoom-dialog::backdrop { background-color: color-mix(in srgb, var(--color-black) 72%, transparent); }
+  .zoom-bar { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: 10px 16px; color: var(--color-paper); background-color: var(--color-ink); font-size: var(--font-size-body-s); }
+  .zoom-close { padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--color-white) 24%, transparent); border-radius: var(--radius-pill); color: var(--color-white); background: none; font: inherit; cursor: pointer; }
+  .zoom-dialog img { display: block; width: 100%; height: auto; }
+  .zoom-dialog.is-phone { width: min(92vw, 440px); }
+
+  /* Geniş ekranda telefon bilgisayarın yanında; ayrı sekmesi gizlenir. */
+  @media (min-width: 992px) {
+    .stage-duo .dev-pc { max-width: none; }
+    .tour[data-view='pano'] .stage-duo .dev-telefon { display: flex; }
+    .tour[data-view='pano'] .list-telefon { display: block; }
+    .tab-telefon { display: none; }
+  }
+  @media (max-width: 991px) {
+    .tour-head { flex-direction: column; align-items: flex-start; }
+    .tour-head :global(.head) { margin-bottom: var(--space-24); }
+    .tabs { margin-bottom: var(--space-24); }
+    .stage { padding: var(--space-24) var(--space-16) var(--space-24); }
+    .dev-phone { width: min(64vw, 280px); }
+    .info { grid-template-columns: minmax(0, 1fr); }
+    .spot-tip { display: none; }
+  }
+  @media (max-width: 767px) {
+    .tabs { width: 100%; overflow-x: auto; }
+    .tab { padding: 8px 12px; }
+    .dev-pc .frame { padding: 6px 6px 14px; border-radius: 12px; }
+    .dev-pc .screen { border-radius: 4px; }
+    .stand::before { height: 18px; }
+    .spot-dot { width: 12px; height: 12px; border-width: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spot-dot::after { animation: none; }
+    .scr, .scr[data-active] { transition: none; }
+  }
+</style>

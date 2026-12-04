@@ -1,0 +1,93 @@
+---
+// LED sahnesi: cihazı tezgâh ayağına oturtur. Cihaz ayağının üstünde imlece doğru hafifçe döner
+// (src/scripts/led/stage.ts: --led-turn, --led-nod); imleç uzaklaşınca düz durur. `reflect` açıkken cihazın
+// altına ayak (boyun + taban) ve tezgâha vuran turuncu ışık çizilir; bunlar yer kaplamaz, cihazın altına taşar.
+// Dokunmatikte dönme yok; 768 px altında ayak ve tezgâh ışığı yok.
+// Ek öznitelikler (data-led-device, data-glyph, id…) kök öğeye geçer.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  /** Cihazın altında ayak ve tezgâh ışığı. */
+  reflect?: boolean;
+  /** Dönme gücü: full tam açı, soft kısılmış (büyük sayaç cihazı). */
+  lean?: 'full' | 'soft';
+}
+
+const { reflect = false, lean = 'full', class: cls, ...rest } = Astro.props;
+---
+
+<div class:list={['led-stage', reflect && 'led-reflect', cls]} data-led-stage data-lean={lean} {...rest}>
+  <div class="led-tilt"><slot /></div>
+  {reflect && <div class="led-stand" aria-hidden="true"><i class="led-neck" /><i class="led-foot" /></div>}
+</div>
+
+<script>
+  import '@/scripts/led/stage';
+</script>
+
+<style>
+  .led-stage {
+    --led-turn: 0deg;
+    --led-nod: 0deg;
+    --led-depth: 960px;
+    --led-stand-high: color-mix(in srgb, var(--text-on-accent) 9%, var(--background-stage));
+    --led-stand-low: color-mix(in srgb, var(--text-on-accent) 3%, var(--background-stage));
+    --led-stand-line: color-mix(in srgb, var(--text-on-accent) 12%, transparent);
+    --led-counter-light: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--background-accent) 18%, transparent),
+      transparent
+    );
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+  }
+  /* Dönme ekseni cihazın alt kenarı: gövde ayağından kopmadan öne arkaya eğilir. */
+  .led-tilt {
+    transform: perspective(var(--led-depth)) rotateY(var(--led-turn)) rotateX(var(--led-nod));
+    transform-origin: 50% 100%;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+  .led-stand {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+  .led-neck {
+    width: 40px;
+    height: 10px;
+    background: linear-gradient(to right, var(--led-stand-low), var(--led-stand-high) 50%, var(--led-stand-low));
+  }
+  .led-foot {
+    width: clamp(88px, 44%, 168px);
+    height: 6px;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(var(--led-stand-high), var(--led-stand-low));
+    box-shadow: inset 0 1px 0 var(--led-stand-line);
+  }
+  .led-stand::after {
+    content: '';
+    width: 100%;
+    height: 48px;
+    margin-top: -8px;
+    background: var(--led-counter-light);
+    filter: blur(var(--blur-m));
+  }
+  @media (max-width: 767px) {
+    .led-stand {
+      display: none;
+    }
+  }
+  @media (hover: none) {
+    .led-tilt {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .led-tilt {
+      transition: none;
+    }
+  }
+</style>

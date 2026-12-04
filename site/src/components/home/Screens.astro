@@ -1,0 +1,13 @@
+---
+// Ana sayfa "ekranlar" bölümü (#ekranlar): tıklanabilir pano turu (shots/DeviceTour). Bilgisayarda pano ve yanında
+// telefon; ziyaretçi ekrandaki turuncu noktalara dokunarak kameraları açar, ihlali inceler, anons ekranına geçer.
+// Ekranlar örnek panodan alınmış gerçek ekranlardır; veriler örnek fabrikanındır.
+import DeviceTour from '@/components/shots/DeviceTour.astro';
+
+const T = {
+  title: 'Panoyu kendiniz gezin',
+  muted: 'Gerçek ekranlar, örnek fabrika',
+  lead: 'Ekrandaki turuncu noktalara dokunun: kameraları açın, bekleyen ihlali inceleyin, anons ekranına geçin. Görüntüler örnek panodan alındı; kameralar, olaylar ve sayılar örnek veridir.',
+};
+---
+<DeviceTour id="ekranlar" title={T.title} muted={T.muted} lead={T.lead} />

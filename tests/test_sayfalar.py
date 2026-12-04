@@ -157,7 +157,19 @@ def test_koyu_temada_her_renk_tanimli(ad):
     assert "color-scheme: dark" in css  # form öğeleri ve kaydırma çubuğu da koyu
 
 
-@pytest.mark.parametrize("sayfa", SAYFALAR, ids=lambda p: p.name)
+# Açık / koyu tema seçimi olan sayfalar (pano.css ya da stil.css bağlı). Tanıtım sayfaları
+# (index, 404) kendi sabit düzenleriyle çizilir: tema seçimi yoktur, theme-color sayfanın
+# tepesinin rengidir.
+TEMALI = [
+    s for s in SAYFALAR if re.search(r'href="/(pano|stil)\.css', s.read_text(encoding="utf-8"))
+]
+
+
+def test_tema_secimi_olan_sayfa_var():
+    assert any(s.name == "pano.html" for s in TEMALI)
+
+
+@pytest.mark.parametrize("sayfa", TEMALI, ids=lambda p: p.name)
 def test_tema_cizimden_once_yuklenir(sayfa):
     """Koyu temada beyaz yanıp sönme olmasın: tema.js <head>'de ve defer'siz
     çalışır; theme-color'dan sonra gelir, çünkü onu da günceller."""

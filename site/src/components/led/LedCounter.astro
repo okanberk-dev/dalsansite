@@ -1,0 +1,109 @@
+---
+// LED sayaç cihazı: 5 × 7 rakamlarla sayan ekran. Büyük rakam cihazı ("60+") ve yan yana duran iki küçük
+// sayaç ("119" sönük, "90" canlı) bununla kurulur. Sayma src/scripts/led/counter.ts; değişen rakamın
+// hücreleri bir an sıcak durur (matrix.ts).
+// Ekran okuyucu rakamı tuvalden okuyamaz: değer ve etiket görsel olarak gizli bir metinle de verilir.
+// JS yoksa ekranda son değer düz yazıyla görünür.
+import { FONT } from '@/scripts/led/constants';
+import LedMatrix from './LedMatrix.astro';
+import LedPanel from './LedPanel.astro';
+import LedStage from './LedStage.astro';
+
+interface Props {
+  /** Hedef değer (tam sayı). */
+  value: number;
+  /** Başlangıç değeri (varsayılan 0). */
+  from?: number;
+  /** Rakamın ardındaki işaret: "+", "%". */
+  suffix?: string;
+  /** Sayacın neyi saydığı. Ekran okuyucuya ve (caption açıksa) alt şeride yazılır; sonuna nokta konmaz. */
+  label: string;
+  /** on: turuncu rakam · muted: sönük beyaz rakam. */
+  tone?: 'on' | 'muted';
+  /** view: görününce sayar · scroll: kaydırma ilerlemesiyle sayar · manual: yalnız data-value ile sürülür. */
+  mode?: 'view' | 'scroll' | 'manual';
+  /** Her yazı tipi noktasının kaç LED olduğu: büyük cihaz 3, küçük sayaç 2. */
+  density?: number;
+  /** Sayma süresi, sn (varsayılan 1,8; `until` verilirse 3,6). */
+  duration?: number;
+  /** out: yavaşlayarak · linear: sabit hızla. */
+  ease?: 'out' | 'linear';
+  /** Ortak tavan: yan yana sayaçlar aynı hızda saysın diye saat bu değere kadar işler, ekran `value`da durur. */
+  until?: number;
+  /** on/off sabit ışık · auto: sayarken yanıp söner, bitince yanar ve cihaz canlı ışığını alır. */
+  status?: 'on' | 'off' | 'auto';
+  /** Etiketi alt şeride de yaz. */
+  caption?: boolean;
+  reflect?: boolean;
+  lean?: 'full' | 'soft';
+  class?: string;
+}
+
+const {
+  value, from = 0, suffix = '', label, tone = 'on', mode = 'view', density = 3, duration, ease, until,
+  status = tone === 'muted' ? 'off' : 'on', caption = true, reflect = true, lean = 'soft', class: cls,
+} = Astro.props;
+// Ortak tavan varsa ekran onun basamak sayısına göre açılır: yan yana sayaçlar aynı genişlikte durur.
+const digits = Math.max(...[from, value, until ?? 0].map((n) => String(Math.round(n)).length));
+const first = String(Math.round(from)).padStart(digits, ' ') + suffix;
+const final = `${value}${suffix}`;
+---
+
+<div
+  class:list={['led-counter', cls]}
+  data-led-counter
+  data-to={value}
+  data-from={from || undefined}
+  data-suffix={suffix || undefined}
+  data-mode={mode}
+  data-duration={duration}
+  data-ease={ease}
+  data-until={until}
+  data-status={status === 'auto' ? 'auto' : undefined}>
+  <LedStage reflect={reflect} lean={lean}>
+    <LedPanel label={caption ? label : false} status={status === 'auto' ? 'off' : status}>
+      <span class="led-face" style={`--rows:${FONT.height * density}`}>
+        <LedMatrix text={first} density={density} tone={tone} />
+        <noscript><span class="led-plain" data-tone={tone}>{final}</span></noscript>
+      </span>
+    </LedPanel>
+  </LedStage>
+  <span class="sr-only" data-led-spoken data-label={label}>{final} {label}</span>
+</div>
+
+<script>
+  import '@/scripts/led/counter';
+</script>
+
+<style>
+  .led-counter {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .led-face {
+    --step: var(--led-pitch, 6px);
+    position: relative;
+    display: block;
+  }
+  /* JS kapalıyken tuval boş kalır: son değer aynı yerde düz yazıyla durur. */
+  .led-plain {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: calc(var(--step) * var(--rows) * 0.9);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--background-accent);
+  }
+  .led-plain[data-tone='muted'] {
+    color: var(--text-panel-muted);
+  }
+  @media (max-width: 767px) {
+    .led-face {
+      --step: var(--led-pitch, 4px);
+    }
+  }
+</style>

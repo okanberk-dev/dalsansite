@@ -1,0 +1,33 @@
+---
+// SectionHead: bölüm başlığı kalıbı. Başlık + (isteğe bağlı) aynı ölçüde sönük ikinci satır + kısa açıklama.
+// En çok 800 px genişlik, başlıkla açıklama arası 16 px, altında 64 px boşluk (telefonda 40).
+// Başlık sonunda nokta yok (DESIGN §1 yazım kuralı). Referans bloğu: başlık kökü (root, title).
+interface Props {
+  title: string;
+  /** Başlığın sönük ikinci satırı (gövde renginde, yeni satırda). */
+  muted?: string;
+  /** Kısa açıklama (18 px gövde). */
+  lead?: string;
+  align?: 'left' | 'center';
+  /** Başlık etiketi; h1 sayfa başlığı ölçüsünü (56 px) alır. */
+  as?: 'h1' | 'h2';
+  class?: string;
+}
+const { title, muted, lead, align = 'left', as: Tag = 'h2', class: cls } = Astro.props;
+---
+<div class:list={['head', align === 'center' && 'center', cls]}>
+  <Tag class:list={['title', Tag === 'h1' && 'title-h1']}>
+    {title}{muted && <>{' '}<span class="soft">{muted}</span></>}
+  </Tag>
+  {lead && <p class="lead">{lead}</p>}
+  <slot />
+</div>
+
+<style>
+  .head { display: flex; flex-direction: column; width: 100%; max-width: var(--max-width-title); margin-bottom: var(--space-64); }
+  .center { align-items: center; margin-inline: auto; text-align: center; }
+  .title { margin-bottom: var(--space-16); text-wrap: balance; }
+  .title-h1 { margin-bottom: var(--space-24); }
+  .soft { display: block; color: var(--text-body); }
+  .lead { font-size: var(--font-size-body-l); line-height: 1.4; }
+</style>

@@ -1,0 +1,80 @@
+---
+// Closing: her sayfanın sonundaki gece kapanış (özgün, durağan düzen). Üstte DarkEdge, derin siyah bölüm, ortada
+// hero boyunda işaret (noktaları görünüme girince sırayla yanar), altında başlık ve düğme.
+//   variant="page" (iç sayfalar): işaret + başlık + düğme.
+//   variant="home" (ana sayfa): işaretle başlık arasına cümle öbekleri girer (Statement).
+// Düğme verilmezse başlığın altında Dock menünün oturacağı yuva durur ([data-dock-place]; Dock.astro / dock.ts).
+// Parçalar görünüme girerken sade bir belirmeyle gelir (.reveal, src/scripts/fx.ts).
+import Logo from '@/components/Logo.astro';
+import Statement from '@/components/Statement.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import DarkEdge from '@/components/DarkEdge.astro';
+import Button from '@/components/Button.astro';
+
+interface Props {
+  variant?: 'home' | 'page';
+  /** Cümle öbekleri (yalnız variant="home"). */
+  lines?: string[][];
+  title?: string;
+  cta?: { label: string; href: string };
+  id?: string;
+}
+
+const { variant = 'page', id, cta } = Astro.props;
+const home = variant === 'home';
+const T = {
+  lines: [
+    ['Kameralar zaten orada', 'eksik olan onları izleyen göz'],
+    ['Uyarı anında duyulur', 'kanıt panoda saklanır'],
+  ],
+  home: 'Fabrikanızı panodan izleyin',
+  page: 'NextGen Detector ile fabrikanızı izleyin',
+};
+const { lines = T.lines, title = home ? T.home : T.page } = Astro.props;
+---
+<div class="closing-root" data-dark-section>
+  <DarkEdge side="top" tone="stage" />
+  <div class="theme-dark deep">
+    <section id={id} class:list={['ending', home && 'ending-home']}>
+      <div class="stage">
+        <div class="sign reveal"><Logo size="hero" /></div>
+        {home && lines.length > 0 && <Statement lines={lines} size="h3" muted={lines.map((_, i) => i).slice(1)} class="lines" />}
+        <div class="copy reveal">
+          <SectionHead title={title} align="center" />
+          {cta ? (
+            <div class="actions">
+              <Button href={cta.href}>{cta.label}</Button>
+            </div>
+          ) : (
+            <div class="dock-place" data-dock-place aria-hidden="true"></div>
+          )}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .deep { background-color: var(--background-dark); }
+  .stage {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: var(--space-64); width: 100%; min-height: 100svh;
+    padding: var(--section-vertical) var(--section-horizontal); text-align: center;
+  }
+  .sign { --size: 160px; position: relative; width: var(--size); height: var(--size); }
+  .sign :global(.logo) { display: block; color: inherit; }
+  .sign :global(.mark-hero) { --mark-size: var(--size); }
+  /* İşaretin altında zemine vuran sönük ışık. */
+  .sign::after {
+    content: ''; position: absolute; top: 100%; left: 50%; width: 200%; height: var(--space-48); translate: -50% 0;
+    pointer-events: none;
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--background-accent) 20%, transparent), transparent);
+  }
+  /* Noktalar bölüm görünene kadar bekler, belirince sırayla yanar. */
+  :global(.js .closing-root .sign:not(.is-revealed) .led) { animation-name: none; }
+  .copy { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .copy :global(h2) { max-width: var(--max-width-narrow); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-16); width: 100%; }
+  .dock-place { height: 56px; }
+  @media (max-width: 767px) { .sign { --size: 88px; } }
+</style>

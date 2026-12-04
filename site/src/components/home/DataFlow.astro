@@ -1,0 +1,158 @@
+---
+// Ana sayfa "Veri nerede kalır" bölümü (#veri, açık zemin). Solda fabrikada kalanlar, ortada tek yönlü hat (fabrikadan
+// dışarı akan özet ve kanıt noktaları; altta program sorunca gelen komut), sağda panoya gelenler ve silinme süreleri;
+// altta siteye hiç gelmeyenler. Olgular DALSAN docs/19 ve docs/15 §4.4'tendir. "Pano yalnız kişisel hesapla açılır."
+// cümlesi sayfa testince aranır; değiştirmeyin.
+import SectionHead from '@/components/SectionHead.astro';
+import Icon from '@/components/Icon.astro';
+
+const T = {
+  title: 'Görüntü fabrikada kalır',
+  muted: 'panoya yalnız özet ve kanıt gelir',
+  lead: 'Bağlantıyı fabrikadaki program kurar ve yalnız dışarı doğru konuşur; fabrikada port açılmaz. Uzaktan istenen iş fabrikaya ancak program sorduğunda gider.',
+  stay: 'Fabrikada kalır',
+  come: 'Panoya gelir',
+  never: 'Siteye hiç gelmez',
+  up: 'özet ve kanıt, imzalı',
+  down: 'komut, yalnız program sorunca',
+  account: 'Pano yalnız kişisel hesapla açılır.',
+  roles: 'Roller: İzleyici, Operatör, Yönetici. Ağır işler onay şifresi ister.',
+};
+const STAY = [
+  { icon: 'cctv', title: 'Video ve akıcı canlı görüntü', note: 'kayıt ve işleme fabrikanın bilgisayarında' },
+  { icon: 'square-dashed', title: 'Kurallar, bölgeler, ayarlar', note: 'değişiklik yalnız fabrikadaki programdan' },
+  { icon: 'camera', title: 'Kanıt fotoğraflarının asılları', note: 'tam boy, programın kendi klasöründe' },
+  { icon: 'database', title: 'Veritabanı ve yedekler', note: 'yedek yerel kalır' },
+];
+const COME = [
+  { icon: 'chart-line', title: 'Durum özeti', note: '30 saniyede bir; 90 saniye gelmezse pano kırmızı' },
+  { icon: 'file-text', title: 'İhlalin kanıt fotoğrafı', note: 'küçültülmüş, ihlal başına bir kez; 7 gün sonra silinir' },
+  { icon: 'scan-eye', title: 'Kameraların anlık görüntüsü', note: 'yalnız Kameralar ekranı açıkken; 2 dakika sonra silinir' },
+];
+const NEVER = [
+  { icon: 'lock', title: 'Kamera adresleri ve şifreleri' },
+  { icon: 'video-off', title: 'Video kayıtları' },
+  { icon: 'shield-check', title: 'Ayar ve kural değiştirme' },
+  { icon: 'eye-off', title: 'Yüz tanıma ve kişi kimliği' },
+];
+---
+<section id="veri" class="section data" data-dock-glyph="lock">
+  <div class="container">
+    <SectionHead title={T.title} muted={T.muted} lead={T.lead} />
+    <div class="flow">
+      <div class="side side-stay">
+        <p class="side-head"><span class="chip"><Icon name="factory" size={16} class="icon-xs" /></span>{T.stay}</p>
+        <ul>
+          {STAY.map((x) => (
+            <li><Icon name={x.icon} size={18} class="icon-s" /><span><b>{x.title}</b><small>{x.note}</small></span></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="lane" aria-hidden="true">
+        <div class="track track-up">
+          <span class="lane-label">{T.up}</span>
+          <span class="rail"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="hub"><Icon name="lock" size={18} class="icon-s" /></div>
+        <div class="track track-down">
+          <span class="rail"><i></i><i></i></span>
+          <span class="lane-label">{T.down}</span>
+        </div>
+      </div>
+
+      <div class="side side-come">
+        <p class="side-head"><span class="chip chip-accent"><Icon name="layout-dashboard" size={16} class="icon-xs" /></span>{T.come}</p>
+        <ul>
+          {COME.map((x) => (
+            <li><Icon name={x.icon} size={18} class="icon-s" /><span><b>{x.title}</b><small>{x.note}</small></span></li>
+          ))}
+        </ul>
+        <p class="account"><Icon name="log-in" size={16} class="icon-xs" /><span><b>{T.account}</b> {T.roles}</span></p>
+      </div>
+    </div>
+
+    <div class="never">
+      <p class="never-head">{T.never}</p>
+      <ul>
+        {NEVER.map((x) => <li><Icon name={x.icon} size={16} class="icon-xs" />{x.title}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .flow { display: grid; grid-template-columns: minmax(0, 5fr) minmax(140px, 2fr) minmax(0, 5fr); align-items: stretch; gap: var(--space-24); }
+  .side {
+    display: flex; flex-direction: column; gap: var(--space-24); padding: var(--space-40); border: 1px solid var(--border-neutral);
+    border-radius: var(--radius-xl); background-color: var(--background-raised);
+  }
+  .side-come {
+    border-color: color-mix(in srgb, var(--color-orange) 35%, var(--border-neutral));
+    background-image: radial-gradient(80% 60% at 100% 0%, color-mix(in srgb, var(--color-orange) 9%, transparent), transparent 70%);
+  }
+  .side-head { display: flex; align-items: center; gap: var(--space-12); margin: 0; color: var(--text-title); font-size: var(--font-size-body-l); font-weight: 500; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius-m); background-color: var(--color-ink); color: var(--color-white); }
+  .chip-accent { background-color: var(--background-accent); color: var(--text-on-accent); }
+  .side ul { display: flex; flex-direction: column; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+  .side li { display: flex; align-items: flex-start; gap: var(--space-12); color: var(--text-title); }
+  .side li :global(svg) { flex: none; margin-top: 2px; color: var(--text-body); }
+  .side li span { display: flex; flex-direction: column; gap: 2px; }
+  .side li b { font-weight: 500; line-height: 1.35; }
+  .side li small { color: var(--text-body); font-size: var(--font-size-body-s); line-height: 1.4; }
+  .account {
+    display: flex; align-items: flex-start; gap: var(--space-12); margin: auto 0 0; padding-top: var(--space-16);
+    border-top: 1px solid var(--border-neutral); color: var(--text-body); font-size: var(--font-size-body-s); line-height: 1.45;
+  }
+  .account b { color: var(--text-title); font-weight: 500; }
+  .account :global(svg) { flex: none; margin-top: 2px; color: var(--text-link); }
+
+  /* Tek yönlü hat: üstte sağa akan noktalar (özet, kanıt), altta sola gelen seyrek nokta (komut). */
+  .lane { display: flex; flex-direction: column; justify-content: center; gap: var(--space-16); min-width: 0; }
+  .track { display: flex; flex-direction: column; gap: 8px; }
+  .lane-label { color: var(--text-body); font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.35; text-align: center; }
+  .rail {
+    position: relative; display: block; height: 6px;
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 22%, transparent) 50%, transparent 50%);
+    background-size: 8px 2px; background-position: 0 2px; background-repeat: repeat-x;
+  }
+  .rail i {
+    position: absolute; top: 0; left: 0; width: 6px; height: 6px; border-radius: 50%; background-color: var(--color-orange);
+    box-shadow: 0 0 10px var(--color-orange); animation: up 2.8s linear infinite;
+  }
+  .rail i:nth-child(2) { animation-delay: -0.7s; }
+  .rail i:nth-child(3) { animation-delay: -1.4s; }
+  .rail i:nth-child(4) { animation-delay: -2.1s; }
+  .track-down .rail i { background-color: var(--color-ink); box-shadow: none; animation: down 5.6s linear infinite; }
+  .track-down .rail i:nth-child(2) { animation-delay: -2.8s; }
+  @keyframes up { from { left: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { left: calc(100% - 6px); opacity: 0; } }
+  @keyframes down { from { left: calc(100% - 6px); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { left: 0%; opacity: 0; } }
+  .hub {
+    display: flex; align-items: center; justify-content: center; align-self: center; width: 44px; height: 44px;
+    border: 1px solid var(--border-neutral); border-radius: 50%; background-color: var(--background-raised); color: var(--text-title);
+  }
+
+  .never { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-24); margin-top: var(--space-24); padding: var(--space-24) var(--space-40); border: 1px dashed var(--border-neutral); border-radius: var(--radius-xl); }
+  .never-head { margin: 0; color: var(--text-title); font-weight: 500; }
+  .never ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .never li {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: var(--radius-pill);
+    background-color: var(--background-raised); color: var(--text-body); font-size: var(--font-size-body-s);
+    text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--color-orange) 70%, transparent);
+  }
+  .never li :global(svg) { color: var(--text-link); }
+
+  @media (max-width: 991px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .lane { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px var(--space-16); }
+    .rail { display: none; }
+    .side { padding: var(--space-24); }
+    .never { padding: var(--space-24); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rail i { animation: none; opacity: 1; }
+    .rail i:nth-child(2) { left: 33%; }
+    .rail i:nth-child(3) { left: 66%; }
+    .rail i:nth-child(4) { display: none; }
+  }
+</style>

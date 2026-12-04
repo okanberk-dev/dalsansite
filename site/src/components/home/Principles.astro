@@ -1,0 +1,115 @@
+---
+// Principles: üç ilke, üç LED harf cihazı. Başlık (koyu + sönük satır); altında yan yana üç cihaz (görününce
+// 0,12 sn arayla yanar), her birinin altında başlık ve kısa metin; sağda dikey çizgiyle ayrılmış kısa paragraf,
+// iki dairelik yüz yığını ve "Bizi tanıyın" bağlantısı. ≤991 px alt alta; ≤767 px cihaz solda, metin sağda.
+// İlkeler NextGen Detector'ın çalışma biçiminden gelir; baş harfleri "İSG" eder.
+// Tema vermez; ana sayfa bu bloğu .theme-dark kutusuna koyar.
+// Referans bloğu: gece "ABOUT" bölümü (rule, faces), y≈22437-23492.
+import LedDevice from '@/components/led/LedDevice.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Button from '@/components/Button.astro';
+
+export interface Principle {
+  /** Cihazda yanan tek harf. */
+  letter: string;
+  title: string;
+  body: string;
+}
+
+interface Props {
+  title?: string;
+  muted?: string;
+  rules?: Principle[];
+  /** Sağdaki kısa paragraf. */
+  aside?: string;
+  link?: { label: string; href: string };
+  /** Dock menünün mini ekranında bu bölümdeyken görünecek simge. */
+  glyph?: string;
+  id?: string;
+  class?: string;
+}
+
+// Baş harfleri İSG eder (iş sağlığı ve güvenliği). Her ilke sistemin gerçek çalışma biçimidir.
+const {
+  title = 'İSG derken',
+  muted = 'sistemin dayandığı üç kural; baş harfleri İSG',
+  rules = [
+    { letter: 'İ', title: 'İçeride kalır', body: 'Video ve akıcı canlı görüntü fabrikada kalır. Panoya yalnız küçültülmüş kanıt fotoğrafı gelir, 7 gün sonra silinir.' },
+    { letter: 'S', title: 'Sadece konum', body: 'Sistem yüz tanımaz, kişiyi tanımlamaz. Uyarı kişiye değil, bölgeye ve konuma göre verilir.' },
+    { letter: 'G', title: 'Güvenli bağlantı', body: 'Bağlantı yalnız fabrikadan dışarı doğrudur, fabrikada port açılmaz. Panodan verilen iş fabrikaya ancak program sorduğunda gider.' },
+  ],
+  aside = 'Emin olunamayan durum ihlal sayılmaz; "belirsiz" diye yazılır. Her olayı yetkili kişi "İncelendi" ya da "Yanlış alarm" diye işaretler.',
+  link = { label: 'Örnek panoyu açın', href: '/demo' },
+  glyph = 'shield',
+  id,
+  class: cls,
+} = Astro.props;
+---
+<section id={id} class:list={['section', cls]} data-dock-glyph={glyph}>
+  <div class="container">
+    <SectionHead title={title} muted={muted} />
+    <div class="row">
+      {rules.map((rule, i) => (
+        <article class="rule">
+          <div class="device">
+            <LedDevice text={rule.letter} density={4} on="view" delay={0.12 * i} reflect={false} />
+          </div>
+          <div class="copy">
+            <h3 class="text-h4">{rule.title}</h3>
+            <p>{rule.body}</p>
+          </div>
+        </article>
+      ))}
+      <div class="aside">
+        <p class="text-h4 say">{aside}</p>
+        <div class="more">
+          <span class="seal" aria-hidden="true"><span></span></span>
+          <Button variant="link" href={link.href}>{link.label}</Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .row { display: flex; gap: var(--space-64); width: 100%; }
+  /* Sütunların hepsi tam genişlik ister; sağdaki blok kendi en dar haline iner, üç ilke kalanı eşit paylaşır. */
+  .rule, .aside { display: flex; flex-direction: column; width: 100%; }
+  .rule { gap: var(--space-16); }
+  .copy { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; }
+  .aside {
+    justify-content: center; gap: var(--space-24); padding-left: var(--space-64);
+    border-left: 1px solid var(--border-neutral);
+  }
+  .say { color: var(--text-title); }
+  /* En dar hali 240 px: sağdaki blok 305 px'e (240 + 64 + çizgi) oturur, bağlantı metni kısa da olsa. */
+  .more { display: flex; align-items: center; gap: var(--space-16); min-width: 240px; }
+  /* Yüz yığını yerine: "belirsiz" durumunu anlatan üç durumlu küçük LED (yeşil / sarı / gri). */
+  .seal {
+    position: relative; flex: none; width: 48px; aspect-ratio: 1; border-radius: var(--radius-pill);
+    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--background-success) 30%, transparent), transparent 70%),
+      var(--background-raised);
+    box-shadow: inset 0 0 0 1px var(--border-neutral);
+  }
+  .seal span {
+    position: absolute; inset: 18px; border-radius: 50%; background: var(--background-success);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--background-success) 70%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .seal span { animation: seal-states 6s steps(1) infinite; }
+  }
+  @keyframes seal-states {
+    0%, 100% { background: var(--background-success); }
+    40% { background: var(--color-amber, #f5b400); box-shadow: 0 0 12px #f5b40088; }
+    70% { background: color-mix(in srgb, var(--text-title) 45%, transparent); box-shadow: none; }
+  }
+
+  @media (max-width: 991px) {
+    .row { flex-direction: column; }
+  }
+  /* Dar ekranda cihaz solda, metin sağda. Metin tam genişlik ister; cihaz da payına düşen kadar küçülür
+     (tuval en-boy oranını koruyarak daralır), referanstaki gibi. */
+  @media (max-width: 767px) {
+    .rule { flex-direction: row; align-items: center; }
+  }
+</style>

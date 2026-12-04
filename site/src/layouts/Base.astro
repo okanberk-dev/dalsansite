@@ -1,0 +1,61 @@
+---
+// Sayfa iskeleti: <head>, üst çubuk, dock menü, <main id="icerik">, alt bilgi.
+// Site arama motorlarına kapalıdır (robots noindex, nofollow; sunucu ayrıca X-Robots-Tag gönderir). Satır içi betik
+// yoktur (CSP script-src 'self'): js sınıfı /js-var.js'ten, tema /tema.js'ten gelir. Dış adres yok.
+import '@/styles/global.css';
+import groteskUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import Header from '@/components/Header.astro';
+import Dock from '@/components/Dock.astro';
+import Footer from '@/components/Footer.astro';
+import { SITE } from '@/config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Başlığa marka eklenmesin (ana sayfa gibi başlığı zaten marka içeren sayfalar). */
+  rawTitle?: boolean;
+  /** Sayfanın tepesi gece bölümüyle başlıyorsa 'dark': üst çubuk açık renk yazıyla başlar. Varsayılan 'light' (sis). */
+  headerTone?: 'dark' | 'light';
+  /** Eski şablonun alanları (kabul edilir, kullanılmaz). */
+  schema?: unknown;
+  noindex?: boolean;
+}
+const { title, description, rawTitle, headerTone = 'light' } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/';
+const fullTitle = rawTitle ? title : `${title} · ${SITE.name}`;
+// Tarayıcı çubuğu sayfanın tepesiyle aynı renkte: gece siyahı ya da sis beyazı (global.css --color-black / --color-mist).
+const themeColor = headerTone === 'dark' ? '#050607' : '#fafaf7';
+---
+<!doctype html>
+<html lang="tr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline src="/js-var.js"></script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content={themeColor} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/logo-kucuk.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/simge-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" as="font" type="font/woff2" href={groteskUrl} crossorigin />
+  </head>
+  <body>
+    <a href="#icerik" class="skip-link">İçeriğe geç</a>
+    <Header path={path} tone={headerTone} />
+    <Dock path={path} />
+    <main id="icerik" tabindex="-1"><slot /></main>
+    <Footer />
+    <script>
+      import '@/scripts/fx';
+    </script>
+  </body>
+</html>

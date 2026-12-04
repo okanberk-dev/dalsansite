@@ -1,0 +1,100 @@
+---
+// Alt bilgi. Referanstaki gece alt bilgisinin karşılığı: solda LED cihaz + kısa metin ve "Örnek pano" bağlantısı,
+// sağda bağlantı sütunları (FOOTER), altta ince çizgiyle ayrılan marka satırı (logo, © satırı).
+// ≤ 991 px tek sütun ve dock için alt boşluk; ≤ 767 px bağlantı grupları akordeon olur (fx.ts; betik yoksa açık kalır).
+// Üstündeki kenar (DarkEdge, derin siyah ton) açık zeminden geceye geçiştir; sayfa zaten gece bölümüyle bitiyorsa gizlenir.
+import Logo from './Logo.astro';
+import DarkEdge from './DarkEdge.astro';
+import LedDevice from './led/LedDevice.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { SITE, FOOTER, CTA } from '@/config/site';
+
+const year = new Date().getFullYear();
+const groups = FOOTER.map((g, i) => ({ ...g, id: `footer-links-${i}`, href: 'href' in g ? (g.href as string) : undefined }));
+---
+<DarkEdge side="top" tone="stage" class="footer-edge" />
+<footer class="site-footer theme-dark text-body-s">
+  <div class="container top">
+    <div class="lead">
+      <div class="footer-led"><LedDevice glyph="kamera" /></div>
+      <p class="line text-body-s">
+        <span class="line-name">{SITE.name} · {SITE.owner}</span>
+        <Button variant="link" size="s" href={CTA.secondary.href}>{CTA.secondary.label}</Button>
+      </p>
+    </div>
+    <nav class="groups" aria-label="Site haritası">
+      {groups.map((g) => (
+        <div class="column">
+          <div class="group">
+            <div class="heading">
+              {g.href ? <a class="link-underline" href={g.href}>{g.title}</a> : <span>{g.title}</span>}
+              <button type="button" class="toggle" aria-label={g.title} aria-expanded="false" aria-controls={g.id} data-footer-toggle>
+                <Icon name="chevron-down" size={16} class="icon-xs chevron" />
+              </button>
+            </div>
+            <ul class="links" id={g.id}>
+              {g.links.map((l) => (
+                <li><a class="link-underline" href={l.href}>{l.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </nav>
+  </div>
+  <div class="container bottom">
+    <Logo size="m" name href="/" />
+    <p class="text-body-s">© {year} {SITE.company} · {SITE.owner} için</p>
+    <p class="legal text-body-s">Arama motorlarına kapalıdır. Görüntü fabrikadan çıkmaz.</p>
+  </div>
+</footer>
+
+<style>
+  /* Sayfa gece bölümüyle bitiyorsa kenar çizilmez. Bileşen betikleri <main> içinde son çocuk olabildiğinden
+     "son çocuk" betik ve stil öğeleri sayılmadan aranır. */
+  :global(main:has(> [data-dark-section]:nth-last-child(1 of :not(script, style))) ~ .footer-edge),
+  :global(main:has(> .theme-dark:nth-last-child(1 of :not(script, style))) ~ .footer-edge) { display: none; }
+
+  .site-footer { padding: var(--space-128) var(--section-horizontal); color: var(--text-body); background-color: var(--background-dark); }
+  .heading a, .links a, .legal a { color: inherit; transition: color var(--duration-fast) var(--ease-out); }
+  .links a:hover, .legal a:hover { color: var(--text-title); }
+
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: var(--space-64); }
+  .lead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-40); }
+  /* LED cihaz: 48×48 noktalı gövde (360 × 396; telefonda 264 × 300), altında yansıması. */
+  .footer-led { max-width: 100%; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px var(--space-12); }
+  .line-name { color: var(--text-title); font-weight: 500; }
+
+  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-40) var(--space-24); }
+  .column { display: grid; align-content: start; gap: var(--space-40); }
+  .heading { display: flex; align-items: center; margin-bottom: var(--space-16); color: var(--text-title); font-weight: 500; }
+  .toggle { display: none; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-title); }
+  .toggle :global(.chevron) { transition: rotate var(--duration-base) var(--ease-out); }
+  .links { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+
+  .bottom {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-40);
+    margin-top: var(--space-128); padding-top: var(--space-24); border-top: 1px solid var(--border-neutral);
+  }
+  .legal { display: flex; flex-wrap: wrap; gap: var(--space-24); margin-left: auto; }
+
+  @media (max-width: 991px) {
+    /* Altta yüzen dock'un (56 px) içeriği örtmemesi için boşluk. */
+    .site-footer { padding-bottom: calc(56px + 2 * var(--space-16)); }
+    .top { grid-template-columns: 1fr; }
+    .legal { margin-left: 0; }
+  }
+  @media (max-width: 767px) {
+    .groups { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .column { gap: 0; }
+    .group { border-bottom: 1px solid var(--border-neutral); }
+    .heading { min-height: 56px; margin-bottom: 0; }
+    .links { padding-bottom: var(--space-24); }
+    /* Akordeon yalnız betik varken: yoksa bağlantılar açık durur, düğme görünmez. */
+    :global(.js) .toggle { display: flex; flex: 1; align-items: center; align-self: stretch; justify-content: flex-end; }
+    :global(.js) .toggle[aria-expanded="true"] :global(.chevron) { rotate: 180deg; }
+    :global(.js) .links:not([data-open]) { display: none; }
+  }
+</style>

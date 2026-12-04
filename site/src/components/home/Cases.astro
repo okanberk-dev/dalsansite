@@ -1,0 +1,33 @@
+---
+// Ana sayfa "alanlar" bölümü (#alanlar, açık zemin). Başlık: koyu satır + sönük satır + kısa açıklama; altında
+// 6 satırlık dağınık kart duvarı (9 alan kartı + 3 gerçek telefon ekranı). İçerik src/data/cases.ts'ten gelir;
+// kartlar örnek panonun ilgili ekranına bağlanır.
+// Başlık burada yerel kurulur (SectionHead başka bir işin parçası; ölçüler aynıdır).
+import CaseWall from '@/components/cases/CaseWall.astro';
+import { CASES_HEAD, HOME_WALL, type WallRow } from '@/data/cases';
+
+interface Props {
+  id?: string;
+  title?: string;
+  muted?: string;
+  lead?: string;
+  rows?: WallRow[];
+  class?: string;
+}
+const { id = 'alanlar', title = CASES_HEAD.title, muted = CASES_HEAD.muted, lead = CASES_HEAD.lead, rows = HOME_WALL, class: cls = '' } = Astro.props;
+---
+
+<section id={id} class:list={['section', cls]} data-dock-glyph="screen">
+  <div class="container">
+    <div class="pb-s128">
+      <div class="mb-s64 flex w-full max-w-(--max-width-title) flex-col">
+        <h2 class="mb-s16 text-balance">
+          {title}
+          {muted && <span class="block text-body">{muted}</span>}
+        </h2>
+        {lead && <p class="text-body-l">{lead}</p>}
+      </div>
+    </div>
+    <CaseWall rows={rows} />
+  </div>
+</section>

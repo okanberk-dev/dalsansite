@@ -1,0 +1,495 @@
+/* ==========================================================================
+   NextGen Detector sitesi - tasarım sistemi (şablon: AsilPOS v3)
+   Yön: "LED nokta matris stüdyo". Sis beyazı kâğıt ile gece siyahı sahne arasında gidip gelen bölümler,
+   8 px nokta ızgarası, turuncu vurgu, Space Grotesk. Ölçüler referans siteden ölçülerek alındı (DESIGN §1).
+   Kurallar: renk, boşluk, yarıçap, süre yalnız aşağıdaki belirteçlerden; varsayılan Tailwind paleti kapalı.
+   Bileşene özel stil bileşenin kendi <style> bloğunda yaşar; bu dosyaya yalnız ortak katman girer.
+   Video stüdyosu bu dosyayı KULLANMAZ (src/styles/studio-base.css, K-08).
+   ========================================================================== */
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk/wght.css";
+/* Tailwind sınıfları yalnız site kaynaklarından toplanır. */
+@source not "../../docs";
+@source not "../../scripts";
+@source not "../../.claude";
+
+/* Space Grotesk (SIL OFL 1.1, @fontsource-variable/space-grotesk). Yazı tipi gelene kadar Arial aynı
+   genişlikte durur, satırlar kaymaz (CLS). */
+@font-face { font-family: "Space Grotesk Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  ascent-override: 89.71%; descent-override: 26.62%; line-gap-override: 0%; size-adjust: 109.69%; }
+
+/* --------------------------------------------------------------------------
+   1) Ham belirteçler (Tailwind teması). --color-* aynı zamanda bg-ink, text-sage… sınıflarını üretir.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #050607;
+  --color-dark-green: #060a08;
+  --color-sage: #9aa59f;
+  --color-slate: #5b6560;
+  --color-paper: #eef0ec;
+  --color-mist: #fafaf7;
+  --color-ink: #0d1012;
+  --color-orange: #ff5a1f;
+  --color-cyan: #2fd6ff;
+  --color-green: #3ee08a;
+  --color-hairline: #aac8b921;
+  --color-hairline-light: #0d101217;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-sans: "Space Grotesk Variable", "Space Grotesk Fallback", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-*: initial;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Kırılımlar referansla aynı sınırlar: <480 telefon, <768 büyük telefon, <992 tablet, ≥992 masaüstü. */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 768px;
+  --breakpoint-md: 992px;
+  --breakpoint-lg: 1280px;
+
+  --ease-*: initial;
+  --ease-standard: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  --text-*: initial;
+  --shadow-*: initial;
+}
+
+/* 2) Anlamsal eşleme: sınıflar temaya (açık/koyu) ve ekran genişliğine göre değişen değişkenleri okur. */
+@theme inline {
+  --color-title: var(--text-title);
+  --color-body: var(--text-body);
+  --color-link: var(--text-link);
+  --color-inverse: var(--text-inverse);
+  --color-on-accent: var(--text-on-accent);
+  --color-success: var(--text-success);
+  --color-default: var(--background-default);
+  --color-dark: var(--background-dark);
+  --color-accent: var(--background-accent);
+  --color-cool: var(--background-accent-cool);
+  --color-raised: var(--background-raised);
+  --color-highlight: var(--background-highlight);
+  --color-invert: var(--background-inverse);
+  --color-stage: var(--background-stage);
+  --color-panel: var(--background-panel);
+  --color-glass: var(--background-glass);
+  --color-line: var(--border-neutral);
+  --color-line-panel: var(--border-panel);
+
+  --text-h1: var(--font-size-h1);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.055em;
+  --text-h1--font-weight: 500;
+  --text-h2: var(--font-size-h2);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.045em;
+  --text-h2--font-weight: 500;
+  --text-h3: var(--font-size-h3);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.045em;
+  --text-h3--font-weight: 500;
+  --text-h4: var(--font-size-h4);
+  --text-h4--line-height: 1.2;
+  --text-h4--letter-spacing: -0.035em;
+  --text-h4--font-weight: 500;
+  --text-h5: var(--font-size-h5);
+  --text-h5--line-height: 1.2;
+  --text-h5--letter-spacing: -0.035em;
+  --text-h5--font-weight: 500;
+  --text-h6: var(--font-size-h6);
+  --text-h6--line-height: 1.2;
+  --text-h6--letter-spacing: -0.035em;
+  --text-h6--font-weight: 500;
+  --text-body-l: var(--font-size-body-l);
+  --text-body-l--line-height: 1.4;
+  --text-body: var(--font-size-body);
+  --text-body--line-height: 1.6;
+  --text-body-s: var(--font-size-body-s);
+  --text-body-s--line-height: 1.4;
+  --text-label: var(--font-size-label);
+  --text-label--line-height: 1.4;
+
+  /* Duyarlı boşluk basamakları: p-s24, gap-s40, mt-s128… (değer ekran daraldıkça küçülür). */
+  --spacing-s12: var(--space-12);
+  --spacing-s16: var(--space-16);
+  --spacing-s24: var(--space-24);
+  --spacing-s40: var(--space-40);
+  --spacing-s48: var(--space-48);
+  --spacing-s64: var(--space-64);
+  --spacing-s128: var(--space-128);
+  --spacing-sec-y: var(--section-vertical);
+  --spacing-sec-x: var(--section-horizontal);
+}
+
+/* --------------------------------------------------------------------------
+   3) Anlamsal değişkenler. Açık tema varsayılan; .theme-dark kapsamı geceye çevirir.
+   -------------------------------------------------------------------------- */
+:root {
+  --font-family: var(--font-sans);
+  --font-family-mono: var(--font-mono);
+
+  --background-default: var(--color-mist);
+  --background-dark: var(--color-white);
+  --background-accent: var(--color-orange);
+  --background-accent-cool: var(--color-cyan);
+  --background-success: var(--color-green);
+  --background-glass: color-mix(in srgb, var(--color-mist) 88%, transparent);
+  /* Sıvı cam (liquid glass): saydam renk, üstte parlak ışık kenarı, köşeden vuran parıltı. utility liquid okur. */
+  --liquid-tint: color-mix(in srgb, var(--color-mist) 58%, transparent);
+  --liquid-hi: color-mix(in srgb, var(--color-white) 55%, transparent);
+  --liquid-lo: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  --liquid-spec: color-mix(in srgb, var(--color-white) 95%, transparent);
+  --liquid-shade: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  --liquid-edge: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --liquid-rim: color-mix(in srgb, var(--color-white) 100%, transparent);
+  --liquid-rim-2: color-mix(in srgb, var(--color-white) 70%, transparent);
+  --liquid-sheen: color-mix(in srgb, var(--color-white) 60%, transparent);
+  --liquid-solid: var(--color-mist);
+  --liquid-blur: 22px;
+  --background-inverse: var(--color-ink);
+  --background-raised: var(--color-white);
+  --background-portrait: var(--color-white);
+  --background-stage: var(--color-black);
+  --background-stage-concrete: var(--color-slate);
+  --background-highlight: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --background-dot: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --background-dot-glow: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --background-panel: var(--color-ink);
+  --background-panel-highlight: color-mix(in srgb, var(--color-paper) 8%, transparent);
+  --border-neutral: var(--color-hairline-light);
+  --border-accent: var(--color-orange);
+  --border-panel: var(--color-hairline);
+  --text-title: var(--color-ink);
+  --text-body: var(--color-slate);
+  --text-link: var(--color-orange);
+  --text-inverse: var(--color-white);
+  --text-on-accent: var(--color-white);
+  --text-success: var(--color-green);
+  --text-panel: var(--color-paper);
+  --text-panel-muted: var(--color-sage);
+  --text-panel-info: var(--color-cyan);
+  --chart-1: var(--color-orange);
+  --chart-2: var(--color-ink);
+  --chart-3: var(--color-slate);
+  --chart-4: var(--color-sage);
+
+  --font-size-h1: 56px;
+  --font-size-h2: 48px;
+  --font-size-h3: 32px;
+  --font-size-h4: 24px;
+  --font-size-h5: 20px;
+  --font-size-h6: 18px;
+  --font-size-body-l: 18px;
+  --font-size-body: 16px;
+  --font-size-body-s: 14px;
+  --font-size-label: 14px;
+
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-128: 128px;
+  --section-vertical: 200px;
+  --section-horizontal: 80px;
+  --max-width-container: 1200px;
+  --max-width-narrow: 640px;
+  --max-width-title: 800px;
+
+  --icon-stroke-width: 1.5;
+  --duration-fast: 0.2s;
+  --duration-base: 0.4s;
+  --duration-slow: 0.8s;
+  --scale-hover: 1.01;
+  --scale-press: 0.97;
+  --reveal-shift: 64px;
+  --parallax-s: 40px;
+  --parallax-m: 80px;
+  --parallax-l: 160px;
+  --z-behind: -1;
+  --z-raised: 1;
+  --z-overlay: 2;
+  --z-nav: 10;
+  --shadow-dock: 0 8px 24px color-mix(in srgb, var(--color-black) 8%, transparent);
+  --shadow-panel: 0 32px 88px -24px color-mix(in srgb, var(--color-black) 64%, transparent);
+  --shadow-panel-soft: 0 32px 88px -24px color-mix(in srgb, var(--color-black) 24%, transparent);
+  --shadow-button: inset 0 1px 0 color-mix(in srgb, var(--color-white) 24%, transparent),
+    0 12px 24px -16px color-mix(in srgb, var(--color-orange) 64%, transparent);
+  --blur-s: 4px;
+  --blur-m: 8px;
+  --blur-l: 24px;
+  --mask-solid: var(--color-black);
+  --dot-pitch: 8px;
+  --dot-glow-size: 400px;
+  --filter-logo: brightness(0);
+}
+@media (max-width: 991px) {
+  :root {
+    --font-size-h1: 48px; --font-size-h2: 40px; --font-size-h3: 24px; --font-size-h4: 20px;
+    --space-24: 20px; --space-40: 32px; --space-48: 40px; --space-128: 64px;
+    --section-vertical: 128px; --section-horizontal: 40px;
+  }
+}
+@media (max-width: 479px) {
+  :root {
+    --font-size-h1: 24px; --font-size-h2: 24px; --font-size-h3: 18px; --font-size-h4: 18px;
+    --font-size-h5: 16px; --font-size-h6: 16px;
+    --space-16: 12px; --space-24: 16px; --space-40: 24px; --space-48: 32px; --space-64: 40px; --space-128: 48px;
+    --section-vertical: 88px; --section-horizontal: 12px;
+  }
+}
+
+.theme-dark {
+  --background-default: var(--color-dark-green);
+  --background-dark: var(--color-black);
+  --background-panel: var(--color-black);
+  --border-neutral: var(--color-hairline);
+  --text-title: var(--color-paper);
+  --text-body: var(--color-sage);
+  --background-glass: color-mix(in srgb, var(--color-ink) 88%, transparent);
+  --liquid-tint: color-mix(in srgb, var(--color-ink) 66%, transparent);
+  --liquid-hi: color-mix(in srgb, var(--color-white) 11%, transparent);
+  --liquid-lo: color-mix(in srgb, var(--color-black) 22%, transparent);
+  --liquid-spec: color-mix(in srgb, var(--color-white) 30%, transparent);
+  --liquid-shade: color-mix(in srgb, var(--color-black) 45%, transparent);
+  --liquid-edge: color-mix(in srgb, var(--color-white) 7%, transparent);
+  --liquid-rim: color-mix(in srgb, var(--color-white) 46%, transparent);
+  --liquid-rim-2: color-mix(in srgb, var(--color-white) 18%, transparent);
+  --liquid-sheen: color-mix(in srgb, var(--color-white) 16%, transparent);
+  --liquid-solid: var(--color-ink);
+  --shadow-dock: 0 12px 48px color-mix(in srgb, var(--color-black) 50%, transparent);
+  --background-inverse: var(--color-white);
+  --background-raised: var(--color-ink);
+  --background-portrait: var(--color-black);
+  --background-highlight: color-mix(in srgb, var(--color-paper) 8%, transparent);
+  --background-dot: color-mix(in srgb, var(--color-paper) 8%, transparent);
+  --background-dot-glow: color-mix(in srgb, var(--color-white) 24%, transparent);
+  --text-inverse: var(--color-ink);
+  --chart-2: var(--color-paper);
+  --chart-3: var(--color-sage);
+  --chart-4: var(--color-slate);
+  --filter-logo: none;
+  color: var(--text-title);
+  background-color: var(--background-default);
+}
+
+/* --------------------------------------------------------------------------
+   4) Temel öğeler
+   -------------------------------------------------------------------------- */
+@layer base {
+  html { height: 100%; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+  body {
+    margin: 0; min-height: 100%; display: flex; flex-direction: column;
+    background-color: var(--background-default); color: var(--text-title);
+    font-family: var(--font-sans); font-size: var(--font-size-body); line-height: 1.4; font-weight: 400;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  main { flex: 1 0 auto; }
+  h1, h2, h3, h4, h5, h6 { margin: 0; line-height: 1.2; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
+  h1 { font-size: var(--font-size-h1); line-height: 1.1; letter-spacing: -0.055em; }
+  h2 { font-size: var(--font-size-h2); line-height: 1.1; letter-spacing: -0.045em; }
+  h3 { font-size: var(--font-size-h3); letter-spacing: -0.045em; }
+  h4 { font-size: var(--font-size-h4); }
+  h5 { font-size: var(--font-size-h5); }
+  h6 { font-size: var(--font-size-h6); }
+  p { margin: 0; color: var(--text-body); font-size: var(--font-size-body); line-height: 1.6; }
+  a { color: var(--text-title); text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  img, video, canvas, svg { max-width: 100%; }
+  img { object-fit: cover; }
+  ::selection { background: var(--color-orange); color: var(--color-white); }
+  :focus-visible { outline: 2px solid var(--border-accent); outline-offset: 4px; }
+  main:focus { outline: none; }
+}
+
+/* --------------------------------------------------------------------------
+   5) Ortak katman: düzen, zemin, cam, hareket
+   -------------------------------------------------------------------------- */
+/* Tailwind'in kendi "container" sınıfının yerine: 1200 px ortalanmış kapsayıcı. */
+@utility container {
+  width: 100%; max-width: var(--max-width-container); margin-inline: auto;
+}
+@utility section {
+  padding: var(--section-vertical) var(--section-horizontal);
+}
+@utility section-x {
+  padding-inline: var(--section-horizontal);
+}
+@utility glass {
+  background-color: var(--background-glass);
+  -webkit-backdrop-filter: blur(var(--blur-m)); backdrop-filter: blur(var(--blur-m));
+  box-shadow: var(--shadow-dock);
+  @media (max-width: 991px) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Sıvı cam: arkadaki sayfayı bulanıklaştırıp doygunlaştırır; üstte ışık, altta gölge çizgisi (iç gölge), kenarda
+   köşeden köşeye sönen parlak halka (::before, maske), sol üstten vuran parıltı (::after). Sözde öğeler içeriğin
+   altında kalır (isolation). Saydamlık azaltılmışsa ya da tarayıcı bulanıklaştırmayı bilmiyorsa zemin düzdür,
+   cam ışıkları kalır. */
+@utility liquid-flat {
+  background-color: var(--liquid-tint);
+  background-image: linear-gradient(180deg, var(--liquid-hi), transparent 42%), linear-gradient(0deg, var(--liquid-lo), transparent 46%);
+  -webkit-backdrop-filter: blur(var(--liquid-blur)) saturate(1.8); backdrop-filter: blur(var(--liquid-blur)) saturate(1.8);
+  box-shadow: inset 0 1px 0.5px var(--liquid-spec), inset 0 -1px 1px var(--liquid-shade), 0 0 0 0.5px var(--liquid-edge), var(--shadow-dock);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--liquid-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--liquid-solid);
+  }
+}
+@utility liquid {
+  isolation: isolate;
+  background-color: var(--liquid-tint);
+  background-image: linear-gradient(180deg, var(--liquid-hi), transparent 42%), linear-gradient(0deg, var(--liquid-lo), transparent 46%);
+  -webkit-backdrop-filter: blur(var(--liquid-blur)) saturate(1.8); backdrop-filter: blur(var(--liquid-blur)) saturate(1.8);
+  box-shadow: inset 0 1px 0.5px var(--liquid-spec), inset 0 -1px 1px var(--liquid-shade), 0 0 0 0.5px var(--liquid-edge), var(--shadow-dock);
+  &::before {
+    content: ""; position: absolute; inset: -1px; z-index: -1; padding: 1px; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(140deg, var(--liquid-rim) 0%, transparent 30%, transparent 62%, var(--liquid-rim-2) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  &::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(120% 160% at 16% -40%, var(--liquid-sheen), transparent 52%);
+  }
+  /* Saydamlık azaltılmışsa arkası görünmez (düz zemin, bulanıklık yok); ışık kenarı, halka ve parıltı kalır. */
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--liquid-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--liquid-solid);
+  }
+}
+@utility text-muted-line {
+  /* Başlığın ikinci, sönük satırı: aynı ölçü, gövde rengi. */
+  color: var(--text-body);
+}
+
+@layer components {
+  /* Nokta ızgarası: sayfa zemini ve her gece bölümü 8 px aralıklı noktalarla dokunur. */
+  body, main .theme-dark, footer.theme-dark {
+    background-image: radial-gradient(circle, var(--background-dot) 0.75px, transparent 1px);
+    background-size: var(--dot-pitch) var(--dot-pitch);
+  }
+  main .theme-dark, footer.theme-dark {
+    isolation: isolate; position: relative; overflow: clip;
+    background-position: calc(-1 * var(--room-x, 0px)) calc(-1 * var(--room-y, 0px));
+  }
+  /* İmleci izleyen nokta parıltısı (fx.ts --glow-x/--glow-y ve data-glow yazar). */
+  .dot-glow, main .theme-dark::before, footer.theme-dark::before {
+    content: ""; position: absolute; top: 0; left: 0; z-index: var(--z-behind);
+    width: var(--dot-glow-size); height: var(--dot-glow-size); pointer-events: none; opacity: 0;
+    background-image: radial-gradient(circle, var(--background-dot-glow) 0.75px, transparent 1.25px);
+    background-size: var(--dot-pitch) var(--dot-pitch);
+    -webkit-mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.24) 50%, rgb(0 0 0 / 0.08) 75%, transparent);
+    mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.24) 50%, rgb(0 0 0 / 0.08) 75%, transparent);
+    translate: calc(var(--glow-x, 0px) - var(--room-x, 0px) - var(--dot-glow-size) / 2)
+      calc(var(--glow-y, 0px) - var(--room-y, 0px) - var(--dot-glow-size) / 2);
+    transition: opacity var(--duration-base) var(--ease-out); will-change: translate;
+  }
+  .dot-glow { position: fixed; }
+  .dot-glow[data-glow], main .theme-dark[data-glow]::before, footer.theme-dark[data-glow]::before { opacity: 1; }
+  @media not all and (pointer: fine), (prefers-reduced-motion: reduce) {
+    .dot-glow, main .theme-dark::before, footer.theme-dark::before { display: none; }
+  }
+
+  /* Görünüme girince belirme (fx.ts .is-revealed ekler). JS yoksa içerik görünür kalır. */
+  .js .reveal { opacity: 0; transform: translateY(var(--reveal-shift));
+    transition: opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out); }
+  .js .reveal.is-revealed { opacity: 1; transform: none; }
+  .fade-in { animation: fade-in var(--duration-base) var(--ease-out) both; }
+
+  /* Kaydırmaya bağlı paralaks: tetikleyici kapsayıcı .parallax-trigger, kayan öğe .parallax (+ -s/-l/-down/-top/-fade). */
+  .parallax-trigger { view-timeline: --parallax block; }
+  .parallax { --parallax-distance: var(--parallax-m); --parallax-direction: 1; }
+  .parallax-s { --parallax-distance: var(--parallax-s); }
+  .parallax-l { --parallax-distance: var(--parallax-l); }
+  .parallax-down { --parallax-direction: -1; }
+  .parallax-top { --parallax-range: exit; --parallax-start: 0; }
+  /* Paralaks yalnız masaüstünde (≥992 px): dar ekranda öğeler tek sütuna iner, kayarlarsa üst üste biner. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+      .parallax { animation: parallax linear both; animation-timeline: --parallax;
+        animation-range: var(--parallax-range, cover); will-change: translate; }
+      .parallax-fade { animation-name: parallax-fade; }
+    }
+  }
+
+  /* Üst çubuk: aşağı kaydırınca çekilir (fx.ts .is-scrolled-away ekler). */
+  .scroll-away { transition: opacity var(--duration-slow) var(--ease-out), translate var(--duration-slow) var(--ease-out),
+    filter var(--duration-slow) var(--ease-out); }
+  .is-scrolled-away:not(:focus-within) { opacity: 0; translate: 0 -16px; filter: blur(var(--blur-s)); pointer-events: none; }
+  .is-scrolled-away:not(:focus-within) .pointer-events-auto { pointer-events: none; }
+
+  /* Bağlantı alt çizgisi: soldan sağa çizilir. Öğe position: relative olmalı. */
+  .link-underline { position: relative; }
+  .link-underline::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--underline-offset, -2px);
+    height: 1px; background-color: var(--border-accent); transform-origin: 0; scale: 0 1;
+    transition: scale var(--duration-slow) var(--ease-out); }
+  .link-underline:hover::after, .link-underline:focus-visible::after { scale: 1; }
+
+  .focus-ring:focus-visible { outline: 2px solid var(--border-accent); outline-offset: var(--focus-ring-offset, 4px); }
+  .transition-color { transition: color var(--duration-fast) var(--ease-out); }
+  .filter-logo { filter: var(--filter-logo); }
+  .icon-xs { width: var(--space-16); height: var(--space-16); }
+  .icon-m { width: var(--space-24); height: var(--space-24); }
+  .icon-l { width: var(--space-40); height: var(--space-40); }
+  .lucide { stroke-width: var(--icon-stroke-width); }
+  .sticky-top { position: sticky; top: var(--space-128); }
+
+  /* Atlama bağlantısı: yalnız klavyeyle odaklanınca görünür. */
+  .skip-link { position: fixed; left: 16px; top: 12px; z-index: 100; display: inline-flex; align-items: center;
+    min-height: 44px; padding: 8px 20px; border-radius: var(--radius-pill); background: var(--color-ink);
+    color: var(--color-white); font-weight: 500; font-size: 15px; transform: translateY(-160%);
+    transition: transform var(--duration-fast) var(--ease-out); }
+  .skip-link:focus-visible, .skip-link:focus { transform: none; }
+
+  /* Uzun metin (blog, yasal sayfalar): .prose */
+  .prose { color: var(--text-body); font-size: var(--font-size-body-l); line-height: 1.6; max-width: var(--max-width-narrow); }
+  .prose > * + * { margin-top: var(--space-24); }
+  .prose h2 { font-size: var(--font-size-h3); color: var(--text-title); margin-top: var(--space-64); }
+  .prose h3 { font-size: var(--font-size-h4); color: var(--text-title); margin-top: var(--space-40); }
+  .prose p { font-size: inherit; }
+  .prose a { color: var(--text-link); text-decoration: underline; text-underline-offset: 3px; }
+  .prose strong { color: var(--text-title); font-weight: 500; }
+  .prose ul, .prose ol { padding-left: var(--space-24); }
+  .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
+  .prose li + li { margin-top: var(--space-12); }
+  .prose blockquote { border-left: 1px solid var(--border-accent); padding-left: var(--space-24); color: var(--text-title); }
+  .prose code { font-family: var(--font-mono); font-size: 0.9em; background: var(--background-highlight);
+    padding: 2px 6px; border-radius: var(--radius-s); }
+  .prose table { width: 100%; border-collapse: collapse; font-size: var(--font-size-body); }
+  .prose th, .prose td { text-align: left; padding: var(--space-12); border-bottom: 1px solid var(--border-neutral); }
+  .prose th { color: var(--text-title); font-weight: 500; }
+}
+
+@keyframes fade-in { 0% { opacity: 0; translate: 0 16px; } }
+@keyframes parallax {
+  0% { translate: 0 calc(var(--parallax-start, 1) * var(--parallax-distance) * var(--parallax-direction)); }
+  to { translate: 0 calc(-1 * var(--parallax-distance) * var(--parallax-direction)); }
+}
+@keyframes parallax-fade {
+  0% { translate: 0 calc(var(--parallax-start, 1) * var(--parallax-distance) * var(--parallax-direction)); }
+  to { translate: 0 calc(-1 * var(--parallax-distance) * var(--parallax-direction)); opacity: 0.24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { transform: none; }
+  .fade-in { animation: none; }
+  .scroll-away { transition: opacity var(--duration-fast) var(--ease-out); }
+  .is-scrolled-away:not(:focus-within) { filter: none; translate: none; }
+  html { scroll-behavior: auto; }
+}

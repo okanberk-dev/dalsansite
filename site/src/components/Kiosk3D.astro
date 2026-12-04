@@ -1,0 +1,225 @@
+---
+// Kiosk3D: NextGen Detector'ın saha ekranında çalıştığını gösteren, oynanabilen 3B model. Tarayıcıda gerçek
+// zamanlı çizilir (bağımlılıksız WebGL2, src/scripts/kiosk3d/*) ve sürüklenerek döndürülür; bırakınca salınarak
+// öne döner. Gövde ilkel pahlı levhalardan kuruludur: taban plakası, ayak, geriye yatık 9:16 ekran kasası, altında
+// iki hoparlörlü modül, üstte durum ışığı. Ekrandaki izleme arayüzü 2B tuvale çizilen bir dokudur (ui.ts).
+// Oyun: ekrandaki bölümlere ve kameralara dokunulur; kameraya (ya da "Örnek ihlal"e) dokununca o kamerada kural
+// bozulur: uyarı bandı çıkar, anons çalar, hoparlör yanar. "Kabul et"e ya da hoparlöre dokununca (ya da birkaç
+// saniye sonra) olay kanıtıyla kaydedilir; "İzlemeye dön" yeni tura geçer. Dokunulmadığında akışı model kendi
+// oynar (gösteri). Modelin altındaki düğmeler aynı akışı klavyeyle oynatır; sonuç aria-live satırına yazılır.
+// Kök öğe durumu dışarıya bildirir: data-phase, data-count, data-total, data-order, data-demo ve `kiosk3d:change`
+// olayı (src/scripts/kiosk3d/index.ts başlığı). Kameralar, bölümler ve olay numarası örnektir.
+// Derleme anında aynı model satır içi SVG olarak da çizilir: ilk boyamada, WebGL2 yokken ve bağlam kaybolunca
+// o görünür; tuval hazır olunca üstüne geçer (aynı kamera, aynı oran: yerleşim kaymaz). WebGL yokken oyun
+// düğmeleri gizli kalır.
+// Malzeme renkleri aşağıdaki --k-* değişkenlerindedir (hepsi belirteçlerden); kullanıldığı yerde ezilebilir.
+import { MODELS, type ModelName } from '@/scripts/kiosk3d/model';
+import { nextSerial, stillScene } from '@/scripts/kiosk3d/still';
+import { TONES } from '@/scripts/kiosk3d/ui';
+
+const T = {
+  labels: {
+    kiosk: 'NextGen Detector çalışan saha ekranı modeli: dikey ekranda canlı izleme ve uyarı ekranı, altında iki hoparlör',
+  } as Record<ModelName, string>,
+  theme: 'Ekranın teması',
+  dark: 'Koyu ekran',
+  light: 'Beyaz ekran',
+  play: 'Akışı düğmelerle oynatın',
+  add: 'Sonraki bölüm',
+  pay: 'Örnek ihlal',
+  reset: 'Sıfırla',
+  pause: 'Gösteriyi durdur',
+  hint: 'Modeli sürükleyerek ya da sol ve sağ ok tuşlarıyla döndürebilirsiniz. Bir kameraya dokunun: uyarı bandı çıkar ve anons çalar; Kabul et düğmesine ya da hoparlöre dokunarak olayı kapatın. Aynı adımlar modelin altındaki düğmelerle de yapılır. ',
+  sample: 'Kameralar, bölümler, anonslar ve olay numarası örnektir.',
+};
+const LABELS = T.labels;
+
+interface Props {
+  /** kiosk: ayaklı saha ekranı (tek model). */
+  model?: ModelName;
+  /** m: en çok 360 px, l: en çok 560 px genişlik (oran 4:5). */
+  size?: 'm' | 'l';
+  /** Sürükleme, ok tuşlarıyla döndürme, ekrana dokunma ve oyun düğmeleri. Kapalıysa model salınır ve gösteriyi oynar. */
+  interactive?: boolean;
+  /** Erişilebilir ad. */
+  label?: string;
+  /** Ekranın teması: koyu (gece) ya da beyaz (açık mod). */
+  screen?: 'dark' | 'light';
+  /** Ekran teması düğmeleri (koyu / beyaz). Varsayılan: etkileşimliyse açık. */
+  toggle?: boolean;
+  class?: string;
+}
+const {
+  model = 'kiosk',
+  size = 'm',
+  interactive = true,
+  label = LABELS[model],
+  screen = 'dark',
+  toggle,
+  class: cls,
+} = Astro.props;
+const showToggle = toggle ?? interactive;
+
+const { shapes, shadow, box } = stillScene(MODELS[model]);
+const hintId = `kiosk3d-aciklama-${nextSerial()}`;
+const tone = (name: keyof typeof TONES) => `fill:var(${TONES[name]})`;
+---
+<div class:list={['kiosk3d', `kiosk3d-${size}`, cls]} data-kiosk3d data-model={model} data-interactive={interactive ? 'true' : 'false'} data-screen={screen}>
+  <div
+    class="stage"
+    data-kiosk3d-stage
+    role="img"
+    aria-label={label}
+    aria-describedby={hintId}
+    tabindex={interactive ? 0 : undefined}
+  >
+    <svg class="still" viewBox={`0 0 ${box.width} ${box.height}`} aria-hidden="true" focusable="false">
+      <ellipse class="shadow" cx={shadow.cx} cy={shadow.cy} rx={shadow.rx} ry={shadow.ry} />
+      {shapes.map((s) =>
+        s.k === 'face' ? (
+          <polygon class:list={['face', `m-${s.material}`]} points={s.points} style={`--s:${s.shade}%`} />
+        ) : s.k === 'poly' ? (
+          <polygon points={s.points} style={`${tone(s.tone)};stroke:var(${TONES[s.tone]});stroke-width:${s.round}`} opacity={s.alpha} stroke-linejoin="round" />
+        ) : s.k === 'dot' ? (
+          <circle cx={s.cx} cy={s.cy} r={s.r} style={tone(s.tone)} opacity={s.alpha} />
+        ) : (
+          <text transform={`matrix(${s.matrix})`} font-size={s.size} font-weight={s.weight} text-anchor={s.anchor} style={tone(s.tone)}>{s.text}</text>
+        ),
+      )}
+    </svg>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="controls">
+    {showToggle && (
+      <div class="pills screens" role="group" aria-label={T.theme}>
+        <button type="button" class="focus-ring" data-kiosk3d-screen="dark" aria-pressed={screen === 'dark' ? 'true' : 'false'}>{T.dark}</button>
+        <button type="button" class="focus-ring" data-kiosk3d-screen="light" aria-pressed={screen === 'light' ? 'true' : 'false'}>{T.light}</button>
+      </div>
+    )}
+    {interactive && (
+      <div class="pills play" role="group" aria-label={T.play}>
+        <button type="button" class="focus-ring" data-kiosk3d-act="add">{T.add}</button>
+        <button type="button" class="focus-ring step" data-kiosk3d-act="next">{T.pay}</button>
+        <button type="button" class="focus-ring" data-kiosk3d-act="reset">{T.reset}</button>
+        <button type="button" class="focus-ring demo" data-kiosk3d-demo aria-pressed="false" aria-label={T.pause}>
+          <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="3" height="10" rx="1" /><rect x="9.5" y="3" width="3" height="10" rx="1" /></svg>
+          <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z" /></svg>
+        </button>
+      </div>
+    )}
+  </div>
+  <p class="sr-only" id={hintId}>
+    {interactive && T.hint}{T.sample}
+  </p>
+  {interactive && <p class="sr-only" aria-live="polite" data-kiosk3d-live></p>}
+</div>
+
+<script>
+  import '@/scripts/kiosk3d/index';
+</script>
+
+<style>
+  .kiosk3d {
+    /* Malzemeler (WebGL çizicisi ve durağan SVG aynı değişkenleri okur). */
+    --k-body: var(--color-ink);
+    --k-trim: var(--color-black);
+    --k-glass: var(--color-black);
+    --k-slot: var(--color-black);
+    --k-accent: var(--background-accent);
+    --k-paper: var(--color-white);
+    /* Durum ışığı ve onay: uyarıdan önce ve kabulden sonra. */
+    --k-wait: var(--background-accent-cool);
+    --k-ok: var(--background-success);
+    /* Işıklar: ana ışık, arkadan kenar ışığı, ekranın çevresine vurduğu ışık. */
+    --k-key: var(--color-mist);
+    --k-rim: color-mix(in srgb, var(--color-paper), var(--background-accent) 16%);
+    --k-glow: color-mix(in srgb, var(--color-paper), var(--background-accent) 20%);
+    /* Ekran arayüzü. */
+    --k-ui-bg: var(--color-black);
+    --k-ui-panel: color-mix(in srgb, var(--color-paper) 10%, var(--color-black));
+    --k-ui-line: color-mix(in srgb, var(--color-paper) 20%, var(--color-black));
+    --k-ui-ink: var(--color-paper);
+    --k-ui-muted: var(--color-sage);
+    --k-ui-on-accent: var(--text-on-accent);
+    --k-ui-print: var(--color-ink);
+
+    width: 100%; max-width: var(--kiosk-width); margin-inline: auto;
+  }
+  /* Beyaz ekran: izleme ekranının açık modu (beyaz zemin, mürekkep metin, turuncu eylem). */
+  .kiosk3d[data-screen='light'] {
+    --k-ui-bg: var(--color-white);
+    --k-ui-panel: var(--color-paper);
+    --k-ui-line: color-mix(in srgb, var(--color-ink) 14%, var(--color-white));
+    --k-ui-ink: var(--color-ink);
+    --k-ui-muted: var(--color-slate);
+    --k-ui-on-accent: var(--color-white);
+  }
+  /* Düğmeler: betik yoksa çalışmayacağı için gizli kalır. Hap grupları: ekran teması, oyun adımları, gösteri. */
+  .controls { display: none; }
+  :global(.js) .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--space-12); }
+  .pills {
+    display: flex; padding: 4px; gap: 4px;
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); background-color: var(--background-highlight);
+  }
+  .pills button {
+    min-height: 32px; padding: 0 var(--space-16); border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer;
+    color: var(--text-body); font-size: var(--font-size-body-s); line-height: 1.4; white-space: nowrap;
+    transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  }
+  .pills button:hover { color: var(--text-title); }
+  .screens button[aria-pressed='true'] { background-color: var(--background-raised); color: var(--text-title); box-shadow: 0 0 0 1px var(--border-neutral); }
+  .play button { padding-inline: 12px; }
+  .play button:active { background-color: var(--background-raised); color: var(--text-title); }
+  /* Sıradaki adımın etiketi değişir (Örnek ihlal, Kabul et, İzlemeye dön): genişlik sabit kalsın ki komşu düğmeler kaymasın. */
+  .play .step { min-width: 112px; color: var(--text-title); }
+  /* Gösteriyi durdur / oynat: simge düğmesi. */
+  .play .demo { display: grid; place-items: center; width: 32px; padding: 0; }
+  .demo svg { grid-area: 1 / 1; width: 14px; height: 14px; fill: currentColor; }
+  .demo .icon-play, .demo[aria-pressed='true'] .icon-pause { visibility: hidden; }
+  .demo[aria-pressed='true'] .icon-play { visibility: inherit; }
+  /* Oyun düğmeleri tuval çizmeye başlayınca belirir (yer ayrılmıştır, yerleşim kaymaz); WebGL yoksa hiç çıkmaz. */
+  .play { visibility: hidden; }
+  [data-mode='live'] .play { visibility: visible; }
+  [data-nogl] .play { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .play .demo { display: none; }
+  }
+
+  /* Gece zeminde gövde bir ton açılır: siyah zeminde siyah gövde yalnız yansımalarıyla seçilirdi. */
+  :global(.theme-dark) .kiosk3d { --k-body: color-mix(in srgb, var(--color-ink), var(--color-sage) 34%); }
+  .kiosk3d-m { --kiosk-width: 360px; }
+  .kiosk3d-l { --kiosk-width: 560px; }
+
+  .stage {
+    position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-l);
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  /* Yatay sürükleme modeli döndürür; dikey kaydırma sayfaya kalır. */
+  [data-interactive='true'] .stage { touch-action: pan-y; cursor: grab; }
+  [data-hot] .stage { cursor: pointer; }
+  [data-dragging] .stage { cursor: grabbing; }
+  .still, canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+  canvas { opacity: 0; transition: opacity var(--duration-base) var(--ease-out); }
+  .still { overflow: visible; font-family: var(--font-sans); transition: opacity var(--duration-fast) linear, visibility 0s; }
+  /* Tuval tam belirdikten sonra durağan çizim çekilir (arada zemin görünmesin). */
+  [data-mode='live'] canvas { opacity: 1; }
+  [data-mode='live'] .still {
+    opacity: 0; visibility: hidden;
+    transition: opacity var(--duration-fast) linear var(--duration-base), visibility 0s linear calc(var(--duration-base) + var(--duration-fast));
+  }
+
+  /* Durağan çizim: her yüz, malzemesinin gölge ve ışık tonu arasında --s kadar karışır. */
+  .face {
+    --tint: color-mix(in srgb, var(--lo), var(--hi) var(--s));
+    fill: var(--tint); stroke: var(--tint); stroke-width: 0.5; stroke-linejoin: round;
+  }
+  .m-body { --lo: color-mix(in srgb, var(--k-body), var(--color-black) 62%); --hi: color-mix(in srgb, var(--k-body), var(--k-key) 22%); }
+  .m-trim { --lo: var(--k-trim); --hi: color-mix(in srgb, var(--k-trim), var(--k-key) 18%); }
+  .m-glass { --lo: var(--k-glass); --hi: color-mix(in srgb, var(--k-glass), var(--k-key) 12%); }
+  .m-slot { --lo: var(--k-slot); --hi: var(--k-slot); }
+  .m-accent { --lo: var(--k-accent); --hi: var(--k-accent); }
+  .m-screen { --lo: var(--k-ui-bg); --hi: var(--k-ui-bg); }
+  .m-receipt { --lo: color-mix(in srgb, var(--k-paper), var(--color-black) 45%); --hi: var(--k-paper); }
+  .shadow { fill: var(--color-black); opacity: 0.32; filter: blur(7px); }
+  :global(.theme-dark) .shadow { opacity: 0.7; }
+</style>

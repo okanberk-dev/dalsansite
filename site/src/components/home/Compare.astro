@@ -1,0 +1,69 @@
+---
+// Compare: kapanıştan önceki açık bölüm. Ortalanmış başlık (koyu + sönük satır), altında yan yana iki küçük
+// LED sayaç: soldaki sönük, sağdaki canlı. İkisi aynı hızda (4 sn, sabit hız) sayar; sağdaki kendi değerine
+// varınca durur, ışığı yanar, etiketinin yanında onay işareti belirir; soldaki saymayı sürdürür.
+// Sayılar uydurma değildir: pano bağlantısının iki gerçek süresi.
+// Referans bloğu: iki sayaçlı karşılaştırma (Counters), y≈24130-25002.
+import Check from '@lucide/astro/icons/check';
+import LedCounter from '@/components/led/LedCounter.astro';
+import SectionHead from '@/components/SectionHead.astro';
+
+interface Counter {
+  value: number;
+  /** Sayılan şey, tek sözcük; ekran okuyucu rakamla birlikte okur ("14 modül"). */
+  unit: string;
+  /** Sayacın altındaki etiket (noktasız). */
+  label: string;
+}
+
+interface Props {
+  title?: string;
+  muted?: string;
+  /** Sönük sayaç: büyük sayı, saymayı en son bitirir. */
+  plain?: Counter;
+  /** Canlı sayaç: küçük sayı, erken durur. */
+  live?: Counter;
+  /** Dock menünün mini ekranında bu bölümdeyken görünecek simge (varsayılan: NextGen işareti). */
+  glyph?: string;
+  id?: string;
+  class?: string;
+}
+
+// Sayılar gerçek olgudur: fabrika programı 30 saniyede bir imzalı durum özeti gönderir; 90 saniye haber gelmezse
+// pano kırmızıyla "haber yok" der (bilerek kapatılınca "kapatıldı").
+const {
+  title = 'Pano fabrikayı her 30 saniyede duyar',
+  muted = 'ses kesilirse 90. saniyede kırmızıyla söyler',
+  plain = { value: 90, unit: 'saniye', label: 'Haber gelmezse pano kırmızıya döner' },
+  live = { value: 30, unit: 'saniye', label: 'Fabrikadan imzalı durum özeti' },
+  glyph = 'bars',
+  id,
+  class: cls,
+} = Astro.props;
+const ceiling = Math.max(plain.value, live.value);
+---
+<section id={id} class:list={['section', cls]} data-dock-glyph={glyph}>
+  <div class="container">
+    <SectionHead title={title} muted={muted} align="center" />
+    <div class="pair">
+      <div class="item">
+        <LedCounter value={plain.value} until={ceiling} tone="muted" density={2} ease="linear" caption={false} reflect={false} lean="full" label={plain.unit} />
+        <p>{plain.label}</p>
+      </div>
+      <div class="item">
+        <LedCounter value={live.value} until={ceiling} density={2} ease="linear" status="auto" caption={false} reflect={false} lean="full" label={live.unit} />
+        <p class="live">{live.label}<Check class="icon-xs check" aria-hidden="true" /></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pair { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-40); width: 100%; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: var(--space-16); }
+  .live { display: flex; align-items: center; gap: 8px; color: var(--text-link); }
+  /* Onay işareti canlı sayaç hedefe varınca belirir (counter.ts kökte data-done yazar). */
+  .live :global(.check) { display: none; flex: none; }
+  .item :global([data-led-counter][data-done]) + .live :global(.check) { display: block; }
+  :global(html:not(.js)) .live :global(.check) { display: block; }
+</style>

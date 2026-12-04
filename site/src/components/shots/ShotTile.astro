@@ -1,0 +1,42 @@
+---
+// ShotTile: senaryo duvarının dar hücresinde (3 sütun) gerçek ekran. Açık nokta ızgaralı panel; üstte küçük etiket ve
+// başlık, altta garsonun telefonu panelin alt kenarından taşar. Eskiden burada yer tutucu müşteri yorumu dururdu.
+// Veri: src/data/screens.ts → WALL_SHOTS (cases.ts ve page/text.ts sırayla dağıtır).
+import Shot from './Shot.astro';
+import type { ShotId } from '@/data/screens';
+
+interface Props {
+  item: { shot: ShotId; label: string; title: string };
+}
+const { item } = Astro.props;
+---
+<figure class="tile">
+  <figcaption class="tile-text">
+    <span class="tile-label">{item.label}</span>
+    <span class="tile-title">{item.title}</span>
+  </figcaption>
+  <div class="tile-media">
+    <Shot id={item.shot} sizes="(max-width: 991px) 60vw, 220px" class="tile-shot" />
+  </div>
+</figure>
+
+<style>
+  .tile {
+    position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; margin: 0; aspect-ratio: 3 / 4.3;
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-xl);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(70% 50% at 50% 100%, color-mix(in srgb, var(--color-orange) 16%, transparent), transparent 70%),
+      radial-gradient(circle, color-mix(in srgb, var(--color-ink) 12%, transparent) 0.75px, transparent 1px);
+    background-size: auto, var(--dot-pitch, 8px) var(--dot-pitch, 8px);
+  }
+  .tile-text { display: flex; flex-direction: column; gap: 6px; padding: var(--space-24) var(--space-24) var(--space-16); }
+  .tile-label { color: var(--text-link); font-family: var(--font-mono); font-size: 0.75rem; }
+  .tile-title { color: var(--text-title); font-size: var(--font-size-body-l); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+  .tile-media { position: relative; flex: 1; }
+  .tile-media :global(.tile-shot) { position: absolute; top: 0; left: 50%; width: 74%; translate: -50% 0; }
+  @media (max-width: 991px) {
+    .tile { aspect-ratio: auto; height: 420px; max-width: 360px; margin-inline: auto; }
+    .tile-media :global(.tile-shot) { width: 62%; }
+  }
+</style>

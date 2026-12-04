@@ -1,0 +1,42 @@
+---
+// 404 sayfası: tam ekran gece zemin; üstte işaret, ortada "404" yazan LED cihaz ("sinyal yok" şeridiyle), altında
+// kısa başlık, tek cümle ve üç bağlantı. Sayfa arama motorlarına kapalıdır. Sayfa testi gövdede iki logonun
+// adresini arar (/logo.svg burada, /logo-kucuk.svg sekme simgesinde).
+import Base from '@/layouts/Base.astro';
+import Button from '@/components/Button.astro';
+import LedDevice from '@/components/led/LedDevice.astro';
+
+const T = {
+  title: 'Sayfa bulunamadı',
+  description: 'Aradığınız sayfa taşınmış ya da hiç olmamış olabilir.',
+  label: '404: sayfa bulunamadı',
+  strip: 'Sinyal yok',
+  heading: 'Bu kamerada görüntü yok',
+  body: 'Aradığınız sayfa taşınmış ya da hiç olmamış olabilir. Ana sayfadan ya da örnek panodan devam edin.',
+  home: 'Ana sayfaya dön',
+  demo: 'Örnek pano',
+  login: 'Panoya giriş',
+};
+---
+<Base title={T.title} description={T.description} noindex headerTone="dark">
+  <section class="nf section theme-dark" data-dark-section data-dock-glyph="kamera">
+    <div class="container flex flex-col items-center gap-s64 text-center fade-in">
+      <img class="nf-mark" src="/logo.svg" alt="" width="56" height="56" />
+      <LedDevice text="404" density={3} label={T.label} strip={T.strip} lean="soft" />
+      <div class="flex flex-col items-center gap-s16">
+        <h1 class="text-h2">{T.heading}</h1>
+        <p class="max-w-(--max-width-narrow) text-body-l">{T.body}</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-s24">
+        <Button href="/">{T.home}</Button>
+        <Button href="/demo" variant="link">{T.demo}</Button>
+        <Button href="/pano" variant="link">{T.login}</Button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { display: flex; align-items: center; min-height: 100vh; min-height: 100svh; background-color: var(--background-dark); }
+  .nf-mark { display: block; width: 56px; height: 56px; margin-bottom: calc(-1 * var(--space-24)); opacity: 0.9; }
+</style>

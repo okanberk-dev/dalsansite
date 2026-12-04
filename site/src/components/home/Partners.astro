@@ -1,0 +1,209 @@
+---
+// Neyi tanır (eski Partners): gece bölümün ikinci bloğu. Solda yapışkan başlık, sağda dağınık yerleşimli duvar:
+// NextGen Detector'ın tanıdığı öğeler ve kurallar (src/data/detects.ts), her biri çizgi işaret + ad + kısa açıklama.
+// ≥768 px (ve kaydırma zaman çizelgesi destekleniyorsa): bölüm (logo + 0,4) / 7,5 ekran boyuna uzar, sahne
+// yapışır, logolar iki sütunda farklı hızlarla aşağıdan yukarı süzülür (yakın olan hızlı ve üstte). Hareket
+// salt CSS'tir (view-timeline); betik yoktur. Destek yoksa, hareket azaltılmışsa: 3 sütunlu durağan ızgara;
+// ≤767 px: başlık üstte, 2 sütunlu ızgara.
+// Kartlar src/data/detects.ts'ten gelir: her öğe kendi çizgi işareti + ad + kısa açıklama. Müşteri logosu yoktur.
+// Tema vermez; ana sayfa bu bloğu Proof ile aynı .theme-dark kutusuna koyar.
+// Referans bloğu: "TRUST" (pin, scene, layout, field, item, logo, partners-drift), y≈9434-12122.
+import { DETECT_MARKS as SAMPLE_MARKS, DETECTS } from '@/data/detects';
+
+/** Duvardaki bir kart: görsel dosyası (src), satır içi SVG (svg) ya da detects.ts işareti (mark) + ad. */
+interface PartnerLogo {
+  name: string;
+  src?: string;
+  ratio?: number;
+  mark?: string;
+  svg?: string;
+  href?: string;
+  sector?: string;
+  type?: 'tight' | 'caps' | 'mono' | 'light';
+  placeholder?: true;
+  sample?: true;
+}
+
+interface Props {
+  /** Başlık satırları (her öğe bir satır). */
+  title?: string[];
+  logos?: PartnerLogo[];
+  /** Dock menünün mini ekranında bu bölümdeyken görünecek simge. */
+  glyph?: string;
+  id?: string;
+  class?: string;
+}
+
+const T = {
+  title: ['Görüntüde ne varsa', 'kurala göre okunur'],
+  note: 'Yüz tanımaz; kişiyi değil, konumu izler.',
+  alt: (name: string) => `${name} işareti`,
+};
+const {
+  title = T.title,
+  logos = DETECTS.map((d) => ({ name: d.name, sector: d.sector, mark: d.mark as never, sample: true as const })),
+  glyph = 'eye',
+  id,
+  class: cls,
+} = Astro.props;
+
+// Dağınık yerleşim: sıradaki her logo için yatay konum (alan genişliğinin yüzdesi; tekler sol, çiftler sağ sütun)
+// ve derinlik (0-1). Derin logo yavaş süzülür ve altta kalır. Değerler referans duvarından ölçüldü.
+const SLOTS: [x: number, depth: number][] = [
+  [8.3, 0.23], [52.1, 0.43], [7.4, 0.5], [56.0, 0.17], [2.2, 0.554], [51.0, 0.5], [2.6, 0.1], [51.8, 0.5],
+  [11.1, 0.38], [53.6, 0.54], [3.9, 0.03], [52.3, 0.57], [3.7, 0.046], [55.3, 0.95], [8.0, 0.37], [58.3, 0.53],
+  [5.1, 0.23], [50.7, 0.5], [6.9, 0.21], [51.8, 0.61], [3.1, 0.89], [54.2, 0.71],
+];
+/** Süzülme, alan yüksekliğinin yüzdesiyle (cqh): ilk logonun girişi, son logonun ardındaki pay, hız aralığı. */
+const DRIFT = { centre: 50, lead: 5, tail: 20, slow: 0.7, range: 0.6, perScreen: 7.5, extra: 0.4 };
+
+const count = logos.length;
+const pinScreens = (count + DRIFT.extra) / DRIFT.perScreen;
+const travel = pinScreens * 100;
+const step = count > 1 ? (travel - DRIFT.lead - DRIFT.tail) / (count - 1) : 0;
+const items = logos.map((logo, i) => {
+  const [x, depth] = SLOTS[i % SLOTS.length];
+  const speed = DRIFT.slow + DRIFT.range * depth;
+  const at = DRIFT.lead + step * i;
+  return {
+    logo,
+    style: [
+      `--drift-x:${x}%`,
+      `--drift-from:${(DRIFT.centre + at * speed).toFixed(1)}cqh`,
+      `--drift-to:${(DRIFT.centre + (at - travel) * speed).toFixed(1)}cqh`,
+      `z-index:${Math.round(depth * 10)}`,
+    ].join(';'),
+  };
+});
+const note = T.note;
+---
+<div class:list={['pin', cls]} style={`--pin-screens:${pinScreens.toFixed(4)}`}>
+  <section id={id} class="section scene" data-dock-glyph={glyph}>
+    <div class="container layout">
+      <div class="head">
+        <h2>{title.map((line, i) => <>{i > 0 && <br />}{line}{' '}</>)}</h2>
+        {note && <p class="note text-body-s">{note}</p>}
+      </div>
+      <ul class="field" aria-hidden={logos.every((logo) => logo.placeholder) ? 'true' : undefined}>
+        {items.map(({ logo, style }) => (
+          <li class="item" style={style}>
+            {logo.src ? (
+              <img class="logo filter-logo" src={logo.src} alt={T.alt(logo.name)} loading="lazy" decoding="async"
+                width={Math.round(160 * (logo.ratio ?? 2.5))} height="160" />
+            ) : logo.svg ? (
+              <Fragment>
+                {logo.href ? (
+                  <a class:list={['logo', 'brand', 'brand-real', `brand-${logo.type ?? 'tight'}`]} href={logo.href} target="_blank" rel="noopener">
+                    <span class="brand-mark brand-file" aria-hidden="true" set:html={logo.svg} />
+                    <span class="brand-text">
+                      <span class="brand-name">{logo.name}</span>
+                      {logo.sector && <span class="brand-sector">{logo.sector}</span>}
+                    </span>
+                  </a>
+                ) : (
+                  <span class:list={['logo', 'brand', 'brand-real', `brand-${logo.type ?? 'tight'}`]}>
+                    <span class="brand-mark brand-file" aria-hidden="true" set:html={logo.svg} />
+                    <span class="brand-text">
+                      <span class="brand-name">{logo.name}</span>
+                      {logo.sector && <span class="brand-sector">{logo.sector}</span>}
+                    </span>
+                  </span>
+                )}
+              </Fragment>
+            ) : logo.mark ? (
+              <span class:list={['logo', 'brand', `brand-${logo.type ?? 'tight'}`]}>
+                <svg class="brand-mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={SAMPLE_MARKS[logo.mark as string]} />
+                <span class="brand-text">
+                  <span class="brand-name">{logo.name}</span>
+                  {logo.sector && <span class="brand-sector">{logo.sector}</span>}
+                </span>
+              </span>
+            ) : (
+              <span class="logo word">{logo.name}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</div>
+
+<style>
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center;
+    gap: var(--space-40) var(--space-64);
+  }
+  .head { position: relative; }
+  /* Etiket başlığın hemen altında asılı durur; başlığın dikey ortalanmasını bozmaz. */
+  .note {
+    position: absolute; top: calc(100% + var(--space-24)); left: 0;
+    padding: 4px var(--space-12); border: 1px solid var(--border-neutral); border-radius: var(--radius-pill);
+    font-family: var(--font-mono); line-height: 1.4; white-space: nowrap;
+  }
+  .field {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: var(--space-40);
+    margin: 0; padding: 0; list-style: none;
+  }
+  .item { display: block; max-width: 100%; }
+  .logo { display: block; width: auto; height: 72px; object-fit: contain; object-position: left center; opacity: 0.5; }
+  /* Logo dosyası gelene kadar ad, aynı kutuda nötr bir söz işareti olarak durur. */
+  .word {
+    display: flex; align-items: center; color: var(--text-title); white-space: nowrap;
+    font-size: var(--font-size-h3); font-weight: 500; letter-spacing: -0.045em;
+  }
+
+  /* Hayali işletme: kendi işareti + ad + küçük tür satırı. Dört yazı biçimi logoları birbirinden ayırır. */
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text-title); white-space: nowrap; opacity: 0.92; }
+  .brand-mark { flex: none; width: 54px; height: 54px; }
+  /* Gerçek işletme: kendi logosu (tek renk SVG, yazı rengini alır), temsili olanlardan daha belirgin; sitesine bağlıdır. */
+  .brand-real { opacity: 1; text-decoration: none; }
+  a.brand-real { transition: color var(--duration-fast) linear; }
+  a.brand-real:hover { color: var(--text-link); }
+  a.brand-real:focus-visible { outline: 2px solid var(--border-accent); outline-offset: 6px; border-radius: var(--radius-s); }
+  .brand-file { display: flex; width: auto; }
+  .brand-file :global(svg) { width: auto; height: 100%; fill: currentColor; }
+  .brand-text { display: flex; flex-direction: column; gap: 4px; }
+  .brand-name { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.05em; }
+  .brand-caps .brand-name { font-size: 19px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+  .brand-mono .brand-name { font-family: var(--font-mono); font-size: 21px; font-weight: 500; letter-spacing: -0.02em; }
+  .brand-light .brand-name { font-size: 32px; font-weight: 300; letter-spacing: -0.04em; }
+  .brand-sector { font-size: 13px; line-height: 1; letter-spacing: 0.02em; color: var(--text-body); }
+
+  @media (max-width: 767px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .brand { gap: 10px; }
+    .brand-mark { width: 34px; height: 34px; }
+    .brand-name, .brand-light .brand-name { font-size: 19px; }
+    .brand-caps .brand-name { font-size: 13px; }
+    .brand-mono .brand-name { font-size: 14px; }
+    .brand-sector { font-size: 11px; }
+    .note { position: static; display: inline-block; margin-top: var(--space-12); }
+    .field { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .logo { height: 48px; }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+      .pin { height: calc(var(--pin-screens) * 100svh); view-timeline: --partners block; }
+      .scene { position: sticky; top: 0; height: 100svh; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+      .layout { height: 100%; }
+      .field {
+        position: relative; display: block; align-self: stretch; overflow: hidden; container-type: size;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, var(--mask-solid) 14%, var(--mask-solid) 86%, transparent);
+        mask-image: linear-gradient(to bottom, transparent, var(--mask-solid) 14%, var(--mask-solid) 86%, transparent);
+      }
+      .item {
+        position: absolute; top: 0; left: var(--drift-x); max-width: 46%; will-change: translate;
+        animation: partners-drift linear both;
+      }
+      /* Zaman çizelgesi ayrı kuralda: aynı kuralda kalırsa CSS küçültücü onu `animation` kısaltmasına katıyor,
+         Chrome kısaltmadaki zaman çizelgesini geçersiz sayıp animasyonu hiç başlatmıyordu. */
+      .field .item { animation-timeline: --partners; animation-range: contain; }
+    }
+  }
+  @keyframes partners-drift {
+    0% { translate: 0 var(--drift-from); }
+    to { translate: 0 var(--drift-to); }
+  }
+</style>

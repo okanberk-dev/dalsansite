@@ -1,0 +1,83 @@
+---
+// Senaryo duvarı (referans: 12 sütunlu satırlar, `start` sola `end` sağa yaslı hücreler, kaydırma paralaksı).
+// Her satır kendi görünüm zaman çizgisini kurar (.parallax-trigger); hücreler satır ekrandan geçerken farklı
+// hızda kayar: dar hücre 160 px (parallax-l), geniş hücre 40 px (parallax-s). Paralaks yalnız ≥992 px'te ve
+// hareket azaltılmamışsa çalışır; ≤767 px'te hücreler tek sütuna iner.
+// Kartın oranı genişliğinden çıkar: 5 sütun → 3:4, 6 sütun → 4:3, 8 sütun → 16:9. Alıntı (3 sütun) dikeyde ortalanır.
+import { caseHref, type WallCell, type WallRow } from '@/data/cases';
+import CaseCard from './CaseCard.astro';
+import CaseVisual from './CaseVisual.astro';
+import ShotTile from '@/components/shots/ShotTile.astro';
+
+interface Props {
+  rows: WallRow[];
+  /** Kart başlıklarının düzeyi (bölüm başlığı h2 ise h3). */
+  as?: 'h2' | 'h3' | 'h4';
+  class?: string;
+}
+const { rows, as = 'h3', class: cls = '' } = Astro.props;
+
+const RATIO: Record<number, string> = { 5: '3 / 4', 6: '4 / 3', 8: '16 / 9' };
+const cells = (row: WallRow) => [
+  { cell: row.start, side: 'start' },
+  ...(row.end ? [{ cell: row.end, side: 'end' }] : []),
+] as { cell: WallCell; side: 'start' | 'end' }[];
+---
+
+<div class:list={['wall flex w-full flex-col', cls]}>
+  {
+    rows.map((row) => (
+      <div class="wall-row parallax-trigger grid">
+        {cells(row).map(({ cell, side }) => (
+          <div
+            class:list={['wall-cell parallax', cell.span <= 5 ? 'parallax-l' : 'parallax-s', `wall-${side}`, cell.kind === 'shot' && 'wall-centered']}
+            style={`--span:${cell.span}`}
+          >
+            {cell.kind === 'case' ? (
+              <CaseCard title={cell.item.title} href={caseHref(cell.item)} mark={cell.item.mark} ratio={RATIO[cell.span]} palette={cell.item.palette} as={as}>
+                <CaseVisual thumb={cell.item.thumb} />
+              </CaseCard>
+            ) : (
+              <ShotTile item={cell.item} />
+            )}
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .wall {
+    gap: var(--section-vertical);
+  }
+  .wall-row {
+    align-items: start;
+    gap: var(--space-64) var(--space-24);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .wall-start {
+    grid-column: 1 / span var(--span);
+  }
+  .wall-end {
+    grid-column: span var(--span) / -1;
+  }
+  .wall-centered {
+    align-self: center;
+  }
+  /* Referansta paralaks yalnız masaüstünde çalışır. */
+  @media (max-width: 991px) {
+    .wall-cell.parallax {
+      animation: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .wall-row {
+      row-gap: var(--section-vertical);
+    }
+    .wall-start,
+    .wall-end {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

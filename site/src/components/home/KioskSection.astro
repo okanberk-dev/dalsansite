@@ -1,0 +1,69 @@
+---
+// Ana sayfa "izleme ekranı" bölümü (#izleme-ekrani, açık zemin). ≥992 px'te iki sütun: solda başlık, onay işaretli
+// maddeler ve örnek panoya bağlantı; sağda sürüklenerek dönen 3B saha ekranı (Kiosk3D): ekranda canlı izleme,
+// kameraya dokununca uyarı bandı ve anons, altta iki hoparlör. ≤991 px'te tek sütun: önce metin, sonra model.
+// Maddeler ürünün gerçekten yaptığıdır (DALSAN docs/01, docs/17 §11, docs/19); ekrandaki kameralar ve olaylar örnektir.
+import Button from '@/components/Button.astro';
+import Kiosk3D from '@/components/Kiosk3D.astro';
+import LedArrow from '@/components/LedArrow.astro';
+import SectionHead from '@/components/SectionHead.astro';
+
+interface Props {
+  title?: string;
+  /** Başlığın sönük ikinci satırı. */
+  muted?: string;
+  /** Kısa açıklama (gövde cümlesi, noktalı). */
+  lead?: string;
+  /** Onay işaretli maddeler (noktasız). */
+  facts?: string[];
+  /** Bağlantının etiketi ve adresi. */
+  cta?: { label: string; href: string };
+  id?: string;
+  class?: string;
+}
+
+const {
+  title = 'Fabrikada bir ekran',
+  muted = 'uyarı önündeki herkese',
+  lead = 'İzleme ekranı fabrikanın kendi bilgisayarında açılır. Modeli sürükleyerek çevirin, bir kameraya dokunun: bant çıkar, anons çalar. Ekrandaki kameralar ve olaylar örnektir.',
+  facts = [
+    'Program fabrikanın bilgisayarında çalışır, internet kesilse de izler',
+    'Kritik uyarı kabul edilene ya da olay bitene kadar ekranda kalır',
+    'Anons bilgisayarın hoparlöründen, Bluetooth ya da IP hoparlörden',
+    'Her olay kanıt fotoğrafıyla saklanır',
+    'Uzak pano fabrikadan 30 saniyede bir özet alır',
+  ],
+  cta = { label: 'Örnek panoyu açın', href: '/demo' },
+  id = 'izleme-ekrani',
+  class: cls,
+} = Astro.props;
+---
+<section id={id} class:list={['section kiosk', cls]} data-dock-glyph="screen">
+  <div class="container cols">
+    <div class="copy">
+      <SectionHead title={title} muted={muted} lead={lead} class="head" />
+      {facts.length > 0 && (
+        <ul class="facts">
+          {facts.map((fact) => <li><LedArrow shape="check" still />{fact}</li>)}
+        </ul>
+      )}
+      <Button variant="link" href={cta.href}>{cta.label}</Button>
+    </div>
+    <div class="model">
+      <Kiosk3D size="l" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-64) var(--space-48); }
+  .copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .copy :global(.head) { margin-bottom: var(--space-40); }
+  .facts { display: flex; flex-direction: column; gap: var(--space-12); margin: 0 0 var(--space-40); padding: 0; list-style: none; --led-on: var(--text-link); }
+  .facts li { display: flex; align-items: flex-start; gap: var(--space-12); color: var(--text-title); font-size: var(--font-size-body); line-height: 1.4; }
+  .facts :global(.led-arrow) { flex: none; margin-top: 3px; }
+  .model { display: flex; justify-content: center; min-width: 0; }
+  @media (max-width: 991px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

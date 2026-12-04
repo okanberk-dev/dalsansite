@@ -1,0 +1,80 @@
+---
+// DarkEdge: açık ↔ gece bölümler arasındaki geçiş. Bize ait motif: nokta vuruşlu yazıcı çıktısı ve fiş kenarı.
+// Gece zemin, 8 px'lik sayfa ızgarasına oturan satırlarda kenarı yarım piksel adımlarla küçülen yuvarlatılmış
+// karelere çözülür (LED ekranlardaki hücreyle aynı biçim). Cephe düzdür; gece tarafında, bölüme iki satır kala
+// fiş delikleri gibi bir perforasyon sırası durur. Betik yok, hareket yok: desen derleme anında üretilen 8 px
+// genişliğinde bir SVG sütunudur ve CSS maskesi olarak yatayda döşenir; rengi maskenin altındaki zemin verir.
+//
+// Gece bölümün hemen ÜSTÜNE konuyorsa side="top", hemen ALTINA konuyorsa side="bottom".
+// Renk komşu gece bölümün zeminiyle aynı olmalı: `.theme-dark` varsayılanı için tone="default", derin siyah
+// zeminler (alt bilgi, kapanış: --background-dark / --background-stage) için tone="stage".
+interface Props {
+  /** Geçiş gece bölümün üstünde mi, altında mı. */
+  side: 'top' | 'bottom';
+  /** Komşu gece bölümün zemini: default = gece yeşili, stage = derin siyah. */
+  tone?: 'default' | 'stage';
+  class?: string;
+}
+const { side, tone = 'default', class: cls } = Astro.props;
+
+// Izgara hücresi (px): sayfa nokta ızgarasıyla (--dot-pitch) aynı, kareler zemin noktalarının üstüne oturur.
+const CELL = 8;
+// Köşe yarıçapı / kenar: LED hücresindeki oranla aynı (src/scripts/led/constants.ts CELL.corner).
+const CORNER = 0.28;
+// Ekran başına satır planı. Çözülen satır sayısı kenar adımını belirler: masaüstünde her yarım piksellik adım
+// iki satır sürer (çift vuruş), telefonda tek satır. `solid` gece tarafında dolu kalan satırlardır.
+const PLANS = { l: { rows: 32, solid: 4 }, m: { rows: 22, solid: 4 }, s: { rows: 15, solid: 3 } } as const;
+
+/** Tek sütunluk desen: açık uçtan geceye doğru büyüyen kareler. CSS maskesi olarak kullanılacak veri adresi. */
+function column(fade: number): string {
+  let marks = '';
+  for (let row = 0; row < fade; row++) {
+    const edge = Math.max(1, Math.round(((row + 1) / (fade + 1)) * CELL * 2) / 2);
+    const at = (CELL - edge) / 2;
+    marks += `<rect x='${at}' y='${row * CELL + at}' width='${edge}' height='${edge}' rx='${+(edge * CORNER).toFixed(2)}'/>`;
+  }
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${CELL}' height='${fade * CELL}'>${marks}</svg>`;
+  return `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+}
+const style = Object.entries(PLANS)
+  .map(([key, plan]) => `--edge-tile-${key}:${column(plan.rows - plan.solid)}`)
+  .join(';');
+---
+<div class:list={['edge', cls]} data-edge data-side={side} data-tone={tone} style={style} aria-hidden="true"></div>
+
+<style>
+  .edge {
+    --edge-dark: var(--color-dark-green);
+    --edge-paper: var(--background-default);
+    --edge-cell: var(--dot-pitch);
+    --edge-rows: 32;
+    --edge-solid: 4;
+    --edge-tile: var(--edge-tile-l);
+    --edge-fade-height: calc((var(--edge-rows) - var(--edge-solid)) * var(--edge-cell));
+    --edge-solid-height: calc(var(--edge-solid) * var(--edge-cell));
+    position: relative; z-index: var(--z-raised); height: calc(var(--edge-rows) * var(--edge-cell));
+    margin-block: -1px; pointer-events: none;
+    background-color: var(--edge-dark);
+    /* İki maske katmanı: döşenen kare sütunu (çözülme) + gece tarafındaki dolu şerit. */
+    -webkit-mask:
+      var(--edge-tile) 0 0 / var(--edge-cell) var(--edge-fade-height) repeat-x,
+      linear-gradient(black, black) 0 100% / 100% var(--edge-solid-height) no-repeat;
+    mask:
+      var(--edge-tile) 0 0 / var(--edge-cell) var(--edge-fade-height) repeat-x,
+      linear-gradient(black, black) 0 100% / 100% var(--edge-solid-height) no-repeat;
+  }
+  .edge[data-tone='stage'] { --edge-dark: var(--background-stage); }
+  /* Köprü: kapanış bölümü (Closing.astro) derin siyahtır ama çağrıları henüz tone vermiyor; o geçişler sınıfından
+     ya da komşusundan tanınır. İki çağrı tone="stage" alınca bu kural silinir. */
+  .edge:is(.closing-edge, :has(+ :global(.deep))) { --edge-dark: var(--background-stage); }
+  /* Gece altta kurulur; bölümün altına konan geçiş aynı desenin baş aşağı halidir. */
+  .edge[data-side='bottom'] { scale: 1 -1; }
+  /* Perforasyon: dolu şeridin ikinci satırında zemin renginde delikler. */
+  .edge::after {
+    content: ''; position: absolute; inset-inline: 0;
+    bottom: calc(var(--edge-solid-height) - 2 * var(--edge-cell)); height: var(--edge-cell);
+    background: radial-gradient(circle, var(--edge-paper) 1.25px, transparent 1.75px) 0 0 / var(--edge-cell) var(--edge-cell) repeat-x;
+  }
+  @media (max-width: 991px) { .edge { --edge-rows: 22; --edge-tile: var(--edge-tile-m); } }
+  @media (max-width: 767px) { .edge { --edge-rows: 15; --edge-solid: 3; --edge-tile: var(--edge-tile-s); } }
+</style>

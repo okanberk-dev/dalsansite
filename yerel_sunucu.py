@@ -41,6 +41,13 @@ DENEME_ANAHTARI = "yerel-deneme-anahtari-yalniz-bu-bilgisayar-icin"
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("image/svg+xml", ".svg")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
+# İnce Docker imajında /etc/mime.types yok: ana sayfanın görselleri ve betikleri
+# nosniff altında doğru türle gitmezse tarayıcı açmaz.
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("text/css", ".css")
 
 
 def _api_modulleri() -> dict[str, ModuleType]:
@@ -66,6 +73,20 @@ def _ortak_basliklar() -> list[tuple[str, str]]:
     return basliklar
 
 
+def _klasor_basliklari() -> list[tuple[str, list[tuple[str, str]]]]:
+    """vercel.json'da "/klasor/(.*)" kaynaklı başlıklar (ör. karma adlı dosyalara
+    uzun önbellek): adres o klasörle başlarsa eklenir."""
+    ayar = json.loads((KOK / "vercel.json").read_text(encoding="utf-8"))
+    sonuc = []
+    for kural in ayar.get("headers", []):
+        kaynak = kural.get("source", "")
+        if kaynak != "/(.*)" and kaynak.endswith("/(.*)"):
+            sonuc.append(
+                (kaynak[: -len("(.*)")], [(b["key"], b["value"]) for b in kural.get("headers", [])])
+            )
+    return sonuc
+
+
 def _yonlendirmeler() -> dict[str, str]:
     """vercel.json'daki "rewrites": adres değişmeden başka sayfa sunulur
     (/demo -> pano sayfası). Yalnız tam eşleşen kaynaklar."""
@@ -75,6 +96,7 @@ def _yonlendirmeler() -> dict[str, str]:
 
 API_MODULLERI = _api_modulleri()
 ORTAK_BASLIKLAR = _ortak_basliklar()
+KLASOR_BASLIKLARI = _klasor_basliklari()
 YONLENDIRMELER = _yonlendirmeler()
 
 
@@ -116,10 +138,16 @@ class YerelIsleyici(_pano.Isleyici):
         tur = mimetypes.guess_type(hedef.name)[0] or "application/octet-stream"
         if tur.startswith("text/") or tur in ("application/javascript", "image/svg+xml"):
             tur += "; charset=utf-8"
+        ozel = [
+            b for onek, bs in KLASOR_BASLIKLARI if kod == 200 and yol.startswith(onek) for b in bs
+        ]
         self.send_response(kod)
         self.send_header("Content-Type", tur)
         self.send_header("Content-Length", str(len(veri)))
-        self.send_header("Cache-Control", "no-cache")
+        if not any(anahtar == "Cache-Control" for anahtar, _ in ozel):
+            self.send_header("Cache-Control", "no-cache")
+        for anahtar, deger in ozel:
+            self.send_header(anahtar, deger)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(veri)

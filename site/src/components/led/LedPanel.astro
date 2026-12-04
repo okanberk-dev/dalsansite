@@ -1,0 +1,202 @@
+---
+// LED cihaz gövdesi: fabrikadaki uyarı ekranı. İnce çerçeve, çökük ekran ve alt şerit: solda durum ışığı ile
+// mono etiket, sağda fiş çıkış yuvası (isteğe bağlı kısa fiş ucuyla). İçine LedMatrix konur.
+// Oranlar: çerçeve 8 px, gövde köşesi 24 px, ekran köşesi gövdeyle eş merkezli (24 - 8 = 16 px); şerit 48 px.
+// data-status: on | off | blink (durum ışığı) · data-live: çerçevede "canlı" turuncu ışık.
+// Alt şerit süstür (aria-hidden); anlam taşıyan ad ekranın kendi etiketinden gelir.
+// Etkileşim (işaretçiyle; sekme sırasına girmez): betik gövdeye data-led-press yazar, basılıyken gövde hafifçe
+// çöker. Fiş uçlu gövdeye tıklanınca fiş biraz daha çıkar, kopup düşerken söner, yuvadan yeni uç gelir
+// (src/scripts/led/paper.ts → .led-paper[data-feed]). Hareket azaltmada ikisi de yoktur.
+import { SITE } from '@/config/site';
+import { langOf, INTL } from '@/i18n';
+
+interface Props {
+  /** Alt şeritteki mono yazı ("Açık masa"). Verilmezse marka adı; `false` yazıyı kaldırır. Sonuna nokta konmaz. */
+  label?: string | false;
+  /** Durum ışığı. */
+  status?: 'on' | 'off' | 'blink';
+  /** Çerçevede "canlı" ışığı. */
+  live?: boolean;
+  /** Durumu betik sürsün (ekran açılınca yanar; sayaç sayarken yanıp söner). */
+  auto?: boolean;
+  /** Yuvadan sarkan kısa fiş ucu. */
+  paper?: boolean;
+  class?: string;
+}
+
+const { label, status = 'on', live = false, auto = false, paper = false, class: cls } = Astro.props;
+// Şerit yazısı cihaz etiketi gibi büyük harfle basılır (Türkçe kurallarıyla: i → İ).
+const text = label === false ? undefined : (label ?? SITE.name).toLocaleUpperCase(INTL[langOf(Astro.url)]);
+---
+
+<div
+  class:list={['led-panel', cls]}
+  data-led-panel
+  data-status={status}
+  data-live={live ? 'true' : undefined}
+  data-status-auto={auto ? '' : undefined}>
+  <div class="led-screen"><slot /></div>
+  <div class="led-strip" aria-hidden="true">
+    <i class="led-status"></i>
+    {text && <span class="led-label">{text}</span>}
+    <span class="led-slot">{paper && <i class="led-paper" />}</span>
+  </div>
+</div>
+
+<script>
+  import '@/scripts/led/paper';
+</script>
+
+<style>
+  .led-panel {
+    /* Gövde renkleri: sahne siyahına beyazın ince karışımları; vurgu turuncu, fiş kâğıt beyazı. */
+    --led-line: color-mix(in srgb, var(--text-on-accent) 9%, transparent);
+    --led-body: color-mix(in srgb, var(--text-on-accent) 7%, var(--background-stage));
+    --led-body-low: color-mix(in srgb, var(--text-on-accent) 3%, var(--background-stage));
+    --led-label-ink: color-mix(in srgb, var(--text-on-accent) 46%, transparent);
+    --led-paper-ink: var(--color-paper);
+    --led-bezel: 8px;
+    --led-chin: 48px;
+    --led-rim:
+      inset 0 1px 0 color-mix(in srgb, var(--text-on-accent) 14%, transparent), inset 0 0 0 1px var(--led-line);
+    --led-live:
+      inset 0 0 0 1px color-mix(in srgb, var(--background-accent) 32%, transparent),
+      0 0 32px color-mix(in srgb, var(--background-accent) 20%, transparent);
+    --led-drop: var(--shadow-panel);
+
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(var(--led-body), var(--led-body-low));
+    box-shadow: var(--led-rim), var(--led-drop);
+    transition:
+      box-shadow var(--duration-slow) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+  /* Basma: gövde bir piksel çöker, bırakınca yerine gelir. */
+  .led-panel[data-led-press] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .led-panel[data-led-press]:active {
+    transform: translateY(1px) scale(0.992);
+    transition-duration: 60ms;
+  }
+  .led-panel[data-live] {
+    box-shadow: var(--led-rim), var(--led-live), var(--led-drop);
+  }
+
+  .led-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: var(--led-bezel) var(--led-bezel) 0;
+    padding: calc(var(--space-24) + 4px);
+    border-radius: calc(var(--radius-xl) - var(--led-bezel));
+    background: var(--background-stage);
+    box-shadow:
+      inset 0 0 0 1px var(--led-line),
+      inset 0 2px 8px var(--background-stage);
+  }
+
+  .led-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    height: var(--led-chin);
+    padding-inline: calc(var(--led-bezel) + var(--space-12));
+  }
+  /* Durum ışığı: yuvarlak, açıkken vurgu renginde. */
+  .led-status {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--background-stage);
+    box-shadow: inset 0 0 0 1px var(--led-line);
+    transition:
+      background var(--duration-base),
+      box-shadow var(--duration-base);
+  }
+  .led-panel:is([data-status='on'], [data-status='blink']) .led-status {
+    background: var(--background-accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--background-accent) 72%, transparent);
+  }
+  .led-panel[data-status='blink'] .led-status {
+    animation: led-status-blink calc(var(--duration-base) * 1.5) steps(2, jump-none) infinite;
+  }
+  @keyframes led-status-blink {
+    to {
+      background: var(--background-stage);
+      box-shadow: inset 0 0 0 1px var(--led-line);
+    }
+  }
+  .led-label {
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    /* Satır yüksekliği geniş: taşma gizliyken İ, Ö, Ş gibi harflerin işaretleri kesilmesin. */
+    line-height: 1.8;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--led-label-ink);
+  }
+  /* Fiş çıkış yuvası: ince koyu yarık. Dar gövdede kısalır. */
+  .led-slot {
+    position: relative;
+    flex: 0 1 48px;
+    min-width: 24px;
+    height: 4px;
+    margin-left: auto;
+    border-radius: var(--radius-pill);
+    background: var(--background-stage);
+    box-shadow:
+      inset 0 0 0 1px var(--led-line),
+      0 1px 0 var(--led-line);
+  }
+  /* Fiş ucu: yarıktan sarkan kâğıt; alt kenarı perforasyondan koparılmış gibi dişli. */
+  .led-paper {
+    position: absolute;
+    inset: 2px 6px auto;
+    height: 10px;
+    background: linear-gradient(color-mix(in srgb, var(--led-paper-ink) 48%, var(--background-stage)), var(--led-paper-ink) 40%);
+    -webkit-mask: radial-gradient(circle at 50% 100%, transparent 1px, black 1.5px) 50% 100% / 4px 100%;
+    mask: radial-gradient(circle at 50% 100%, transparent 1px, black 1.5px) 50% 100% / 4px 100%;
+  }
+
+  /* Fiş: üç adımda biraz daha çıkar, koparılıp düşerken söner, yuvadan yeni uç gelir. */
+  .led-paper {
+    transform-origin: 50% 0;
+  }
+  .led-paper[data-feed] {
+    animation: led-paper-feed 1100ms linear both;
+  }
+  @keyframes led-paper-feed {
+    0% { height: 10px; }
+    8%, 14% { height: 13px; }
+    22%, 28% { height: 16px; }
+    36%, 44% { height: 19px; transform: none; opacity: 1; animation-timing-function: var(--ease-standard); }
+    70% { height: 19px; transform: translateY(20px) rotate(7deg); opacity: 0; }
+    71% { height: 0; transform: none; opacity: 0; }
+    76% { height: 0; opacity: 1; animation-timing-function: var(--ease-out); }
+    100% { height: 10px; }
+  }
+
+  @media (max-width: 767px) {
+    .led-panel {
+      --led-live: inset 0 0 0 1px color-mix(in srgb, var(--background-accent) 32%, transparent);
+      --led-drop: 0 8px 16px -8px color-mix(in srgb, var(--background-stage) 64%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .led-panel[data-status='blink'] .led-status,
+    .led-paper[data-feed] {
+      animation: none;
+    }
+    .led-panel[data-led-press]:active {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+// Yarım daire gösterge kartı (referans: gauge / gaugeTrack / gaugeFill / gaugeDot / figure / end / ringTip).
+// Üstte sağa yaslı bilgi baloncuğu, altta 0-1 arası dolan yay, yayın ucunda halka, ortada büyük yazı.
+// Üzerine gelince baloncuk yükselir, uçtaki halka büyür. <Thumb> içinde kullanılır.
+import type { CaseTip } from '@/data/cases';
+
+interface Props {
+  /** 0-1 arası doluluk. */
+  value: number;
+  /** Ortadaki büyük yazı ("45 dk", "%75"). */
+  figure: string;
+  /** Yayın iki ucundaki küçük etiketler. */
+  ends?: [string, string];
+  label?: string;
+  /** Örnek veri etiketi. `true` → "örnek". */
+  sample?: boolean | string;
+  tip?: CaseTip;
+  class?: string;
+}
+const { value, figure, ends = ['0', '100'], label, sample = false, tip, class: cls = '' } = Astro.props;
+
+// Yay: merkez (50,50), yarıçap 44; soldan (6,50) sağa (94,50) saat yönünde.
+const R = 44;
+const v = Math.min(Math.max(value, 0), 1);
+const angle = Math.PI * v;
+const dotX = Math.round((50 - R * Math.cos(angle)) * 1000) / 1000;
+const dotY = Math.round((50 - R * Math.sin(angle)) * 1000) / 1000;
+const arc = `M${50 - R} 50 A${R} ${R} 0 0 1 ${50 + R} 50`;
+const sampleText = sample === true ? 'örnek' : sample || '';
+// Uzun yazı yayın içine sığsın: üç karakterden sonrası için punto küçülür.
+const figureSize = figure.length <= 3 ? 26 : Math.max(16, Math.round(26 - (figure.length - 3) * 2.5));
+---
+
+<div class:list={['gauge-card flex h-full flex-col bg-raised p-s40', cls]}>
+  <div class="flex justify-between gap-s16">
+    <p class="text-label text-body">{sampleText}</p>
+    {label && <p class="text-label text-body text-right">{label}</p>}
+  </div>
+  {
+    tip && (
+      <span class="gauge-tip mt-s16 grid gap-2 self-end rounded-m bg-invert p-s12 text-title">
+        <span class="text-label text-body">{tip.kicker}</span>
+        <span class="text-h5">{tip.title}</span>
+        {tip.note && <span class="tip-note flex items-center gap-2 text-label text-link">{tip.note}</span>}
+      </span>
+    )
+  }
+  <svg class="gauge mt-s16 min-h-0 w-full flex-1 overflow-visible" viewBox="0 0 100 60">
+    <path class="gauge-track" d={arc}></path>
+    <path class="gauge-fill" d={arc} pathLength="1" stroke-dasharray={`${v} 1`}></path>
+    <circle class="gauge-dot" cx={dotX} cy={dotY} r="2.6"></circle>
+    <text class="gauge-figure" x="50" y="50" font-size={figureSize}>{figure}</text>
+    <text class="gauge-end" x={50 - R} y="60" font-size="5">{ends[0]}</text>
+    <text class="gauge-end" x={50 + R} y="60" font-size="5">{ends[1]}</text>
+  </svg>
+</div>
+
+<style>
+  .gauge-card {
+    --pin-hover-scale: 1.3;
+    --gauge-stroke: 9;
+  }
+  .gauge path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: var(--gauge-stroke);
+  }
+  .gauge-track {
+    stroke: var(--background-dark);
+  }
+  .gauge-fill {
+    stroke: var(--background-accent);
+  }
+  .gauge-dot {
+    fill: var(--background-raised);
+    stroke: var(--background-inverse);
+    stroke-width: 1.4px;
+    transform-box: fill-box;
+    transform-origin: 50%;
+  }
+  .gauge-figure {
+    fill: var(--text-title);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    text-anchor: middle;
+  }
+  .gauge-end {
+    fill: var(--text-body);
+    text-anchor: middle;
+  }
+
+  .gauge-tip {
+    --text-title: var(--text-inverse);
+    --text-body: color-mix(in srgb, var(--text-inverse) 60%, transparent);
+    --text-link: color-mix(in srgb, var(--background-accent) 60%, var(--text-inverse));
+    width: max-content;
+    max-width: 100%;
+  }
+  .tip-note::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background-color: currentColor;
+  }
+
+  .gauge-tip,
+  .gauge-dot {
+    transition:
+      translate var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out);
+  }
+  :global(a:hover) .gauge-tip,
+  .gauge-card:hover .gauge-tip {
+    translate: 0 -8px;
+  }
+  :global(a:hover) .gauge-dot,
+  .gauge-card:hover .gauge-dot {
+    scale: var(--pin-hover-scale);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gauge-tip,
+    .gauge-dot {
+      transition: none;
+    }
+  }
+</style>

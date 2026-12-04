@@ -1,0 +1,706 @@
+---
+// Yolculuk: ana sayfanın ikinci bölümü. Referans bloğu: "timeline" (aEC5sW) + sahnesi (Oww-ka), y≈2132-8162.
+// Yapışkan sahne dört aşamayı kaydırmayla oynatır: kurulum mesajı → iskelet ızgara → kutucuklar → canlı pano.
+// Üç düzen vardır ve hangisinin geçerli olduğuna CSS karar verir (yerleşim kaymasın diye):
+//   - kaydırma (≥768 px, JS var, hareket serbest): 6,7 ekran yüksekliğinde yapışkan sahne, üstte kayan ray;
+//   - sekme (≤767 px): sahne durağan, ray yerine dört etiket; dokununca aşama değişir;
+//   - yığın (JS yok ya da hareket azaltılmış): dört aşama alt alta, her biri kendi durağan görseliyle.
+// Mantık: src/scripts/journey.ts. Ekrandaki rakamların hepsi temsilidir; pano çerçevesi bunu etiketle söyler.
+import Paperclip from '@lucide/astro/icons/paperclip';
+import ArrowUp from '@lucide/astro/icons/arrow-up';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Check from '@lucide/astro/icons/check';
+import Receipt from '@lucide/astro/icons/cctv';
+
+export interface JourneyStep {
+  /** Zaman çizgisindeki ve etiketlerdeki kısa ad. */
+  name: string;
+  /** Başlığın koyu ilk satırı. */
+  title: string;
+  /** Başlığın sönük devamı. */
+  line: string;
+  /** Aşamanın açıklaması (yığın düzeninde görünür, öbür düzenlerde ekran okuyucuya kalır). */
+  body: string;
+}
+
+interface Props {
+  /** Bölümün çapası (menü bağlantıları). */
+  id?: string;
+  /** Bölümün erişilebilir adı. */
+  label?: string;
+  /** Zaman çizgisinin erişilebilir adı. */
+  railLabel?: string;
+  /** Dört aşama. Sahne dört aşamaya göre çizilir, sayı değişmez. */
+  steps?: JourneyStep[];
+  /** Son bildirimin gittiği adres. */
+  href?: string;
+  class?: string;
+}
+
+// Başlıklar noktasız yazılır. Dört adım NextGen Detector'ın gerçek kurulum sırasıdır (yalnız Türkçe).
+const T = {
+  label: 'Kameradan panoya dört adım',
+  rail: 'Kurulum adımları',
+  step: (n: number) => `${n}. adım`,
+  message: {
+    to: 'Kime',
+    recipient: 'NextGen Yazılım',
+    text: 'Merhaba, fabrikamızda 6 kamera ve bir kayıt cihazı var. Forklift koridoru ve yükleme rampası için sesli uyarı istiyoruz.',
+    file: 'yerlesim-plani.pdf',
+  },
+  sent: 'Kameralar bağlandı',
+  shipped: { title: 'Pano canlı', hint: 'Örnek panoyu açın' },
+  app: { url: 'dalsan / pano', name: 'İzleme panosu', nav: ['Genel bakış', 'Kameralar', 'Olaylar', 'Raporlar'], title: 'Bugün', note: 'Temsili veri' },
+  hour: (h: number) => `${h}.00`,
+  pct: (n: number | string) => `%${n}`,
+  cards: ['Kameralar', 'Saatlik olay', 'Olay türü', 'Baret uyumu', 'İnceleme', 'Kurulum'],
+  stat: { value: '6 kamera', note: 'biri yeniden bağlanıyor' },
+  bars: ['Bölge', 'Mesafe', 'KKD'],
+  ring: 'Uyum oranı',
+  note: { before: 'Forklift Koridoru’nda', highlight: '2 ihlal', after: 'inceleme bekliyor', detail: 'En eskisi 6 dakika önce' },
+  list: ['Bölge', 'Kural', 'Hoparlör'],
+};
+const STEPS: JourneyStep[] = [
+  {
+    name: 'Bağlantı', title: 'Kameralar bağlanır', line: 'Mevcut kameralar ya da kayıt cihazı yeter',
+    body: 'Fabrikanın kendi bilgisayarına mevcut kameralar ya da kayıt cihazı (NVR) bağlanır. Yeni kamera gerekmez; sistem internetsiz de çalışır.',
+  },
+  {
+    name: 'Bölgeler', title: 'Bölgeler çizilir', line: 'Yasak alan, yaya yolu, yükleme alanı',
+    body: 'Yasak alan, yaya yolu ve yükleme alanı kamera görüntüsünün üstüne çizilir. Güvenli mesafe için zemin kalibre edilir.',
+  },
+  {
+    name: 'Deneme', title: 'Uyarılar denenir', line: 'Anons fabrikanın hoparlöründen duyulur',
+    body: 'Ekrandaki bant ve Türkçe sesli anons denenir: bilgisayarın hoparlörü, Bluetooth ya da IP hoparlör, bölüm bölüm.',
+  },
+  {
+    name: 'Pano', title: 'Pano açılır', line: 'Yetkililer telefondan izler',
+    body: 'Uzak izleme panosu kişisel hesaplarla açılır: İzleyici, Operatör, Yönetici. Fabrika 30 saniyede bir durum özeti gönderir.',
+  },
+];
+
+const {
+  label = T.label,
+  railLabel = T.rail,
+  steps = STEPS,
+  href = '/demo',
+  class: className,
+  id,
+} = Astro.props;
+
+// Aşamalar arasındaki süs noktaları (referansta hafta noktaları: 0, 1 ve 2 adet). Süre bildirmez.
+const BETWEEN = [0, 1, 2];
+const dots = BETWEEN.flatMap((n, a) => Array.from({ length: n }, (_, r) => a + (r + 1) / (n + 1)));
+
+// --- Sahne içeriği (hepsi temsili) ---
+const message = T.message;
+const sent = T.sent;
+const shipped = T.shipped;
+const app = T.app;
+
+// Saatlik olay sayısı (temsili). Çizgi 12 noktadan geçer.
+const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(T.hour);
+const sales = [1, 3, 2, 4, 1, 0, 2, 5, 3, 2, 1, 1];
+const CEILING = 7;
+const pitch = 92 / (sales.length - 1);
+const points = sales.map((value, i) => [4 + i * pitch, 100 * (1 - value / CEILING)] as const);
+const line = points.map((p) => p.join(',')).join(' ');
+const lira = (value: number) => `${value} olay`;
+
+type Bones = 'block' | 'mix' | ('short' | 'mid' | 'long')[];
+const BONE = { short: 40, mid: 60, long: 80 };
+const cards: { kind: 'stat' | 'chart' | 'bars' | 'ring' | 'note' | 'list'; label: string; bones: Bones; wide?: boolean }[] = [
+  { kind: 'stat', label: T.cards[0], bones: ['mid', 'short'] },
+  { kind: 'chart', label: T.cards[1], bones: 'block', wide: true },
+  { kind: 'bars', label: T.cards[2], bones: ['long', 'long', 'long'] },
+  { kind: 'ring', label: T.cards[3], bones: 'mix' },
+  { kind: 'note', label: T.cards[4], bones: ['long', 'short'], wide: true },
+  { kind: 'list', label: T.cards[5], bones: ['long', 'long', 'long'] },
+];
+const stat = { value: T.stat.value, change: '5', note: T.stat.note };
+const bars = [
+  { name: T.bars[0], share: 58 },
+  { name: T.bars[1], share: 27 },
+  { name: T.bars[2], share: 15 },
+];
+const ring = { share: 92, name: 'Baret', detail: T.ring };
+const note = T.note;
+const list = [
+  { name: T.list[0], value: '9' },
+  { name: T.list[1], value: '14' },
+  { name: T.list[2], value: '3' },
+];
+
+// Sahne beş kez basılır: bir canlı kopya (betik aşamayı değiştirir) ve yığın düzeni için dört durağan kopya.
+// Durağan kopyada yalnız o aşamada görünen katmanlar bulunur.
+type View = { live: boolean; stage: number };
+const last = steps.length - 1;
+const views: View[] = [{ live: true, stage: 0 }, ...steps.map((_, stage) => ({ live: false, stage }))];
+const has = (view: View, min: number, max = last) => view.live || (view.stage >= min && view.stage <= max);
+// Katman [min, max] aşamalarında açıktır. Canlı kopyada sınırlar betiğe öznitelikle bildirilir.
+const on = (view: View, min: number, max = last) => ({
+  'data-min': view.live ? min : undefined,
+  'data-max': view.live && max < last ? max : undefined,
+  'data-on': view.stage >= min && view.stage <= max ? '' : undefined,
+});
+const PACE = { stagger: 0.08, row: 0.25 };
+type Pace = keyof typeof PACE;
+const delay = (n: number, pace: Pace = 'stagger', after = false) =>
+  `--delay:calc(${n} * var(--${pace})${after ? ' + var(--move)' : ''})`;
+// Sayaç: görünme gecikmesiyle aynı anda saymaya başlar (saniye; betik üstüne --move süresini ekler).
+const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-wait': (n * PACE[pace]).toFixed(2) });
+---
+
+<section
+  id={id}
+  class:list={['jr', className]}
+  data-journey
+  data-dock-glyph={`1/${steps.length}`}
+  data-display={`1/${steps.length}`}
+  aria-label={label}
+  style={`--timeline-stages:${steps.length}`}
+>
+  <div class="jr-scene" data-jr-scene>
+    <nav class="jr-rail" data-jr-rail aria-label={railLabel}>
+      <ol class="jr-track">
+        {dots.map((at) => <li class="jr-tick jr-dot" data-at={at} style={`--at:${at}`} aria-hidden="true" />)}
+        {
+          steps.map((step, i) => (
+            <li class="jr-tick" data-at={i} style={`--at:${i}`} data-reached={i === 0 ? '' : undefined}>
+              <button type="button" class="jr-stage focus-ring" data-jr-stage aria-current={i === 0 ? 'step' : undefined}>
+                <span class="opacity-64">{T.step(i + 1)}</span>
+                <b class="jr-name transition-color">{step.name}</b>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="jr-tags container">
+      <ul class="flex flex-wrap justify-center gap-s12">
+        {
+          steps.map((step, i) => (
+            <li>
+              <button type="button" class="jr-tab focus-ring" data-jr-tab aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="jr-chip">
+                  <i class="jr-led" aria-hidden="true" />
+                  {step.name}
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="jr-titles container">
+      {
+        steps.map((step, i) => (
+          <div class="jr-title" data-jr-title data-active={i === 0 ? '' : undefined} style={`order:${i * 2}`}>
+            <p class="jr-step">
+              <span class="opacity-64">{T.step(i + 1)}</span> <b>{step.name}</b>
+            </p>
+            <h2>
+              {step.title} <span class="text-muted-line block">{step.line}</span>
+            </h2>
+            <p class="jr-body">{step.body}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    {
+      views.map((view) => (
+        <div
+          class="jr-box container"
+          data-jr-box={view.live ? '' : undefined}
+          data-static={view.live ? undefined : view.stage}
+          style={view.live ? undefined : `order:${view.stage * 2 + 1}`}
+        >
+          {has(view, 3) && (
+            <div class="jr-app jr-show jr-shadow" {...on(view, 3)} aria-hidden="true">
+              <div class="jr-bar">
+                <span class="jr-pill">{app.url}</span>
+              </div>
+              <ul class="jr-side jr-focus max-md:hidden">
+                <li class="mb-s16 flex items-center gap-2 font-medium text-title">
+                  <i class="icon-xs rounded-m bg-accent" />
+                  {app.name}
+                </li>
+                {app.nav.map((item, i) => <li class:list={['rounded-m p-s12', i === 0 && 'bg-highlight text-title']}>{item}</li>)}
+              </ul>
+              <div class="flex items-center justify-between gap-s12 px-s16">
+                <strong class="text-h5 text-title">{app.title}</strong>
+                <span class="jr-pill">{app.note}</span>
+              </div>
+            </div>
+          )}
+
+          {has(view, 1) && (
+            <div class="jr-cards" {...on(view, 3)} aria-hidden="true">
+              {cards.map((card, i) => (
+                <div class:list={['jr-card', card.wide && 'jr-wide']}>
+                  {has(view, 1, 1) && (
+                    <span class="jr-layer jr-show gap-s12" {...on(view, 1)} style={delay(i)}>
+                      <span class="flex w-full flex-col gap-2">
+                        <i class="jr-bone jr-shimmer" style="width:40%" />
+                      </span>
+                      {card.bones === 'block' ? (
+                        <i class="jr-shimmer flex-1 rounded-m" />
+                      ) : card.bones === 'mix' ? (
+                        <span class="flex flex-1 items-center gap-s16">
+                          <i class="jr-shimmer size-s64 flex-none rounded-pill" />
+                          <span class="flex w-full flex-col gap-2">
+                            <i class="jr-bone jr-shimmer" style="width:80%" />
+                            <i class="jr-bone jr-shimmer" style="width:40%" />
+                          </span>
+                        </span>
+                      ) : (
+                        <span class="flex w-full flex-col gap-2">
+                          {card.bones.map((bone) => <i class="jr-bone jr-shimmer" style={`width:${BONE[bone]}%`} />)}
+                        </span>
+                      )}
+                    </span>
+                  )}
+
+                  {has(view, 2) && (
+                    <span class="jr-layer jr-show gap-2 bg-raised" {...on(view, 2)} style={delay(i)}>
+                      <span class="jr-muted text-label">{card.label}</span>
+
+                      {card.kind === 'stat' && (
+                        <span class="flex w-full flex-col items-start gap-2">
+                          <span class="jr-show text-h3" {...on(view, 3)} style={delay(0, 'stagger', true)}>
+                            <span {...count(0)}>{stat.value}</span>
+                          </span>
+                          <span class="flex items-center gap-2 text-label">
+                            <span class="jr-show flex items-center gap-2 text-link" {...on(view, 3)} style={delay(1, 'stagger', true)}>
+                              <Receipt class="icon-xs" />
+                              <span {...count(1)}>{stat.change}</span>
+                            </span>
+                            <span class="jr-muted">{stat.note}</span>
+                          </span>
+                        </span>
+                      )}
+
+                      {card.kind === 'chart' && (
+                        <>
+                          <span class="relative block flex-1 text-link">
+                            <svg class="absolute inset-0 size-full opacity-16" viewBox="0 0 100 100" preserveAspectRatio="none" stroke="currentColor" stroke-width="1">
+                              {[30, 60, 90].map((y) => <path d={`M0 ${y}H100`} vector-effect="non-scaling-stroke" />)}
+                            </svg>
+                            <svg class="jr-grow absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" {...on(view, 3)} style={delay(0, 'stagger', true)}>
+                              <polygon points={`4,100 ${line} 96,100`} fill="currentColor" class="opacity-16" />
+                              <polyline points={line} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                            </svg>
+                            {view.live &&
+                              points.map(([x, y], n) => (
+                                <span class="jr-month" style={`left:${x - pitch / 2}%;width:${pitch}%`}>
+                                  <i class="jr-point" style={`top:${y}%`} />
+                                  <span class="jr-tip" style={`bottom:${100 - y}%;translate:${(-100 * n) / (points.length - 1)}% 0`}>
+                                    {hours[n]} <b class="font-medium">{lira(sales[n])}</b>
+                                  </span>
+                                </span>
+                              ))}
+                          </span>
+                          <span class="jr-muted flex items-center justify-between text-label">
+                            <span>{hours[0]}</span>
+                            <span>{hours[hours.length - 1]}</span>
+                          </span>
+                        </>
+                      )}
+
+                      {card.kind === 'bars' && (
+                        <span class="jr-focus flex w-full flex-col gap-2">
+                          {bars.map((row, n) => (
+                            <span class="jr-market text-label">
+                              <span class="jr-muted">{row.name}</span>
+                              <span class="overflow-hidden rounded-pill bg-highlight">
+                                <i class="jr-bone jr-grow block bg-accent" {...on(view, 3)} style={`width:${row.share}%;${delay(n, 'row', true)}`} />
+                              </span>
+                              <span class="jr-show" {...on(view, 3)} style={delay(n, 'row', true)}>
+                                <span {...count(n, 'row')}>{T.pct(row.share)}</span>
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      )}
+
+                      {card.kind === 'ring' && (
+                        <span class="flex flex-1 items-center gap-s16 overflow-hidden text-label">
+                          <span class="relative flex size-s64 flex-none items-center justify-center text-link">
+                            <svg class="absolute inset-0 size-full" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                              <g transform="rotate(-90 50 50)" stroke-width="7">
+                                <circle cx="50" cy="50" r="42" class="opacity-16" />
+                                <circle class="jr-arc" cx="50" cy="50" r="42" pathLength="100" stroke-linecap="round" stroke-dasharray={`${ring.share} 100`} {...on(view, 3)} style={delay(0, 'stagger', true)} />
+                              </g>
+                            </svg>
+                            <span class="jr-show text-h6 text-title" {...on(view, 3)} style={delay(0, 'stagger', true)}>
+                              <span {...count(0)}>{T.pct(ring.share)}</span>
+                            </span>
+                          </span>
+                          <span class="flex w-full flex-col">
+                            <span class="text-title">{ring.name}</span>
+                            <span class="jr-muted">{ring.detail}</span>
+                          </span>
+                        </span>
+                      )}
+
+                      {card.kind === 'note' && (
+                        <span class="flex w-full flex-col gap-2">
+                          <span class="text-body-l text-title">
+                            {note.before}{' '}
+                            <span class="jr-show text-link" {...on(view, 3)} style={delay(0, 'stagger', true)}>
+                              <span {...count(0)}>{note.highlight}</span>
+                            </span>{' '}
+                            {note.after}
+                          </span>
+                          <span class="jr-muted text-label">{note.detail}</span>
+                        </span>
+                      )}
+
+                      {card.kind === 'list' && (
+                        <span class="jr-focus jr-muted flex w-full flex-col gap-2 text-label">
+                          {list.map((row, n) => (
+                            <span class="flex items-center justify-between gap-2">
+                              <span class="flex items-center gap-2">
+                                <Check class="icon-xs text-link" />
+                                {row.name}
+                              </span>
+                              <span class="jr-show text-link" {...on(view, 3)} style={delay(n, 'row', true)}>
+                                <span {...count(n, 'row')}>{row.value}</span>
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {has(view, 0, 0) && (
+            <div class="jr-message jr-show jr-shadow" {...on(view, 0, 0)} aria-hidden="true">
+              <span class="jr-muted flex items-center gap-s12 border-b border-line pb-s12 text-label">
+                {message.to}
+                <b class="font-medium text-title">{message.recipient}</b>
+              </span>
+              <p class="text-body-l text-title" data-jr-typing={view.live ? '' : undefined}>
+                <span data-jr-typed>{message.text}</span><span class="jr-rest" data-jr-rest />
+              </p>
+              <span class="flex items-center justify-between gap-s12">
+                <span class="jr-muted flex items-center gap-2 overflow-hidden rounded-pill border border-line p-s12 text-label whitespace-nowrap">
+                  <Paperclip class="icon-xs flex-none" />
+                  {message.file}
+                </span>
+                <span class="icon-l flex flex-none items-center justify-center rounded-pill bg-accent text-on-accent">
+                  <ArrowUp class="icon-xs" />
+                </span>
+              </span>
+            </div>
+          )}
+
+          {has(view, 1, 1) && (
+            <div class="jr-notice jr-pop jr-over jr-shadow" data-jr-pop={view.live ? '' : undefined} style="--delay:0s;--span:var(--notice)" aria-hidden="true">
+              <span class="icon-m flex flex-none items-center justify-center rounded-pill bg-accent">
+                <Check class="icon-xs" />
+              </span>
+              <b class="font-medium whitespace-nowrap">{sent}</b>
+            </div>
+          )}
+
+          {has(view, 3) && (
+            <a class="jr-notice jr-shipped jr-show jr-shadow focus-ring" href={href} {...on(view, 3)} style={delay(0, 'stagger', true)}>
+              <span class="icon-m flex flex-none items-center justify-center rounded-pill bg-accent" aria-hidden="true">
+                <Check class="icon-xs" />
+              </span>
+              <b class="font-medium whitespace-nowrap">{shipped.title}</b>
+              <span class="sr-only">. {shipped.hint}</span>
+              <ArrowRight class="icon-xs flex-none" />
+            </a>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import '@/scripts/journey';
+</script>
+
+<style>
+  /* ---------- Bölüm ve ölçüler (referans: --timeline-*) ---------- */
+  .jr {
+    --timeline-gap: 400px;
+    --timeline-fade: 240px;
+    --timeline-height: 64px;
+    --timeline-overhang: 2;
+    --stage-dot: 12px;
+    --week-dot: 8px;
+    --track-dot: 1px;
+    /* Her aşama 0,8 ekran bekler, 0,6 ekranda sıradakine geçer; sonuncusu 1,1 ekran durur, 0,4 ekranda söner. */
+    --timeline-screens: calc((var(--timeline-stages) - 1) * 1.4 + 2.5);
+  }
+  @media (max-width: 991px) {
+    .jr { --timeline-gap: 320px; --timeline-fade: 160px; }
+  }
+  @media (max-width: 767px) {
+    .jr { --timeline-gap: 200px; --timeline-fade: 40px; }
+  }
+
+  /* ---------- Yığın düzeni (varsayılan: JS yok ya da hareket azaltılmış) ---------- */
+  .jr-scene {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    width: 100%; gap: var(--space-24); padding-top: var(--space-64);
+  }
+  .jr-rail, .jr-tags, .jr-box[data-jr-box] { display: none; }
+  .jr-titles { display: contents; }
+  .jr-title {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-12);
+    width: 100%; max-width: var(--max-width-container); padding-inline: var(--section-horizontal); text-align: center;
+  }
+  .jr-title:not(:first-child) { margin-top: var(--space-64); }
+  .jr-title h2 { max-width: var(--max-width-title); }
+  .jr-step { font-size: var(--font-size-label); line-height: 1.2; color: var(--text-body); }
+  .jr-step b { font-weight: 500; color: var(--text-title); }
+  .jr-body { max-width: var(--max-width-narrow); }
+  .jr-box[data-static]:not([data-static="0"]) { height: 550px; }
+  .jr-box[data-static] .jr-pop { opacity: 1; }
+  @media (max-width: 767px) {
+    .jr-box[data-static]:not([data-static="0"]) { height: 400px; grid-template-rows: minmax(0, 1fr) auto; }
+  }
+
+  /* ---------- Sahne kutusu (referans: Oww-ka_root) ---------- */
+  .jr-box {
+    --stagger: 0.08s; --row: 0.25s; --keystroke: 0.036s;
+    --move: calc(var(--duration-slow) * 1); --notice: calc(var(--duration-slow) * 2);
+    --cycle: calc(var(--duration-slow) * 2); --grow: calc(var(--duration-slow) * 3);
+    --app-scale: 0.76;
+    --shift: translateY(16px) scale(var(--scale-press));
+    display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: start center;
+    padding: 0 var(--section-horizontal) var(--space-64); pointer-events: none;
+  }
+  .jr-box > * { grid-area: 1 / 1; }
+  @media (max-width: 991px) {
+    .jr-box { --app-scale: 0.72; }
+  }
+  .jr-shadow { box-shadow: var(--shadow-panel-soft); }
+  .jr-muted { color: var(--text-body); }
+
+  /* Açılıp kapanan katmanlar */
+  .jr-show:not([data-on]) { visibility: hidden; opacity: 0; transform: var(--shift); }
+  .jr-grow:not([data-on]) { clip-path: inset(0 100% 0 0); }
+  .jr-arc:not([data-on]) { stroke-dasharray: 0 100; }
+
+  /* Mesaj kartı */
+  .jr-message {
+    display: flex; flex-direction: column; width: 100%; max-width: var(--max-width-narrow);
+    gap: var(--space-24); padding: var(--space-24);
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-l); background-color: var(--background-raised);
+  }
+  .jr-rest { opacity: 0; }
+
+  /* Kutucuk ızgarası */
+  .jr-cards {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+    width: 100%; height: 100%; gap: var(--space-16); padding: 0 var(--space-16) var(--space-16);
+    transform-origin: 100% 100%;
+  }
+  .jr-cards[data-on] { scale: var(--app-scale); }
+  .jr-card { position: relative; }
+  .jr-wide { grid-column: span 2; }
+  .jr-layer {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
+    width: 100%; padding: var(--space-16); overflow: hidden;
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-l);
+  }
+  .jr-bone { height: 8px; }
+  i.jr-bone { border-radius: var(--radius-pill); }
+  .jr-shimmer { position: relative; overflow: hidden; background-color: var(--background-highlight); }
+  .jr-shimmer::after {
+    content: ""; position: absolute; inset: 0; translate: -100%;
+    background-image: linear-gradient(90deg, transparent, var(--background-highlight), transparent);
+  }
+  .jr-market { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .jr-month { position: absolute; height: 100%; }
+  .jr-point {
+    position: absolute; left: 50%; width: 8px; height: 8px; translate: -50% -50%;
+    border-radius: var(--radius-pill); background-color: var(--background-accent); opacity: 0; pointer-events: none;
+  }
+  .jr-tip {
+    position: absolute; left: 50%; margin-bottom: var(--space-12); padding-inline: var(--space-12);
+    border-radius: var(--radius-pill); background-color: var(--background-inverse); color: var(--text-inverse);
+    font-size: var(--font-size-label); line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none;
+  }
+  @media (max-width: 991px) {
+    .jr-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); transform-origin: 50% 100%; }
+    .jr-wide { grid-column: auto; }
+  }
+  @media (max-width: 767px) {
+    .jr-card:nth-child(n + 5) { display: none; }
+  }
+
+  /* Pano çerçevesi */
+  .jr-app {
+    display: grid; width: 100%; height: 100%; overflow: hidden;
+    grid-template: 40px minmax(0, 1fr) calc(var(--app-scale) * 100%) / minmax(0, 1fr) calc(var(--app-scale) * 100%);
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-l); background-color: var(--background-raised);
+  }
+  .jr-bar {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: center;
+    padding-inline: var(--space-16); border-bottom: 1px solid var(--border-neutral);
+  }
+  .jr-pill {
+    padding-inline: var(--space-16); border-radius: var(--radius-pill); background-color: var(--background-highlight);
+    color: var(--text-body); font-size: var(--font-size-label); line-height: 1.4; white-space: nowrap;
+  }
+  .jr-side {
+    grid-row: span 2; display: flex; flex-direction: column; gap: 2px; padding: var(--space-16);
+    border-right: 1px solid var(--border-neutral); color: var(--text-body); font-size: var(--font-size-label); line-height: 1.4;
+  }
+  @media (max-width: 991px) {
+    .jr-app { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Bildirim hapları */
+  .jr-notice {
+    position: relative; z-index: var(--z-raised); align-self: end; display: flex; align-items: center;
+    gap: var(--space-12); margin-bottom: 32px; padding: 8px var(--space-16) 8px 8px;
+    border-radius: var(--radius-pill); background-color: var(--background-inverse); color: var(--text-inverse);
+    font-size: var(--font-size-label); line-height: 1.4;
+  }
+  .jr-notice.jr-over { margin-bottom: calc(var(--space-16) + 32px); }
+  .jr-pop { opacity: 0; }
+  .jr-shipped { pointer-events: auto; }
+  @media (max-width: 767px) {
+    .jr-box > .jr-shipped { grid-area: 2 / 1; margin: var(--space-16) 0 0; }
+  }
+
+  /* ---------- Zaman çizgisi (referans: rail, track, tick, stage) ---------- */
+  .jr-rail {
+    --pos: 0; --fill: 0;
+    width: 100%; padding-bottom: var(--space-16);
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--mask-solid) var(--timeline-fade), var(--mask-solid) calc(100% - var(--timeline-fade)), transparent);
+    mask-image: linear-gradient(90deg, transparent, var(--mask-solid) var(--timeline-fade), var(--mask-solid) calc(100% - var(--timeline-fade)), transparent);
+  }
+  .jr-track {
+    position: relative; left: 50%; width: 0; height: var(--timeline-height);
+    transform: translateX(calc(var(--pos) * var(--timeline-gap) * -1)); will-change: transform;
+  }
+  .jr-track::before, .jr-track::after {
+    content: ""; position: absolute; bottom: calc((var(--stage-dot) - var(--dot-pitch)) / 2); height: var(--dot-pitch);
+    background-image: radial-gradient(circle, var(--track-color) var(--track-dot), transparent calc(var(--track-dot) * 1.5));
+    background-size: var(--dot-pitch) var(--dot-pitch); background-repeat: repeat-x;
+  }
+  .jr-track::before {
+    --track-color: var(--background-dot-glow);
+    left: calc(var(--timeline-gap) * var(--timeline-overhang) * -1);
+    width: calc(var(--timeline-gap) * (var(--timeline-stages) - 1 + 2 * var(--timeline-overhang)));
+  }
+  .jr-track::after { --track-color: var(--background-accent); left: 0; width: calc(var(--fill) * var(--timeline-gap)); }
+  .jr-tick { position: absolute; bottom: 0; left: calc(var(--at) * var(--timeline-gap)); translate: -50%; }
+  .jr-dot {
+    bottom: calc((var(--stage-dot) - var(--week-dot)) / 2); width: var(--week-dot); height: var(--week-dot);
+    border-radius: var(--radius-pill); background-color: var(--background-dot-glow);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .jr-dot[data-reached] { background-color: var(--background-accent); }
+  .jr-stage {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0;
+    border: 0; background: none; cursor: pointer; color: var(--text-body);
+    font-size: var(--font-size-label); line-height: 1.2; white-space: nowrap; will-change: transform;
+  }
+  .jr-stage::after {
+    content: ""; width: var(--stage-dot); height: var(--stage-dot); margin-top: 8px;
+    border-radius: var(--radius-pill); background-color: var(--background-dot-glow);
+    box-shadow: 0 0 0 4px var(--background-default);
+    transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-base) var(--ease-out);
+  }
+  .jr-tick[data-reached] .jr-stage::after { background-color: var(--background-accent); }
+  .jr-stage[aria-current]::after {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--background-accent) 16%, var(--background-default)),
+      0 0 12px color-mix(in srgb, var(--background-accent) 64%, transparent);
+  }
+  .jr-name { font-weight: 500; }
+  .jr-stage[data-done] .jr-name, .jr-stage[aria-current] .jr-name, .jr-stage:hover .jr-name { color: var(--text-title); }
+
+  /* Etiketler (dar ekranda rayın yerine) */
+  .jr-tags { padding-inline: var(--section-horizontal); }
+  .jr-tab { --focus-ring-offset: 2px; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
+  .jr-chip {
+    display: flex; align-items: center; gap: var(--space-12); padding: 8px var(--space-12);
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); background-color: var(--background-default);
+    color: var(--text-body); font-size: var(--font-size-body); line-height: 1.6;
+  }
+  .jr-tab[aria-pressed="true"] .jr-chip { border-color: var(--border-accent); color: var(--text-title); }
+  .jr-led {
+    display: block; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill);
+    background-color: var(--background-dot-glow);
+    transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  }
+  .jr-tab[aria-pressed="true"] .jr-led {
+    background-color: var(--background-accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--background-accent) 64%, transparent);
+  }
+
+  /* ---------- Canlı düzen: kaydırma (≥768 px) ve sekme (≤767 px) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .jr { height: calc(var(--timeline-screens) * 100svh); }
+    :global(.js) .jr-scene { position: sticky; top: 0; height: 100svh; overflow-x: clip; }
+    :global(.js) .jr-rail { display: block; }
+    :global(.js) .jr-box[data-static], :global(.js) .jr-step { display: none; }
+    :global(.js) .jr-box[data-jr-box] { display: grid; flex: 1; min-height: 0; max-height: 640px; }
+    :global(.js) .jr-titles { display: grid; align-items: start; padding-inline: var(--section-horizontal); }
+    :global(.js) .jr-title {
+      grid-area: 1 / 1; display: block; max-width: var(--max-width-title); margin: 0 auto; padding: 0;
+      opacity: 0; translate: 0 8px;
+      transition: opacity var(--duration-base) var(--ease-out), translate var(--duration-slow) var(--ease-out);
+    }
+    :global(.js) .jr-title[data-active] { opacity: 1; translate: none; }
+    :global(.js) .jr-title h2 { max-width: none; }
+    /* Açıklama yalnız ekran okuyucuya kalır (referansta bu satır yok). */
+    :global(.js) .jr-body {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+
+    .jr-show, .jr-cards {
+      transition-property: opacity, transform, scale, visibility;
+      transition-duration: var(--duration-slow); transition-timing-function: var(--ease-out);
+    }
+    .jr-grow, .jr-arc { transition: clip-path var(--grow) var(--ease-out), stroke-dasharray var(--grow) var(--ease-out); }
+    :is(.jr-show, .jr-grow, .jr-arc)[data-on] { transition-delay: var(--delay); }
+    .jr-pop[data-on] {
+      animation: jr-enter var(--duration-slow) var(--ease-out) var(--delay) both,
+        jr-leave var(--duration-slow) var(--ease-out) calc(var(--delay) + var(--span)) forwards;
+    }
+    .jr-show[data-on]:has(+ .jr-show:not([data-on])) .jr-shimmer::after { animation: jr-shimmer var(--cycle) linear infinite; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+    :global(.js) .jr { height: auto; }
+    :global(.js) .jr-scene { position: static; height: auto; }
+    :global(.js) .jr-rail { display: none; }
+    :global(.js) .jr-tags { display: block; }
+    :global(.js) .jr-box[data-jr-box] { flex: none; height: 400px; max-height: none; grid-template-rows: minmax(0, 1fr) auto; }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .jr-cards[data-on] > *, .jr-app[data-on] { pointer-events: auto; }
+    .jr-card, .jr-card::after, .jr-focus > *, .jr-month > * {
+      transition-property: translate, opacity; transition-duration: var(--duration-fast); transition-timing-function: var(--ease-out);
+    }
+    .jr-card::after {
+      content: ""; position: absolute; inset: 0; opacity: 0;
+      border: 1px solid var(--border-accent); border-radius: var(--radius-l);
+    }
+    .jr-card:hover { translate: 0 -4px; }
+    .jr-card:hover::after, .jr-month:hover > * { opacity: 1; }
+    .jr-focus:hover > :not(:hover) { opacity: 0.48; }
+  }
+
+  @keyframes jr-enter { 0% { opacity: 0; transform: var(--shift); } to { opacity: 1; transform: none; } }
+  @keyframes jr-leave { 0% { opacity: 1; transform: none; } to { opacity: 0; transform: var(--shift); } }
+  @keyframes jr-shimmer { to { translate: 100%; } }
+</style>

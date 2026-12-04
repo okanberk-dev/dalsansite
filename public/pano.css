@@ -190,8 +190,17 @@
   --golge-lg: 0 16px 40px -18px rgba(13, 16, 18, 0.28);
   --kart-golge: inset 0 0 0 1px #e9e9ea;
   --perde: rgba(13, 16, 18, 0.5);
-  --sekme-zemin: rgba(255, 255, 255, 0.78);
+  --sekme-zemin: rgba(255, 255, 255, 0.56);
   --sekme-kenar: rgba(13, 16, 18, 0.08);
+  /* Sıvı cam: üst ışık, alt gölge çizgisi, köşeden sönen parlak halka, sol üst parıltı. */
+  --cam-ust: rgba(255, 255, 255, 0.6);
+  --cam-alt: rgba(13, 16, 18, 0.05);
+  --cam-isik: rgba(255, 255, 255, 0.95);
+  --cam-golge: rgba(13, 16, 18, 0.1);
+  --cam-halka: rgba(255, 255, 255, 1);
+  --cam-halka-2: rgba(255, 255, 255, 0.7);
+  --cam-parilti: rgba(255, 255, 255, 0.6);
+  --cam-secili: rgba(255, 255, 255, 0.72);
   --sekme-golge: 0 16px 40px -18px rgba(13, 16, 18, 0.28);
   --sekme-halka: #ffffff;
   --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(255, 90, 31, 0) 0%, rgba(255, 90, 31, 0) 70%);
@@ -339,8 +348,16 @@
   --golge-lg: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --kart-golge: inset 0 0 0 1px #212828;
   --perde: rgba(0, 0, 0, 0.7);
-  --sekme-zemin: rgba(13, 16, 18, 0.82);
+  --sekme-zemin: rgba(13, 16, 18, 0.56);
   --sekme-kenar: rgba(255, 255, 255, 0.06);
+  --cam-ust: rgba(255, 255, 255, 0.1);
+  --cam-alt: rgba(0, 0, 0, 0.22);
+  --cam-isik: rgba(255, 255, 255, 0.28);
+  --cam-golge: rgba(0, 0, 0, 0.45);
+  --cam-halka: rgba(255, 255, 255, 0.44);
+  --cam-halka-2: rgba(255, 255, 255, 0.16);
+  --cam-parilti: rgba(255, 255, 255, 0.14);
+  --cam-secili: rgba(255, 255, 255, 0.1);
   --sekme-golge: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sekme-halka: #212426;
   --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(255, 90, 31, 0) 0%, rgba(255, 90, 31, 0) 70%);
@@ -3890,13 +3907,36 @@ a:hover {
     max-width: 480px;
     height: 62px;
     padding: 6px;
-    border: 1px solid var(--sekme-kenar);
+    border: 1px solid transparent;
     border-radius: 999px;
-    background: var(--sekme-zemin);
-    -webkit-backdrop-filter: saturate(1.8) blur(16px);
-    backdrop-filter: saturate(1.8) blur(16px);
-    box-shadow: var(--sekme-golge);
+    background-color: var(--sekme-zemin);
+    background-image: linear-gradient(180deg, var(--cam-ust), transparent 42%), linear-gradient(0deg, var(--cam-alt), transparent 46%);
+    -webkit-backdrop-filter: saturate(1.8) blur(22px);
+    backdrop-filter: saturate(1.8) blur(22px);
+    box-shadow: inset 0 1px 0.5px var(--cam-isik), inset 0 -1px 1px var(--cam-golge), 0 0 0 0.5px var(--sekme-kenar), var(--sekme-golge);
     transform: translateX(-50%);
+    isolation: isolate;
+  }
+  /* Sıvı cam kenarı: köşeden köşeye sönen 1 px parlak halka ve sol üstten vuran parıltı. */
+  .sekme-cubugu::before,
+  .sekme-cubugu::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .sekme-cubugu::before {
+    inset: -1px;
+    padding: 1px;
+    background: linear-gradient(140deg, var(--cam-halka) 0%, transparent 30%, transparent 62%, var(--cam-halka-2) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .sekme-cubugu::after {
+    inset: 0;
+    background: radial-gradient(120% 160% at 16% -40%, var(--cam-parilti), transparent 52%);
   }
   .sekme {
     position: relative;
@@ -3922,8 +3962,9 @@ a:hover {
     color: var(--metin);
   }
   .sekme[aria-current="page"] {
-    background: var(--panel);
+    background: var(--cam-secili);
     color: var(--metin);
+    box-shadow: inset 0 1px 0.5px var(--cam-isik), inset 0 -1px 1px var(--cam-golge), 0 2px 8px -2px var(--cam-golge);
   }
   .sekme .simge {
     width: 22px;
@@ -3977,9 +4018,14 @@ a:hover {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .ust-cubuk,
-  .sekme-cubugu {
+  .ust-cubuk {
     background: var(--yuzey);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Cam çubuk: arkası görünmez, ışık kenarı ve parıltı kalır. */
+  .sekme-cubugu {
+    background-color: var(--yuzey);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -5401,7 +5447,7 @@ textarea {
   }
   .sekme[aria-current="page"] {
     background: var(--kuyu);
-    box-shadow: var(--golge-xs);
+    box-shadow: inset 0 1px 0.5px var(--cam-isik), var(--golge-xs);
   }
   .sekme .sayac {
     background: var(--mor-dolu);
@@ -5925,11 +5971,12 @@ textarea {
 }
 
 /* Telefonun alt sekme çubuğu: seçili sekme mürekkep dolgu, beyaz yazı,
-   turuncu simge (gecede açık hap, simge turuncunun koyusu) */
+   turuncu simge (gecede açık hap, simge turuncunun koyusu); hap cam çubuğun
+   içinde parlak bir damla gibi durur (üst ışık çizgisi, alt gölge). */
 @media (max-width: 1023.98px) {
   .sekme[aria-current="page"] {
     background: var(--birincil);
-    box-shadow: none;
+    box-shadow: inset 0 1px 0.5px var(--cam-halka-2), inset 0 -1px 1px var(--cam-golge), 0 4px 12px -4px var(--cam-golge);
     color: var(--birincil-yazi);
   }
   .sekme[aria-current="page"] .simge {

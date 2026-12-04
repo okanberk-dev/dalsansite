@@ -1,0 +1,345 @@
+---
+// Ana sayfa açılışı. Özgün tasarım (bir referans bloğunun karşılığı değildir); sahne src/scripts/opening/* içinde
+// sıfırdan yazılmıştır. İlk ekran: gece zemin ve nokta ızgarası, ortada büyük NextGen Detector işareti, altında üç satır h1
+// (son satır turuncu). İki düzen vardır; hangisinin geçerli olduğunu CSS ve `data-mode` belirler:
+//
+//   Canlı sahne (≥ 768 px, hareket serbest, WebGL2 var) - bölüm `--screens` ekran boyundadır, sahne yapışkandır.
+//     Yüklenince tepeden işarete bir ışık sütunu iner, noktalar `MARK_DOTS[].order` sırasıyla yanar, başlığın
+//     sözcükleri satır satır iner. Kaydırdıkça başlık çekilir, kamera işaretin içinden geçer, LED noktalı bir
+//     koridora (fabrika koridoru) girer; cümle öbekleri sırayla uzaktan gelir, okunur ve yanımızdan geçer; sonda kaçış
+//     noktasındaki ışık büyür, sahne sis beyazına açılır ve sonraki bölüm alttan gelip sahneyi örter (bölümün alt
+//     boşluğu -1 ekran; sonraki bölüm öne alınır). Geri kaydırınca akış tersine oynar.
+//   Durağan düzen (< 768 px, hareket azaltılmış, betik ya da WebGL2 yok, cihaz sahneyi çizemiyor) - işaret (SVG),
+//     h1, altında cümle öbekleri liste olarak, sonunda DarkEdge.
+//
+// İlk ekran iki düzende de aynıdır (işaret ve başlık aynı yerde): sahne kurulurken yerleşim kaymaz. Metin gerçek
+// DOM'dur: h1 tektir, cümleler ekran okuyucuda sıralı listedir; tuval süs katmanıdır (aria-hidden).
+import DarkEdge from '@/components/DarkEdge.astro';
+import Logo from '@/components/Logo.astro';
+import { screensFor } from '@/scripts/opening/timeline';
+
+interface Props {
+  /** h1'in beyaz satırları. */
+  title?: string[];
+  /** h1'in turuncu son satırı. */
+  accent?: string;
+  /** Başlığın altındaki kısa açıklama (gövde cümlesi, noktalı). Verilmezse çizilmez. */
+  lead?: string;
+  /** Cümle öbekleri (öbek → satırlar; satır sonunda nokta yok). Sahnede en çok dört öbek durak olur. */
+  statements?: string[][];
+  /**
+   * Servis hattının durakları, cümle öbekleriyle aynı sırada: kapıda noktalarla çizilen LED glifi (adlar DESIGN §5)
+   * ve durağın kısa adı (durak göstergesinde okunur).
+   */
+  stops?: { glyph: string; label: string }[];
+  /** Dock menünün mini ekranında bu bölümdeyken görünecek simge. */
+  glyph?: string;
+}
+
+// Metin: NextGen Detector'ın gerçek olguları (yalnız Türkçe). Dört durak sistemin dört kuralıdır.
+const T = {
+  title: ['Kameralarınız', 'tehlikeyi görür,'],
+  accent: 'sistem saniyesinde uyarır',
+  statements: [
+    ['Forklift yayaya yaklaşınca', 'mesafe metreyle ölçülür'],
+    ['Yasak alana giren kişi', 'çizilen bölgeyle yakalanır'],
+    ['Baret ve yelek yoksa uyarır', 'emin değilse ihlal yazmaz'],
+    ['Uyarı Türkçe anonsla duyulur', 'kanıt fotoğrafıyla saklanır'],
+  ],
+  stops: ['Mesafe', 'Bölge', 'Baret ve yelek', 'Anons'],
+  rail: 'Açılıştaki duraklar',
+  sound: 'Ses',
+};
+const GLYPHS = ['forklift', 'bolge', 'kisi', 'hoparlor'];
+const {
+  title = T.title,
+  accent = T.accent,
+  lead,
+  statements = T.statements,
+  stops = GLYPHS.map((glyph, i) => ({ glyph, label: T.stops[i] })),
+  glyph,
+} = Astro.props;
+
+const heading = [...title.map((text) => ({ text, accent: false })), ...(accent ? [{ text: accent, accent: true }] : [])];
+const screens = screensFor(Math.min(statements.length, 4));
+// Durak göstergesi: sahnedeki her durağın adı varsa çizilir (iki duraktan azsa gösterecek hat yok).
+const rail = stops.slice(0, Math.min(statements.length, 4));
+const showRail = rail.length > 1 && rail.length === Math.min(statements.length, 4) && rail.every((stop) => stop?.label);
+---
+<section class="opening" data-opening data-screens={screens} data-dock-glyph={glyph} style={`--screens:${screens}`}>
+  <div class="stage theme-dark" data-opening-stage>
+    <canvas class="scene" data-opening-canvas aria-hidden="true"></canvas>
+    <div class="intro" data-opening-intro>
+      <div class="sign" data-opening-sign><span class="beam" aria-hidden="true"></span><Logo size="hero" /></div>
+      <h1 class="title text-h1">
+        {heading.map((line, l) => (
+          <>
+            <span class:list={['line', line.accent && 'accent']} style={`--line:${l}`}>
+              {line.text.split(' ').map((word, w) => <>{w > 0 && ' '}<span class="word" style={`--word:${w}`}>{word}</span></>)}
+            </span>{' '}
+          </>
+        ))}
+      </h1>
+      {lead && <p class="lead">{lead}</p>}
+    </div>
+    {statements.length > 0 && (
+      <ol class="lines text-h2">
+        {statements.map((block, i) => (
+          <li class="stop" data-opening-stop data-glyph={stops[i]?.glyph} data-label={stops[i]?.label}>
+            {block.map((line) => <span>{line}</span>)}
+          </li>
+        ))}
+      </ol>
+    )}
+    {showRail && (
+      <nav class="rail text-label" data-opening-rail aria-label={T.rail}>
+        <ol>
+          {rail.map((stop, i) => (
+            <li class="rail-item">
+              {i > 0 && <span class="rail-link" aria-hidden="true"><span data-opening-rail-link></span></span>}
+              <button type="button" class="rail-stop" data-opening-rail-stop>
+                <span class="rail-dot" aria-hidden="true"></span>
+                <span class="rail-label">{stop.label}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <button type="button" class="sound text-label" data-opening-sound aria-pressed="false" hidden>
+      <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sound-label">{T.sound}</span>
+    </button>
+    <div class="paper" data-opening-paper aria-hidden="true"></div>
+  </div>
+</section>
+<DarkEdge side="bottom" class="opening-edge" />
+
+<script>
+  import '@/scripts/opening/index';
+</script>
+
+<style>
+  .opening { position: relative; }
+  .stage { position: relative; isolation: isolate; overflow: clip; }
+  .scene, .paper, .rail, .sound { display: none; }
+
+  /* İlk ekran: işaret ve başlık ortalı bir sütun. ≥ 768 px'te tam bir ekran boyundadır (iki düzende de). */
+  .intro {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: calc(var(--space-64) + var(--space-16));
+    padding: var(--space-128) var(--section-horizontal); text-align: center;
+  }
+  .sign { position: relative; display: flex; }
+
+  /* Işık sütunu, durağan düzen için: canlı sahne açılmadığında (hareket azaltma, WebGL yok, yavaş cihaz, betik yok)
+     da ışık yukarıdan işaretin turuncu göz bebeğine iner. Göz bebeği 10 satırlık ızgaranın 5-6. satırlarıdır
+     (görünüm kutusunda alt satırın merkezi y = 19,8 / 36): sütunun ucu oraya, işaretin dibinden %45 yukarıya oturur. Canlı sahnede
+     ışığı tuval çizer; bu öğe gizlidir. */
+  .beam, .sign::after { display: none; }
+  :global(html:not(.js)) .beam, .opening[data-mode='static'] .beam {
+    display: block; position: absolute; z-index: var(--z-behind); left: 50%; bottom: 45%;
+    width: 3px; height: 120vh; translate: -50% 0; pointer-events: none; opacity: 0.9;
+    background: linear-gradient(to bottom, transparent,
+      color-mix(in srgb, var(--text-link) 55%, transparent) 40%, var(--text-link) 88%,
+      color-mix(in srgb, var(--text-link) 30%, var(--color-white)));
+    box-shadow: 0 0 12px 2px color-mix(in srgb, var(--text-link) 65%, transparent),
+      0 0 64px 14px color-mix(in srgb, var(--text-link) 20%, transparent);
+  }
+  /* İşaretin altında zemine vuran parıltı. */
+  :global(html:not(.js)) .sign::after, .opening[data-mode='static'] .sign::after {
+    content: ""; display: block; position: absolute; z-index: var(--z-behind); left: 50%; bottom: -18%;
+    width: 240%; height: 44%; translate: -50% 0; pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--text-link) 24%, transparent), transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Sütun tepeden iner, sonra ağır ağır nefes alır; değdiği an göz bebeği parlar ve söner. */
+    :global(html:not(.js)) .beam, .opening[data-mode='static'] .beam {
+      transform-origin: top;
+      animation: opening-beam-drop 0.9s var(--ease-out) 0.1s backwards, opening-beam-breathe 5s ease-in-out 1.6s infinite;
+    }
+    .opening[data-mode='static'] .sign :global(circle.accent) {
+      animation: opening-tee 1.5s ease 0.75s backwards;
+    }
+  }
+  .sign :global(.logo) { display: block; }
+  .title { max-width: var(--max-width-title); }
+  .line { display: block; }
+  .accent { color: var(--text-link); }
+  .word { display: inline-block; }
+  .lead { max-width: 520px; margin-top: calc(-1 * var(--space-40)); font-size: var(--font-size-body-l); line-height: 1.4; }
+
+  /* Cümle öbekleri: durağan düzende ortalı liste. */
+  .lines {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-40);
+    margin: 0; padding: 0 var(--section-horizontal) var(--space-128); list-style: none; text-align: center;
+  }
+  .stop { margin: 0; }
+  .stop span { display: block; text-wrap: balance; }
+  .stop span + span { color: var(--text-body); }
+
+  @media (min-width: 768px) {
+    .intro { min-height: 100vh; min-height: 100svh; }
+  }
+  @media (max-width: 767px) {
+    .intro { padding-top: calc(var(--space-128) + var(--space-64)); padding-bottom: var(--space-64); gap: var(--space-64); }
+    /* Telefonda işaret, içindeki T okunacak kadar büyük durur. */
+    .sign :global(.mark-hero) { --mark-size: 128px; }
+  }
+
+  /* ---------- Canlı sahne. Betik `data-mode="static"` yazana kadar bu düzen geçerlidir (yerleşim kaymasın). ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .opening:not([data-mode='static']) {
+      height: calc(var(--screens) * 100vh); height: calc(var(--screens) * 100svh);
+      margin-bottom: -100vh; margin-bottom: -100svh;
+    }
+    :global(.js) .opening:not([data-mode='static']) .stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+    :global(.js) .opening:not([data-mode='static']) .intro { height: 100%; min-height: 0; }
+
+    :global(.js) .opening:not([data-mode='static']) .scene {
+      display: block; position: absolute; inset: 0; z-index: var(--z-behind); width: 100%; height: 100%; max-width: none;
+      opacity: 0; transition: opacity var(--duration-base) linear;
+    }
+    :global(.js) .opening[data-mode='live'] .scene { opacity: 1; }
+
+    /* İşareti tuval çizer; SVG yerini tutar (ölçüsü oradan okunur). Betik hiç gelmezse 4 sn sonra SVG görünür. */
+    :global(.js) .opening:not([data-mode='static']) .sign { visibility: hidden; }
+    :global(.js) .opening:not([data-mode]) .sign { animation: opening-sign-late 0.01s 4.2s forwards; }
+
+    /* Başlık: sözcükler satır satır iner (ilk boyamadan başlar); kaydırınca satırlar aşağı çekilip söner (--exit). */
+    :global(.js) .opening:not([data-mode='static']) .word {
+      animation: opening-word-in 0.8s var(--ease-out) backwards;
+      animation-delay: calc(0.2s + var(--line) * 0.13s + var(--word) * 0.045s);
+    }
+    :global(.js) .opening:not([data-mode='static']) .line,
+    :global(.js) .opening:not([data-mode='static']) .lead {
+      opacity: calc(1 - var(--exit, 0) * 1.25);
+      translate: 0 calc(var(--exit, 0) * (24px + var(--line, 3) * 14px));
+    }
+
+    /* Cümleler sahnenin ortasında üst üste durur; yerlerini, boylarını ve netliklerini betik yazar. */
+    :global(.js) .opening:not([data-mode='static']) .lines { position: absolute; inset: 0; display: block; padding: 0; pointer-events: none; }
+    :global(.js) .opening:not([data-mode='static']) .stop {
+      position: absolute; top: 50%; left: 50%; width: max-content; max-width: min(100vw - 2 * var(--section-horizontal), 960px);
+      /* Cümle kapı çerçevesinin içine sığar: dar sahnede yazı küçülür. */
+      font-size: clamp(20px, 3.6vw, var(--font-size-h2));
+      transform: translate(-50%, -50%); opacity: 0;
+    }
+
+    /* Durak göstergesi: üst çubuğun ortasında servis hattı. Kareler durak, aralarındaki noktalı hat yol; geçilen
+       yol turuncu dolar (--fill, betik yazar), okunan durak yanar. Düğmeler o durağa kaydırır. Yalnız canlı sahnede. */
+    :global(.js) .opening[data-mode='live'] .rail {
+      display: block; position: absolute; top: var(--space-24); left: 50%; z-index: var(--z-raised);
+      translate: -50% 0; opacity: 0; visibility: hidden;
+      transition: opacity var(--duration-base) linear, visibility 0s linear var(--duration-base);
+    }
+    :global(.js) .opening[data-mode='live'] .rail[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .rail ol { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+    .rail-item { display: flex; align-items: center; }
+    .rail-link {
+      --dots: radial-gradient(circle, currentColor 1px, transparent 1.25px);
+      position: relative; width: 44px; height: 4px; margin-inline: 6px;
+      color: color-mix(in srgb, var(--text-body) 45%, transparent);
+      background: var(--dots) 0 50% / 6px 4px repeat-x;
+    }
+    .rail-link span {
+      position: absolute; inset: 0 auto 0 0; width: calc(var(--fill, 0) * 100%);
+      color: var(--text-link); background: var(--dots) 0 50% / 6px 4px repeat-x;
+    }
+    .rail-stop {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 6px;
+      border: 0; border-radius: var(--radius-s); background: none; color: var(--text-body); cursor: pointer;
+      font: inherit; white-space: nowrap; transition: color var(--duration-fast) linear;
+    }
+    .rail-stop:hover, .rail-stop[aria-current] { color: var(--text-title); }
+    .rail-stop:focus-visible { outline: 2px solid var(--border-accent); outline-offset: 2px; }
+    .rail-dot {
+      flex: none; width: 8px; height: 8px; border-radius: 2px;
+      background-color: color-mix(in srgb, var(--text-body) 45%, transparent);
+      transition: background-color var(--duration-fast) linear, box-shadow var(--duration-fast) linear, scale var(--duration-base) var(--ease-out);
+    }
+    .rail-stop[data-passed] .rail-dot { background-color: var(--text-title); }
+    .rail-stop[aria-current] .rail-dot {
+      background-color: var(--text-link); scale: 1.25;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--text-link) 70%, transparent);
+    }
+    /* Dar sahnede üst çubukta yer azdır: yalnız okunan durağın adı yazılır, ötekiler kare olarak kalır (ad
+       erişilebilir ad olarak durur). */
+    @media (max-width: 1099px) {
+      .rail-link { width: 28px; margin-inline: 2px; }
+      .rail-stop:not([aria-current]) .rail-label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+      }
+    }
+
+    /* Ses düğmesi: sahnenin sağ alt köşesinde. Ses varsayılan kapalıdır; açıkken çubuklar oynar. */
+    :global(.js) .opening[data-mode='live'] .sound:not([hidden]) {
+      display: inline-flex; align-items: center; gap: 10px; position: absolute; z-index: var(--z-raised);
+      right: var(--section-horizontal); bottom: var(--space-24); min-height: 44px; padding: 0 var(--space-16);
+      border: 1px solid var(--border-neutral); border-radius: var(--radius-pill);
+      background-color: color-mix(in srgb, var(--background-default) 72%, transparent); color: var(--text-body);
+      font: inherit; cursor: pointer; opacity: 0; visibility: hidden;
+      transition: opacity var(--duration-base) linear, visibility 0s linear var(--duration-base), color var(--duration-fast) linear;
+    }
+    :global(.js) .opening[data-mode='live'] .sound[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .sound:hover, .sound[aria-pressed='true'] { color: var(--text-title); }
+    .sound:focus-visible { outline: 2px solid var(--border-accent); outline-offset: 2px; }
+    .sound-bars { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+    .sound-bars i { width: 3px; height: 6px; border-radius: 1px; background-color: currentColor; }
+    .sound-bars i:nth-child(2) { height: 13px; }
+    .sound-bars i:nth-child(3) { height: 9px; }
+    .sound-bars i:nth-child(4) { height: 15px; }
+    .sound[aria-pressed='true'] .sound-bars i {
+      background-color: var(--text-link); animation: opening-sound-bar 0.9s var(--ease-standard) infinite alternate;
+    }
+    .sound[aria-pressed='true'] .sound-bars i:nth-child(1) { animation-delay: -0.2s; }
+    .sound[aria-pressed='true'] .sound-bars i:nth-child(2) { animation-delay: -0.65s; }
+    .sound[aria-pressed='true'] .sound-bars i:nth-child(3) { animation-delay: -0.4s; }
+    .sound[aria-pressed='true'] .sound-bars i:nth-child(4) { animation-delay: -0.85s; }
+
+    /* Telefonda: gösterge üst çubuğun altına iner (kapı çerçevesi arkasından geçerken okunsun diye zeminli), cümle kapının içine sığacak kadar daralır, ses düğmesi yalnız
+       simgedir (dock menünün sağında kalır). */
+    @media (max-width: 767px) {
+      :global(.js) .opening[data-mode='live'] .rail {
+        top: 52px; padding: 0 var(--space-12); border-radius: var(--radius-pill);
+        background-color: color-mix(in srgb, var(--background-default) 78%, transparent);
+      }
+      :global(.js) .opening:not([data-mode='static']) .stop { max-width: 74vw; }
+      :global(.js) .opening:not([data-mode='static']) .intro { padding-block: var(--space-64); }
+      :global(.js) .opening[data-mode='live'] .sound:not([hidden]) { right: var(--space-16); width: 44px; padding: 0; justify-content: center; }
+      .sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    }
+
+    /* Sonda sahnenin döndüğü sis beyazı kâğıt: sayfa zeminiyle aynı renk ve nokta ızgarası. */
+    :global(.js) .opening:not([data-mode='static']) .paper {
+      display: block; position: absolute; inset: 0; z-index: var(--z-overlay); opacity: 0; pointer-events: none;
+      background-color: var(--color-mist);
+      background-image: radial-gradient(circle, color-mix(in srgb, var(--color-ink) 8%, transparent) 0.75px, transparent 1px);
+      background-size: var(--dot-pitch) var(--dot-pitch);
+    }
+
+    /* Sahne açık zemine kendi çıkar: durağan düzenin kenarı gizlenir. Sonraki bölüm, bölümün son ekranının üstüne
+       biner (alt boşluk -1 ekran) ve yapışkan sahnenin önünde kayar. */
+    :global(.js .opening:not([data-mode='static']) + .opening-edge) { display: none; }
+    /* Kenar ile sonraki bölüm arasında bu bileşenin <script> etiketi durur (Astro betiği yerinde bırakır); seçici
+       iki durumu da kapsar. Aksi halde kural betiğe uygulanır, sonraki bölüm yapışkan sahnenin (ve beyaz kâğıdın)
+       arkasında kalır: telefonda "Tanışma ve demo" adımı görünmüyordu. */
+    :global(.js .opening:not([data-mode='static']) + .opening-edge + :not(script)),
+    :global(.js .opening:not([data-mode='static']) + .opening-edge + script + *) {
+      position: relative; z-index: var(--z-raised);
+      background-color: var(--background-default);
+      background-image: radial-gradient(circle, var(--background-dot) 0.75px, transparent 1px);
+      background-size: var(--dot-pitch) var(--dot-pitch);
+    }
+  }
+  @keyframes opening-beam-drop { from { scale: 1 0; opacity: 0; } 50% { opacity: 1; } to { scale: 1 1; opacity: 0.9; } }
+  @keyframes opening-beam-breathe { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.6; } }
+  @keyframes opening-tee {
+    0% { fill-opacity: 0.16; }
+    18%, 62% { fill: var(--text-link); fill-opacity: 1; }
+    to { fill-opacity: 0.16; }
+  }
+  @keyframes opening-sound-bar { from { height: 3px; } to { height: 16px; } }
+  @keyframes opening-word-in { from { opacity: 0; translate: 0 -0.6em; } }
+  @keyframes opening-sign-late { to { visibility: visible; } }
+</style>

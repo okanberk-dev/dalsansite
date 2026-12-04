@@ -1,0 +1,149 @@
+---
+// Renkli "sayı kutucukları" (referans: cells / cell / row / check / note).
+// İlk kutucuk işaretli satır listesidir; ardından koyu, vurgulu ve (ell/quad düzeninde) soluk rakam kutucukları gelir.
+// Izgara, kutunun en-boy oranına göre kendini değiştirir: yatay kartta yan yana, dikey ve kare kartta alt alta.
+// Üzerine gelince kutucukların arası açılır. <Thumb> içinde kullanılır.
+import type { CaseStat } from '@/data/cases';
+
+interface Props {
+  /** `ell` ve `quad` üç, `feature` iki rakam kutucuğu gösterir. */
+  layout?: 'ell' | 'feature' | 'quad';
+  /** Liste kutucuğunun küçük etiketi. */
+  label: string;
+  /** İşaretli satırlar (en çok üç satır sığar). */
+  rows: string[];
+  /** Sırayla: koyu, vurgulu, soluk kutucuk. */
+  stats: CaseStat[];
+  class?: string;
+}
+const { layout = 'ell', label, rows, stats, class: cls = '' } = Astro.props;
+const tones = ['tile-ink bg-invert', 'tile-accent bg-accent', 'bg-dark'];
+const shown = stats.slice(0, layout === 'feature' ? 2 : 3);
+---
+
+<div class:list={['tiles grid h-full', cls]} data-layout={layout}>
+  <div class="tile flex min-w-0 flex-col gap-2 overflow-hidden whitespace-nowrap rounded-m bg-raised p-s24 text-title">
+    <p class="text-label text-body">{label}</p>
+    <ul class="m-0 flex list-none flex-col gap-2 pl-0">
+      {
+        rows.map((row) => (
+          <li class="tile-row flex items-center gap-s12 rounded-s bg-highlight text-body-s">
+            <span class="tile-check flex size-5 flex-none items-center justify-center rounded-pill bg-accent text-on-accent">
+              <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1 overflow-hidden text-ellipsis">{row}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {
+    shown.map((stat, i) => (
+      <div class:list={['tile flex min-w-0 flex-col gap-2 overflow-hidden whitespace-nowrap rounded-m p-s24 text-title', tones[i]]}>
+        {stat.label && <p class="text-label text-body">{stat.label}</p>}
+        <div>
+          <p class="text-h2 text-title">{stat.value}</p>
+          <p class="tile-note mt-s12 text-body-s text-link">{stat.note}</p>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .tiles {
+    --tiles-gap: 8px;
+    --background-cells: color-mix(in srgb, var(--background-dark) 56%, var(--background-default));
+    gap: var(--tiles-gap);
+    padding: var(--tiles-gap);
+    background-color: var(--background-cells);
+    transition:
+      gap var(--duration-slow) var(--ease-out),
+      padding var(--duration-slow) var(--ease-out);
+  }
+  /* Yatay kutu (en/boy ≥ 1.2) */
+  .tiles[data-layout='ell'] {
+    grid-template: 'a b b' minmax(0, 1fr) 'a c d' minmax(0, 1fr) / minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tiles[data-layout='feature'] {
+    grid-template: 'a b' minmax(0, 1fr) 'a c' minmax(0, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .tiles[data-layout='quad'] {
+    grid-template: 'a a b' minmax(0, 1fr) 'c d d' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  /* Dikey ve kare kutu */
+  @container not (min-aspect-ratio: 1.2) {
+    .tiles[data-layout='ell'] {
+      grid-template: 'a b' minmax(0, 1fr) 'a c' minmax(0, 1fr) 'd d' minmax(0, 0.8fr) / minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .tiles[data-layout='feature'] {
+      grid-template: 'a a' minmax(0, 1.5fr) 'b c' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .tiles[data-layout='quad'] {
+      grid-template: 'a a' minmax(0, 1fr) 'b c' minmax(0, 1.15fr) 'd d' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .tile {
+    justify-content: space-between;
+  }
+  .tile:first-child {
+    grid-area: a;
+    justify-content: flex-end;
+  }
+  .tile:nth-child(2) {
+    grid-area: b;
+  }
+  .tile:nth-child(3) {
+    grid-area: c;
+  }
+  .tile:nth-child(4) {
+    grid-area: d;
+  }
+  /* Kutucuk kendi zeminine göre yazı renklerini çevirir. */
+  .tile-accent {
+    --text-title: var(--text-on-accent);
+    --text-body: color-mix(in srgb, var(--text-on-accent) 64%, transparent);
+    --text-link: var(--text-on-accent);
+    --border-neutral: color-mix(in srgb, var(--text-on-accent) 24%, transparent);
+    --background-highlight: color-mix(in srgb, var(--text-on-accent) 16%, transparent);
+  }
+  .tile-ink {
+    --text-title: var(--text-inverse);
+    --text-body: color-mix(in srgb, var(--text-inverse) 64%, transparent);
+    --text-link: color-mix(in srgb, var(--background-accent) 60%, var(--text-inverse));
+    --border-neutral: color-mix(in srgb, var(--text-inverse) 24%, transparent);
+    --background-highlight: color-mix(in srgb, var(--text-inverse) 16%, transparent);
+  }
+
+  .tile-row {
+    padding: 8px var(--space-12) 8px 8px;
+    color: var(--text-title);
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+  .tile-check > svg {
+    stroke-width: var(--icon-stroke-width);
+  }
+  .tile-note {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  :global(a:hover) .tiles,
+  .tiles:hover {
+    gap: calc(var(--tiles-gap) * 1.5);
+    padding: calc(var(--tiles-gap) * 1.5);
+  }
+  .tile-row:hover {
+    translate: 4px 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tiles,
+    .tile-row {
+      transition: none;
+    }
+  }
+</style>

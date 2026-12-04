@@ -1,0 +1,210 @@
+---
+// Çizgi ya da çubuk grafik kartı (referans: graph / chart / stroke / bar / pin / tip / ticks).
+// Veri `values` dizisinden gelir; en büyük değer kutunun tepesine oturur. Bir veri noktasına iğne batırılır,
+// iğnenin üstünde koyu bilgi baloncuğu durur. Üzerine gelince baloncuk yükselir, iğne büyür.
+// Örnek veriyle kullanılıyorsa `sample` verin: sol üst köşeye "örnek" yazar. <Thumb> içinde kullanılır.
+import type { CaseTip } from '@/data/cases';
+
+interface Props {
+  kind?: 'line' | 'bars';
+  values: number[];
+  /** Sağ üst köşedeki etiket (kısa kutuda baloncuğa yer açmak için gizlenir). */
+  label?: string;
+  /** Örnek veri etiketi. `true` → "örnek". */
+  sample?: boolean | string;
+  /** Çubuk grafikte bu sıradan itibaren çubuklar vurgu renginde. */
+  highlightFrom?: number;
+  /** İğnenin durduğu veri sırası (varsayılan: son değer). */
+  pin?: number;
+  tip?: CaseTip;
+  /** Yatay eksenin ilk ve son etiketi. */
+  ticks?: [string, string] | string[];
+  class?: string;
+}
+const { kind = 'line', values, label, sample = false, highlightFrom, pin, tip, ticks = [], class: cls = '' } = Astro.props;
+
+const n = values.length;
+const max = Math.max(...values, 0) || 1;
+const pct = (v: number) => (v / max) * 100;
+const pinAt = Math.min(Math.max(pin ?? n - 1, 0), n - 1);
+const sampleText = sample === true ? 'örnek' : sample || '';
+const round = (v: number) => Math.round(v * 1000) / 1000;
+
+// Çizgi: noktalar 0-100 arası bir kutuya yayılır; kutu CSS ile gerilir (çizgi kalınlığı gerilmez).
+const xs = values.map((_, i) => (n > 1 ? (i / (n - 1)) * 100 : 50));
+const ys = values.map((v) => 100 - pct(v));
+const line = xs.map((x, i) => `${i ? 'L' : 'M'}${round(x)} ${round(ys[i])}`).join(' ');
+const area = `${line} L${round(xs[n - 1])} 100 L${round(xs[0])} 100 Z`;
+// Dolgu geçişinin kimliği veriden türetilir (derleme her seferinde aynı çıktıyı versin).
+const gradId = `cg-${[...`${label}|${values.join(',')}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)}`;
+
+// Baloncuk, iğne kutunun sağ yarısındaysa sola doğru açılır.
+const side = (kind === 'bars' ? (pinAt + 0.5) / n : xs[pinAt] / 100) > 0.5 ? 'left' : 'right';
+// Eksen etiketleri: çizgide uçlara, çubukta ilk ve son çubuğun ortasına hizalanır.
+const tickAt = (i: number, count: number) => {
+  const t = count > 1 ? i / (count - 1) : 0;
+  return kind === 'bars' ? ((t * (n - 1) + 0.5) / n) * 100 : t * 100;
+};
+---
+
+<div class:list={['graph flex h-full flex-col bg-raised p-s40', cls]}>
+  <div class="flex justify-between gap-s16">
+    <p class="text-label text-body">{sampleText}</p>
+    {label && <p class="graph-label text-label text-body text-right">{label}</p>}
+  </div>
+
+  {
+    kind === 'line' ? (
+      <div class="graph-chart relative mt-s128 min-h-0 flex-1">
+        <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="shade-top" />
+            <stop offset="1" class="shade-foot" />
+          </linearGradient>
+          <path d={area} fill={`url(#${gradId})`} />
+          <path d={line} class="graph-stroke" />
+        </svg>
+        {tip && (
+          <span class="graph-pin absolute z-[1]" style={`left:${round(xs[pinAt])}%;top:${round(ys[pinAt])}%`}>
+            <span class="graph-tip absolute grid gap-2 rounded-m bg-invert p-s12 text-title" data-side={side}>
+              <span class="text-label text-body">{tip.kicker}</span>
+              <span class="text-h5">{tip.title}</span>
+              {tip.note && <span class="tip-note flex items-center gap-2 text-label text-link">{tip.note}</span>}
+            </span>
+          </span>
+        )}
+      </div>
+    ) : (
+      <div class="graph-chart mt-s128 flex min-h-0 flex-1 items-end gap-0.5">
+        {values.map((v, i) => (
+          <span class:list={['graph-bar relative flex-1', highlightFrom !== undefined && i >= highlightFrom ? 'bg-accent' : 'bg-dark']} style={`height:${round(pct(v))}%`}>
+            {tip && i === pinAt && (
+              <span class="graph-pin absolute z-[1]" style="left:50%;top:0%">
+                <span class="graph-tip absolute grid gap-2 rounded-m bg-invert p-s12 text-title" data-side={side}>
+                  <span class="text-label text-body">{tip.kicker}</span>
+                  <span class="text-h5">{tip.title}</span>
+                  {tip.note && <span class="tip-note flex items-center gap-2 text-label text-link">{tip.note}</span>}
+                </span>
+              </span>
+            )}
+          </span>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="graph-ticks relative mt-s16 text-label text-body">
+    {ticks.map((tick, i) => <span class="absolute" style={`left:${round(tickAt(i, ticks.length))}%`}>{tick}</span>)}
+  </div>
+</div>
+
+<style>
+  .graph {
+    --pin-hover-scale: 1.3;
+  }
+  /* Yatay kılavuz çizgileri */
+  .graph-chart {
+    --grid-rows: 4;
+    background-image: linear-gradient(var(--border-neutral) 1px, transparent 1px);
+    background-size: 100% calc(100% / var(--grid-rows));
+  }
+  .graph-bar {
+    min-height: 4px;
+    border-radius: var(--radius-pill) var(--radius-pill) 2px 2px;
+  }
+  .graph-stroke {
+    fill: none;
+    stroke: var(--background-accent);
+    stroke-width: 4px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .shade-top {
+    stop-color: var(--background-accent);
+    stop-opacity: 0.24;
+  }
+  .shade-foot {
+    stop-color: var(--background-accent);
+    stop-opacity: 0;
+  }
+
+  .graph-ticks {
+    height: 20px;
+  }
+  .graph-ticks > * {
+    top: 0;
+    white-space: nowrap;
+    translate: -50%;
+  }
+  .graph-ticks > :first-child {
+    translate: 0;
+  }
+  .graph-ticks > :last-child:not(:first-child) {
+    translate: -100%;
+  }
+
+  /* İğne: sıfır boyutlu çapa + ortasına oturan halka */
+  .graph-pin {
+    width: 0;
+    height: 0;
+  }
+  .graph-pin::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--background-raised);
+    box-shadow: 0 0 0 4px var(--background-inverse);
+    translate: -50% -50%;
+  }
+  .graph-tip {
+    --text-title: var(--text-inverse);
+    --text-body: color-mix(in srgb, var(--text-inverse) 60%, transparent);
+    --text-link: color-mix(in srgb, var(--background-accent) 60%, var(--text-inverse));
+    bottom: var(--space-16);
+    width: max-content;
+  }
+  .graph-tip[data-side='right'] {
+    left: calc(var(--space-12) * -1);
+  }
+  .graph-tip[data-side='left'] {
+    right: calc(var(--space-12) * -1);
+  }
+  .tip-note::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background-color: currentColor;
+  }
+
+  /* Kısa kutuda (mobildeki kare kart) baloncuk sağ üst köşeye çıkar; etiket ona yer açar. */
+  @container not (min-height: 420px) {
+    .graph-label {
+      visibility: hidden;
+    }
+  }
+
+  .graph-tip,
+  .graph-pin::after {
+    transition:
+      translate var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out);
+  }
+  :global(a:hover) .graph-tip,
+  .graph:hover .graph-tip {
+    translate: 0 -8px;
+  }
+  :global(a:hover) .graph-pin::after,
+  .graph:hover .graph-pin::after {
+    scale: var(--pin-hover-scale);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .graph-tip,
+    .graph-pin::after {
+      transition: none;
+    }
+  }
+</style>

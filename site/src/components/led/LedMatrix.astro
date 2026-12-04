@@ -1,0 +1,77 @@
+---
+// LED ekran: tek bir <canvas>. Hücreler yuvarlatılmış karedir; görüntü ilk görünüşte ve glif değişince nokta
+// vuruşlu yazıcı gibi şerit şerit basılır, yeni yanan hücre bir an sıcak durur (src/scripts/led/matrix.ts).
+// İki kip: `glyph` (48 × 48 çizim; adlar src/scripts/led/glyphs.ts, tek harf/rakam da olur) ya da
+// `text` (5 × 7 yazı tipi, `density` katıyla; sayaç ve harf ekranları).
+// `label` verilirse ekran anlam taşır (role="img"); verilmezse süs sayılır (aria-hidden).
+import { SIZE } from '@/scripts/led/constants';
+import { characters, textSize } from '@/scripts/led/font';
+import type { GlyphName } from '@/scripts/led/glyphs';
+
+interface Props {
+  /** Glif adı ya da tek karakter ("A", "7"). Verilirse `text` yok sayılır. */
+  glyph?: GlyphName | (string & {});
+  /** Metin kipi: gösterilecek yazı (Türkçe büyük harfe çevrilir). */
+  text?: string;
+  /** Metin kipinde her yazı tipi noktasının kaç LED olduğu: sayaç 2-3, harf cihazı 4. */
+  density?: number;
+  /** Erişilebilir ad. Boşsa tuval ekran okuyucudan gizlenir. */
+  label?: string;
+  /** Glifin sahnesini sürekli oynat (yoksa yalnız imleç üstündeyken oynar). */
+  play?: boolean;
+  /** Hücre aralığı, px. Verilmezse 6 (768 px altında 4); üst öğeden --led-pitch ile de ayarlanır. */
+  size?: number;
+  /** `muted`: ana renk yerine sönük beyaz hücreler. */
+  tone?: 'on' | 'muted';
+  /** Ekran açık mı. `view`: durum ışığıyla birlikte kapalı başlar, ilk kez görününce basılır. */
+  on?: boolean | 'view';
+  /** Baskının başlama gecikmesi, sn (yan yana cihazları sırayla açmak için). */
+  delay?: number;
+  class?: string;
+}
+
+const { glyph, text = '', density = 1, label, play = false, size, tone = 'on', on = true, delay = 0, class: cls } = Astro.props;
+const grid = glyph ? { cols: SIZE, rows: SIZE } : textSize(characters(text).length, density);
+const style = `--led-cols:${grid.cols};--led-rows:${grid.rows};${size ? `--led-pitch:${size}px;` : ''}`;
+---
+
+<canvas
+  class:list={['led-matrix', cls]}
+  data-led
+  data-glyph={glyph}
+  data-text={glyph ? undefined : text}
+  data-density={glyph ? undefined : density}
+  data-tone={tone === 'muted' ? 'muted' : undefined}
+  data-on={on === 'view' ? 'view' : on === false ? 'false' : undefined}
+  data-delay={delay || undefined}
+  data-play={play ? 'true' : undefined}
+  style={style}
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : 'true'}></canvas>
+
+<script>
+  import '@/scripts/led/matrix';
+</script>
+
+<style>
+  /* Renkler belirteçlerden türer; tuval kodu bu değişkenleri okur (matrix.ts). Sıcak renk ana rengin beyaza
+     dönmüş halidir: turuncu ekranda açık şeftali, sönük ekranda parlak beyaz. */
+  .led-matrix {
+    --led-on: var(--background-accent);
+    --led-off: color-mix(in srgb, var(--text-on-accent) 7%, transparent);
+    --led-heat: color-mix(in srgb, var(--background-accent) 32%, var(--text-on-accent));
+    --led-muted: color-mix(in srgb, var(--text-on-accent) 30%, transparent);
+    --led-muted-heat: color-mix(in srgb, var(--text-on-accent) 72%, transparent);
+    --led-step: var(--led-pitch, 6px);
+    display: block;
+    width: calc(var(--led-cols) * var(--led-step));
+    max-width: 100%;
+    aspect-ratio: var(--led-cols) / var(--led-rows);
+  }
+  @media screen and (max-width: 767px) {
+    .led-matrix {
+      --led-step: var(--led-pitch, 4px);
+    }
+  }
+</style>

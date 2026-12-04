@@ -1,0 +1,54 @@
+---
+// Statement: kısa cümle öbekleri (öbek → satırlar), durağan liste. İki düzen:
+//   stack - ortalanmış büyük cümleler alt alta (Closing);
+//   row   - numaralı öbekler yan yana ızgarada (Hero'nun alt şeridi); ilk satır başlık renginde, sonrakiler sönük.
+// Öbekler görünüme girerken sırayla belirir (.reveal, src/scripts/fx.ts); JS yoksa hepsi görünür durur.
+interface Props {
+  /** Öbekler; her öbek kendi satırlarıyla. Satır sonunda nokta yok (DESIGN §1 yazım kuralı). */
+  lines: string[][];
+  /** Liste etiketi. */
+  as?: 'ol' | 'ul';
+  /** Yazı ölçüsü (stack düzeninde). */
+  size?: 'h2' | 'h3';
+  layout?: 'stack' | 'row';
+  /** Sönük (%60) duracak öbeklerin sırası (0'dan). */
+  muted?: number[];
+  /** inverse: açık temada beyaz yazı (koyu bir yüzeyin üstünde); auto: bulunduğu temanın başlık rengi. */
+  tone?: 'auto' | 'inverse';
+  class?: string;
+}
+const { lines, as: Tag = 'ol', size = 'h2', layout = 'stack', muted = [], tone = 'auto', class: cls } = Astro.props;
+const scale = layout === 'row' ? 'text-h5' : size === 'h3' ? 'text-h3' : 'text-h2';
+---
+<Tag class:list={['statement', layout, scale, tone === 'inverse' ? 'text-inverse' : 'text-title', cls]}>
+  {lines.map((block, i) => (
+    <li class:list={['item reveal', muted.includes(i) && 'muted']} style={`--order:${i}`}>
+      {block.map((line) => <span>{line}</span>)}
+    </li>
+  ))}
+</Tag>
+
+<style>
+  .statement { margin: 0; padding: 0; list-style: none; }
+  .item { margin: 0; font-weight: 500; line-height: 1.2; letter-spacing: -0.035em; transition-delay: calc(var(--order) * 80ms); }
+  .item span { display: block; text-wrap: balance; }
+  .muted span { opacity: 0.6; }
+
+  .stack { display: flex; flex-direction: column; gap: var(--space-40); text-align: center; }
+
+  .row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-40) var(--space-24);
+    counter-reset: statement; text-align: left;
+  }
+  .row .item {
+    display: flex; flex-direction: column; padding-top: var(--space-16);
+    border-top: 1px solid var(--border-neutral); counter-increment: statement;
+  }
+  .row .item::before {
+    content: counter(statement, decimal-leading-zero); margin-bottom: var(--space-12);
+    color: var(--text-link); font-family: var(--font-mono); font-size: var(--font-size-label); font-weight: 400; letter-spacing: 0;
+  }
+  .row .item span + span { color: var(--text-body); }
+  @media (max-width: 991px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 479px) { .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); } }
+</style>

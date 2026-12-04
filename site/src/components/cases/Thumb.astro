@@ -1,0 +1,84 @@
+---
+// Kart içi küçük ekranın kabuğu (referans: "thumb"). İki işi var:
+//  1) Senaryonun paletini anlamsal değişkenlere bağlar; içerideki bileşenler yine bg-accent, text-title… okur.
+//  2) Kendi yazı ve boşluk ölçeğini kurar. Ölçek ekran genişliğine değil KUTUNUN genişliğine bakar
+//     (kapsayıcı sorgusu): ≥560 px tam ölçek, <560 px orta, <400 px küçük.
+// İçerik süs sayılır (aria-hidden); kartın anlamı altındaki başlıktadır.
+import type { CasePalette } from '@/data/cases';
+
+interface Props {
+  palette?: CasePalette;
+  class?: string;
+}
+const { palette, class: cls = '' } = Astro.props;
+
+// Palet verilmezse site temasının değişkenleri geçerli kalır (nötr mürekkep + turuncu).
+const vars = palette
+  ? [
+      `--background-accent:${palette.accent}`,
+      `--text-link:${palette.accent}`,
+      `--background-inverse:${palette.ink}`,
+      `--text-title:${palette.ink}`,
+      `--background-dark:${palette.tint}`,
+      `--background-default:${palette.paper}`,
+      `--background-raised:${palette.paper}`,
+      `--text-inverse:${palette.paper}`,
+      `--text-on-accent:${palette.onAccent ?? palette.paper}`,
+    ].join(';')
+  : undefined;
+---
+
+<div class:list={['thumb relative size-full overflow-hidden bg-default text-title', cls]} style={vars} aria-hidden="true">
+  <slot />
+</div>
+
+<style>
+  .thumb {
+    --text-body: color-mix(in srgb, var(--text-title) 64%, transparent);
+    --border-neutral: color-mix(in srgb, var(--text-title) 8%, transparent);
+    --background-highlight: color-mix(in srgb, var(--text-title) 8%, transparent);
+    container-type: size;
+  }
+  /* Küçük ekranın kendi ölçek tablosu (referans ölçümü). Değişkenler çocuklara yazılır:
+     kapsayıcı sorgusu kapsayıcının kendisini biçimleyemez. */
+  .thumb > :global(*) {
+    --font-size-h1: 56px;
+    --font-size-h2: 40px;
+    --font-size-h5: 18px;
+    --font-size-h6: 16px;
+    --font-size-body: 16px;
+    --font-size-body-s: 14px;
+    --font-size-label: 12px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-24: 24px;
+    --space-40: 40px;
+    --space-128: 128px;
+  }
+  @container not (min-width: 560px) {
+    .thumb > :global(*) {
+      --font-size-h1: 40px;
+      --font-size-h2: 32px;
+      --font-size-h5: 16px;
+      --font-size-h6: 14px;
+      --font-size-body: 14px;
+      --font-size-body-s: 12px;
+      --space-12: 8px;
+      --space-16: 12px;
+      --space-24: 16px;
+      --space-40: 24px;
+      --space-128: 88px;
+    }
+  }
+  @container not (min-width: 400px) {
+    .thumb > :global(*) {
+      --font-size-h1: 32px;
+      --font-size-h2: 24px;
+      --font-size-h5: 14px;
+      --space-16: 8px;
+      --space-24: 12px;
+      --space-40: 16px;
+      --space-128: 64px;
+    }
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+// Düğme ve eylem bağlantısı. Referanstaki düğme bloğunun karşılığı:
+//   primary - turuncu hap (48 / 40 px), iç üst ışık + turuncu alt gölge. Üzerine gelince imlecin girdiği noktadan
+//             yayılan yarım ton "silme" dalgası zemini tersine çevirir (0,4 sn), LED ok turuncuya döner.
+//   ghost   - aynı kalıp, zemini saydam, 1 px iç çerçeveli (ikincil eylem).
+//   link    - metin + turuncu LED ok; alt çizgi soldan sağa çizilir ("İncele").
+// Hepsinde etiket üzerine gelince harf harf yeniden yazılır (src/scripts/button.ts; hareket azaltılmışsa kapalı).
+// href verilirse <a>, verilmezse <button> çizilir.
+import LedArrow from './LedArrow.astro';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'ghost' | 'link';
+  size?: 's' | 'm';
+  /** Yeni sekmede açılsın (target + rel). Verilmezse http(s) ile başlayan adresler dış bağlantı sayılır. */
+  external?: boolean;
+  /** href yokken <button> türü. */
+  type?: 'button' | 'submit' | 'reset';
+  /** Ok solda ve geriye baksın ("Geri dön"). */
+  back?: boolean;
+  /** LED simgesi. Varsayılan ok. */
+  shape?: 'arrow' | 'check' | 'cross' | 'plus' | 'rise';
+  class?: string;
+  [attr: string]: unknown;
+}
+const { href, variant = 'primary', size = 'm', external, type = 'button', back = false, shape = 'arrow', class: cls = '', ...rest } = Astro.props;
+const label = await Astro.slots.render('default');
+const wipe = variant !== 'link';
+const isExternal = external ?? /^https?:\/\//.test(href ?? '');
+const Tag = href ? 'a' : 'button';
+const attrs = href
+  ? { href, ...(isExternal ? { target: '_blank', rel: 'noopener' } : {}) }
+  : { type };
+---
+<Tag
+  class:list={['btn focus-ring', `btn-${variant}`, `btn-${size}`, wipe && 'btn-wipe', back && 'btn-back', variant === 'link' && 'link-underline', cls]}
+  data-button={wipe ? 'wipe' : ''}
+  {...attrs}
+  {...rest}
+>
+  {wipe && (
+    <span class="wipe" aria-hidden="true"><span class="halftone"></span><span class="fill"></span></span>
+  )}
+  {back && <LedArrow shape="back" class="arrow" />}
+  <span class="text"><span class="ghost" aria-hidden="true" set:html={label} /><span class="label" data-button-label set:html={label} /></span>
+  {!back && <LedArrow shape={shape} class="arrow" />}
+</Tag>
+
+<script>
+  import '@/scripts/button';
+</script>
+
+<style>
+  /* Silme dalgasının yarıçapı geçişle büyüsün diye uzunluk olarak kaydedilir. */
+  @property --wipe-radius { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-12);
+    border: 0; background: none; cursor: pointer; white-space: nowrap; font-weight: 500;
+    font-size: var(--font-size-body); line-height: 1.6;
+  }
+  .btn-s { font-size: var(--font-size-body-s); line-height: 1.4; }
+
+  /* primary + ghost: ortak hap gövdesi ve silme dalgası */
+  .btn-wipe {
+    --wipe-radius: -40px; --wipe-reach: 320px; --halftone-dot: 1px; --halftone-edge: 2px; --halftone-pitch: 4px;
+    isolation: isolate; overflow: hidden; border-radius: var(--radius-pill);
+    color: var(--text-on-accent); box-shadow: var(--shadow-button);
+    transition: --wipe-radius var(--duration-base) var(--ease-standard), color var(--duration-fast) var(--ease-standard),
+      scale var(--duration-fast) var(--ease-out);
+  }
+  .btn-primary { background-color: var(--background-accent); }
+  .btn-ghost { color: var(--text-title); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-title) 40%, transparent); }
+  .btn-wipe.btn-m { height: 48px; padding: 0 var(--space-16) 0 var(--space-24); }
+  .btn-wipe.btn-s { height: 40px; padding: 0 var(--space-12) 0 var(--space-16); }
+  .btn-wipe.btn-back.btn-m { padding: 0 var(--space-24) 0 var(--space-16); }
+  .btn-wipe.btn-back.btn-s { padding: 0 var(--space-16) 0 var(--space-12); }
+  @media (hover: hover) {
+    .btn-wipe:hover { --wipe-radius: var(--wipe-reach); --led-on: var(--text-link); color: var(--text-inverse); }
+  }
+  .btn-wipe:active { scale: var(--scale-press); }
+
+  .wipe, .halftone, .fill { position: absolute; inset: 0; pointer-events: none; }
+  .wipe { z-index: var(--z-behind); }
+  .halftone {
+    background-image: radial-gradient(circle, var(--background-inverse) var(--halftone-dot), transparent var(--halftone-edge));
+    background-size: var(--halftone-pitch) var(--halftone-pitch);
+    -webkit-mask-image: radial-gradient(circle at var(--pointer-x, 0) var(--pointer-y, 50%), var(--mask-solid) calc(var(--wipe-radius) - 8px), transparent calc(var(--wipe-radius) + 24px));
+    mask-image: radial-gradient(circle at var(--pointer-x, 0) var(--pointer-y, 50%), var(--mask-solid) calc(var(--wipe-radius) - 8px), transparent calc(var(--wipe-radius) + 24px));
+  }
+  .fill {
+    background-color: var(--background-inverse);
+    -webkit-mask-image: radial-gradient(circle at var(--pointer-x, 0) var(--pointer-y, 50%), var(--mask-solid) calc(var(--wipe-radius) - 40px), transparent calc(var(--wipe-radius) - 8px));
+    mask-image: radial-gradient(circle at var(--pointer-x, 0) var(--pointer-y, 50%), var(--mask-solid) calc(var(--wipe-radius) - 40px), transparent calc(var(--wipe-radius) - 8px));
+  }
+
+  /* Etiket iki kez yazılır: görünmeyen kopya genişliği tutar, görünen kopya harf karıştırılırken taşabilir. */
+  .text { position: relative; display: inline-block; }
+  .ghost { visibility: hidden; }
+  .label { position: absolute; top: 0; left: 0; }
+
+  .btn-link { --underline-offset: -8px; padding: 0; width: fit-content; color: var(--text-title); }
+  .btn-link :global(.arrow) { color: var(--text-link); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-wipe { transition: color var(--duration-fast) var(--ease-out); }
+  }
+</style>

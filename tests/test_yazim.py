@@ -5,13 +5,28 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 YASAK = {chr(0x2014): "uzun çizgi", chr(0x2013): "orta çizgi", chr(0x2212): "eksi işareti"}
-UZANTILAR = {".py", ".md", ".html", ".css", ".js", ".json", ".toml", ".txt"}
+UZANTILAR = {
+    ".py",
+    ".md",
+    ".html",
+    ".css",
+    ".js",
+    ".mjs",
+    ".ts",
+    ".astro",
+    ".json",
+    ".toml",
+    ".txt",
+}
 
 
 def test_tipografik_cizgi_yok():
     bulunan = []
     for dosya in sorted(KOK.rglob("*")):
-        if any(parca in {".git", ".venv", "__pycache__"} for parca in dosya.parts):
+        if any(
+            parca in {".git", ".venv", "__pycache__", "node_modules", "dist", ".astro"}
+            for parca in dosya.parts
+        ):
             continue
         if not dosya.is_file() or dosya.suffix not in UZANTILAR:
             continue

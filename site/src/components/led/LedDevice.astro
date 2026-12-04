@@ -1,0 +1,67 @@
+---
+// Hazır LED cihazı: sahne (ayak) + gövde + ekran. Glif cihazı (hizmet vitrini, alt bilgi, sayfa başlıkları)
+// ve harf / adım cihazları bununla kurulur.
+//
+// Glifi dışarıdan değiştirme (hizmet vitrini): kök öğede `data-glyph` (ve isterse `data-label`, `data-play`)
+// değiştirilir ya da kök öğeye olay yollanır; eski glif solar, yenisi üstüne basılır.
+//   device.dataset.glyph = 'fis'
+//   device.dispatchEvent(new CustomEvent('led:glyph', { detail: { glyph: 'fis', label: 'Adisyon' } }))
+import type { GlyphName } from '@/scripts/led/glyphs';
+import LedMatrix from './LedMatrix.astro';
+import LedPanel from './LedPanel.astro';
+import LedStage from './LedStage.astro';
+
+interface Props {
+  /** Glif adı ya da tek karakter. Verilmezse `text` kipi kullanılır. */
+  glyph?: GlyphName | (string & {});
+  /** Erişilebilir ad. Boş bırakılırsa ekran süs sayılır. */
+  label?: string;
+  /** Glifin sahnesini sürekli oynat. */
+  play?: boolean;
+  /** Ayak ve tezgâh ışığı (varsayılan açık). */
+  reflect?: boolean;
+  /** Metin kipi: harf cihazı (`text="A" density={4}`), adım sayacı (`text="01" density={2}`). */
+  text?: string;
+  density?: number;
+  tone?: 'on' | 'muted';
+  /** `view`: durum ışığı kapalı başlar, cihaz ilk kez görününce ekranla birlikte yanar. */
+  on?: boolean | 'view';
+  /** Baskının başlama gecikmesi, sn. */
+  delay?: number;
+  lean?: 'full' | 'soft';
+  status?: 'on' | 'off' | 'blink';
+  live?: boolean;
+  /** Alt şerit yazısı. Glif cihazında varsayılan marka adı ("ASİL POS"); `false` yazıyı kaldırır. */
+  strip?: string | false;
+  /** Yuvadan sarkan fiş ucu (eski tasarımdan; DALSAN cihazında yazıcı yok, varsayılan kapalı). */
+  paper?: boolean;
+  /** Hücre aralığı, px. */
+  size?: number;
+  id?: string;
+  class?: string;
+}
+
+const {
+  glyph, label, play = false, reflect = true, text, density, tone, on = true, delay, lean = 'full',
+  status = 'on', live = false, strip, paper = false, size, id, class: cls,
+} = Astro.props;
+// Glif cihazı marka adını taşır (LedPanel varsayılanı); metin cihazı yazı verilmedikçe boş kalır.
+const stripLabel = strip ?? (glyph ? undefined : false);
+const waits = on === 'view';
+---
+
+<LedStage reflect={reflect} lean={lean} class={cls} id={id} data-led-device data-glyph={glyph} data-label={label}>
+  <LedPanel label={stripLabel} status={waits ? 'off' : status} live={live} auto={waits} paper={paper}>
+    <LedMatrix
+      glyph={glyph}
+      text={text}
+      density={density}
+      label={label}
+      play={play}
+      size={size}
+      tone={tone}
+      on={on}
+      delay={delay}
+    />
+  </LedPanel>
+</LedStage>

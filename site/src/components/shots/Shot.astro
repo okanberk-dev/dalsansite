@@ -1,0 +1,59 @@
+---
+// Shot: tek gerçek ekran görüntüsü (src/data/screens.ts). Cihaza göre çerçeve:
+//   desktop → ince çizgili, yuvarlak köşeli ekran; phone → koyu gövdeli telefon; window → kırpılmış pencere,
+//   köşeleri saydam, gölgesi biçimini izler (drop-shadow). AVIF ve WebP, birkaç genişlikte (astro:assets).
+// `sizes` görüntünün sayfadaki genişliğidir; tarayıcı uygun dosyayı seçer.
+import { Picture } from 'astro:assets';
+import { SHOTS, type ShotId } from '@/data/screens';
+
+interface Props {
+  id: ShotId;
+  sizes: string;
+  /** İlk ekranda görünüyorsa tembel yüklenmesin. */
+  eager?: boolean;
+  class?: string;
+  style?: string;
+}
+const { id, sizes, eager = false, class: cls, style } = Astro.props;
+const s = SHOTS[id];
+const ladder = s.device === 'phone' ? [240, 360, 480, 720, 960] : [480, 720, 960, 1280, 1600, 2000, 2400];
+const widths = ladder.filter((w) => w < s.src.width).concat(s.src.width > 2400 ? [] : [s.src.width]);
+---
+<span class:list={['shot', `shot-${s.device}`, cls]} style={style}>
+  <Picture
+    src={s.src}
+    alt={s.alt}
+    widths={widths}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    class="shot-img"
+  />
+</span>
+
+<style>
+  .shot { position: relative; display: block; }
+  .shot :global(picture) { display: block; }
+  .shot :global(.shot-img) { display: block; width: 100%; height: auto; }
+
+  /* Kasa bilgisayarı: ekranın kendisi, ince çizgi ve iki katmanlı gölge. */
+  .shot-desktop :global(.shot-img) {
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-m); background-color: var(--color-white);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-black) 6%, transparent), var(--shadow-panel-soft);
+  }
+
+  /* Telefon: koyu gövde görüntünün kendi çerçevesidir (kalınlık ekranla ölçeklenir); ekran köşesi içeride yuvarlanır. */
+  .shot-phone { --bezel: clamp(4px, 0.7vw, 9px); --corner: clamp(18px, 2.9vw, 38px); border-radius: var(--corner); box-shadow: var(--shadow-panel); }
+  .shot-phone :global(.shot-img) {
+    border: var(--bezel) solid var(--color-ink); border-radius: var(--corner); background-color: var(--color-ink);
+    outline: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent); outline-offset: calc(-1 * var(--bezel) + 1px);
+  }
+
+  /* Pencere: kırpılmış, köşeleri saydam; gölge biçimi izler. */
+  .shot-window :global(.shot-img) {
+    filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-black) 8%, transparent))
+      drop-shadow(0 28px 40px color-mix(in srgb, var(--color-black) 20%, transparent));
+  }
+</style>

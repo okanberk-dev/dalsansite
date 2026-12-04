@@ -1,0 +1,370 @@
+---
+// Dock: ekranın altında yüzen cam hap menü. Referanstaki alt gezinme bloğunun karşılığı.
+//   Çubuk    - mini LED ekran (13×7 nokta, ana sayfa bağlantısı) · bağlantılar · turuncu "Panoya giriş".
+//              Sayfanın tepesinde ve sonunda açıktır; aşağı kaydırınca bağlantılar kapanır (yalnız ekran + düğme),
+//              yukarı kaydırınca 2,6 sn açılır, fare çubuğa yaklaşınca ya da odak içine girince açık kalır.
+//   Panel    - bir başlığın üzerine gelince çubuğun üstünde açılan cam kutu: solda satır listesi, sağda sahne
+//              (0,6 ölçekli LED cihaz + satırın açıklaması). Satır değişince cihazın glifi o satırınkine döner
+//              (dock.ts cihaz kökünde data-glyph yazar). Klavye ve dokunmayla başlık menüyü açıp kapatır.
+//   Ekran    - görünümdeki bölümün `data-dock-glyph` değerini gösterir: simge adı ("bars", "heart"…) ya da adım
+//              ("2/4"). Varsayılan NextGen Detector işaretidir. Başlığın üzerindeyken o başlığın simgesi görünür.
+//   Mobil    - ≤ 991 px: çubukta menü düğmesi + "Panoya giriş"; düğme tam ekran menüyü açar.
+//   Yuva     - sayfada `[data-dock-place]` varsa (kapanış bölümü) dock oraya ulaşınca yerine oturur ve onunla kayar.
+// Davranış: src/scripts/dock.ts. Betik yoksa çubuk açık kalır, bağlantılar çalışır.
+import { SITE, NAV, CTA } from '@/config/site';
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import LedDevice from './led/LedDevice.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  path: string;
+}
+const T = { all: 'Tüm ', posts: 'Tümü', main: 'Ana menü', home: 'ana sayfa', open: 'Menüyü aç', demo: CTA.primary.label, site: 'Site menüsü', homePage: 'Ana sayfa' };
+const path = Astro.props.path;
+
+interface Link { label: string; href: string; desc?: string; icon?: string; kicker?: string; badge?: string }
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+
+// Başlığın üzerindeyken mini ekranda görünen simge (dock.ts'teki 13×7 desen adları).
+const HOVER_GLYPH: Record<string, string> = { '/#ne-yapar': 'screen', '/#ekranlar': 'bars', '/#alanlar': 'pin', '/#veri': 'lock' };
+// Sahnedeki LED cihazın satıra göre glifi (adlar DESIGN §5 listesinden).
+const LED_GLYPH: Record<string, string> = {
+  '/#tanir': 'kamera', '/#kurallar': 'bolge', '/#anons': 'hoparlor', '/#kurulum': 'terminal', '/#ne-yapar': 'nextgen',
+  '/#ekranlar': 'panel', '/#izleme-ekrani': 'kiosk', '/demo': 'grafik', '/pano': 'kalkan',
+};
+const ROW_LED: Record<string, string> = {
+  'Forklift koridoru': 'forklift', 'Yükleme rampası': 'paket', 'Üretim hattı': 'kisi', 'Depo ve yaya yolu': 'bolge',
+};
+const MENU_LED: Record<string, string> = { '/#ne-yapar': 'kamera', '/#ekranlar': 'panel', '/#alanlar': 'forklift' };
+
+const menus = NAV.flatMap((item) => {
+  if (!('children' in item)) return [];
+  const children = item.children as readonly Link[];
+  // "Tüm …" satırı listenin altındaki ayrı bağlantıdır; yoksa başlığın kendi adresi kullanılır.
+  const allChild = children.find((c) => c.href === item.href && c.label.startsWith(T.all));
+  const rows = children.filter((c) => c !== allChild);
+  const all = allChild ?? { label: item.href === '/blog' ? T.posts : item.label, href: item.href };
+  return [{
+    label: item.label,
+    href: item.href,
+    glyph: HOVER_GLYPH[item.href] ?? 'nextgen',
+    rows: rows.map((r) => ({ ...r, led: ROW_LED[r.label] ?? LED_GLYPH[r.href] ?? MENU_LED[item.href] ?? 'terminal' })),
+    all,
+    shown: Math.max(rows.findIndex((r) => isActive(r.href)), 0),
+    active: isActive(item.href) || children.some((c) => isActive(c.href)),
+  }];
+});
+const plain = NAV.flatMap((item) => ('children' in item ? [] : [{ label: item.label as string, href: item.href as string, glyph: HOVER_GLYPH[item.href] ?? 'nextgen' }]));
+---
+<div class="dock-wrap theme-dark" data-dock-wrap>
+  <div class="dock" data-dock data-expanded>
+    <nav class="bar liquid" aria-label={T.main}>
+      <a class="home" href="/" aria-label={`${SITE.name} ${T.home}`} aria-current={path === '/' ? 'page' : undefined} data-dock-home>
+        <span class="screen" data-dock-screen>
+          <span class="mark" data-dock-mark><Logo size="m" /></span>
+          <svg class="matrix" viewBox="0 0 13 7" aria-hidden="true" data-dock-matrix hidden></svg>
+        </span>
+      </a>
+      <button type="button" class="menu-button" aria-label={T.open} aria-expanded="false" aria-controls="dock-menu" data-dock-menu-button>
+        <Icon name="menu" size={24} class="icon-m icon-open" />
+        <Icon name="x" size={24} class="icon-m icon-close" />
+      </button>
+      <div class="links">
+        <div class="links-inner">
+          {menus.map((m, i) => (
+            <a
+              class:list={['item text-body-s transition-color', m.active && 'is-active']}
+              href={m.href}
+              aria-expanded="false"
+              aria-controls={`dock-panel-${i}`}
+              aria-current={path === m.href ? 'page' : undefined}
+              data-dock-trigger={i}
+              data-glyph={m.glyph}
+            >{m.label}</a>
+          ))}
+          {plain.map((l) => (
+            <a
+              class:list={['item text-body-s transition-color', isActive(l.href) && 'is-active']}
+              href={l.href}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+              data-dock-link
+              data-glyph={l.glyph}
+            >{l.label}</a>
+          ))}
+        </div>
+      </div>
+      <span class="line" aria-hidden="true" data-dock-line></span>
+      <div class="cta" data-dock-cta data-glyph="arrow">
+        <Button size="s" href={CTA.primary.href}>{T.demo}</Button>
+      </div>
+    </nav>
+
+    {menus.map((m, i) => (
+      <div class="panel liquid-flat" id={`dock-panel-${i}`} data-dock-panel={i} hidden>
+        <div class="side">
+          <div class="rows" style={`--shown:${m.shown}`} data-dock-rows>
+            <span class="highlight" aria-hidden="true"></span>
+            {m.rows.map((r, n) => (
+              <a
+                class="row text-body-s transition-color"
+                href={r.href}
+                data-shown={n === m.shown ? '' : undefined}
+                data-led={r.led}
+                aria-current={path === r.href ? 'page' : undefined}
+              >{r.label}{r.badge && <span class="row-badge">{r.badge}</span>}</a>
+            ))}
+          </div>
+          <div class="all">
+            <Button variant="link" size="s" href={m.all.href}>{m.all.label}</Button>
+          </div>
+        </div>
+        <a class="stage" href={m.rows[m.shown].href} tabindex="-1" aria-hidden="true" data-dock-stage>
+          <div class="visual">
+            <div class="dock-led" data-led-slot={m.rows[m.shown].led}><LedDevice glyph={m.rows[m.shown].led} reflect={false} /></div>
+          </div>
+          <div class="copy text-body-l">
+            {m.rows.map((r, n) => (
+              <div class="layer" data-state={n === m.shown ? 'in' : 'out'}>
+                <div class="layer-body">
+                  {r.kicker && (
+                    <span class="tag-slot">
+                      <span class="tag text-body-s">{r.icon && <Icon name={r.icon} size={16} class="icon-xs" />}{r.kicker}</span>
+                    </span>
+                  )}
+                  {r.desc && <p class:list={['desc', r.kicker && 'clamp']}>{r.desc}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </a>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div class="sheet theme-dark" id="dock-menu" data-dock-sheet hidden>
+  <nav class="sheet-list" aria-label={T.site}>
+    <a class="sheet-item text-h2" style="--i:0" href="/" aria-current={path === '/' ? 'page' : undefined}>{T.homePage}</a>
+    {menus.map((m, i) => (
+      <div class="sheet-item" style={`--i:${i + 1}`}>
+        <button type="button" class="sheet-toggle text-h2" aria-expanded="false" aria-controls={`dock-sub-${i}`} data-active={m.active ? '' : undefined} data-dock-sub-toggle>
+          {m.label}<Icon name="chevron-down" size={24} class="icon-m chevron" />
+        </button>
+        <div class="sheet-links" id={`dock-sub-${i}`} hidden>
+          {[...m.rows, m.all].map((l) => (
+            <a class="sheet-sub text-body-l" href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}{'badge' in l && l.badge && <span class="row-badge">{l.badge}</span>}</a>
+          ))}
+        </div>
+      </div>
+    ))}
+    {plain.map((l, i) => (
+      <a class="sheet-item text-h2" style={`--i:${menus.length + 1 + i}`} href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>
+    ))}
+  </nav>
+</div>
+
+<script>
+  import '@/scripts/dock';
+</script>
+
+<style>
+  /* ---------- çubuk ---------- */
+  .dock-wrap {
+    position: fixed; left: 0; right: 0; bottom: var(--space-24); z-index: var(--z-nav);
+    display: flex; justify-content: center; pointer-events: none; background-color: transparent;
+  }
+  .dock { position: relative; pointer-events: auto; }
+  .bar {
+    position: relative; display: flex; align-items: center; padding: 4px;
+    border: 1px solid transparent; border-radius: var(--radius-pill);
+  }
+  /* İşaret: çubuğun içinde ikinci, daha parlak bir cam mercek. */
+  .home {
+    display: flex; align-items: center; align-self: stretch; margin-right: 4px; padding-inline: var(--space-16);
+    border-radius: var(--radius-pill); color: var(--text-title);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-white) 12%, transparent), color-mix(in srgb, var(--color-white) 3%, transparent));
+    box-shadow: inset 0 1px 0.5px color-mix(in srgb, var(--color-white) 26%, transparent), inset 0 -1px 1px color-mix(in srgb, var(--color-black) 40%, transparent);
+  }
+  .menu-button { display: none; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-title); }
+  .menu-button :global(.icon-close), .menu-button[aria-expanded="true"] :global(.icon-open) { display: none; }
+  .menu-button[aria-expanded="true"] :global(.icon-close) { display: block; }
+
+  .links { display: grid; grid-template-columns: 0fr; transition: grid-template-columns var(--duration-slow) var(--ease-out); }
+  .dock[data-expanded] .links { grid-template-columns: 1fr; }
+  .links-inner { display: flex; align-items: center; min-width: 0; overflow: clip; }
+  .links-inner > * {
+    opacity: 0; filter: blur(var(--blur-s)); translate: 0 4px;
+    transition: opacity var(--duration-base) var(--ease-out), filter var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+  .dock[data-expanded] .links-inner > * { opacity: 1; filter: none; translate: none; }
+  .dock[data-expanded] .links-inner > :nth-child(2) { transition-delay: calc(var(--duration-fast) / 4); }
+  .dock[data-expanded] .links-inner > :nth-child(3) { transition-delay: calc(var(--duration-fast) / 2); }
+  .dock[data-expanded] .links-inner > :nth-child(4) { transition-delay: calc(var(--duration-fast) * 3 / 4); }
+  /* Kapalıyken bağlantılar görünmez; klavye odağı da üzerlerine düşmesin. */
+  .dock:not([data-expanded]) .links-inner { visibility: hidden; transition: visibility 0s var(--duration-slow); }
+
+  .item { display: inline-flex; padding: 8px var(--space-16); color: var(--text-body); white-space: nowrap; text-align: left; }
+  .item:hover, .item.is-active, .item[aria-expanded="true"] { color: var(--text-title); }
+
+  /* Üzerine gelinen başlığın altındaki turuncu çizgi (dock.ts --line-x / --line-width yazar). */
+  .line {
+    --line-text-width: calc(var(--line-width, 0px) - 2 * var(--space-16));
+    --line-mark-width: min(24px, var(--line-text-width));
+    position: absolute; left: 0; bottom: 6px; width: var(--line-mark-width); height: 2px;
+    border-radius: var(--radius-pill); background-color: var(--border-accent); opacity: 0; pointer-events: none;
+    translate: calc(var(--line-x, 0px) + (var(--line-width, 0px) - var(--line-mark-width)) / 2) 0;
+    transition: translate var(--duration-base) var(--ease-out), width var(--duration-base) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
+  .line[data-shown] { opacity: 1; }
+  .cta { margin-left: 2px; }
+
+  /* ---------- mini LED ekran: 13 × 7 nokta, 24 px yükseklik ---------- */
+  .screen {
+    --led-on-stagger: 22ms; --scan-delay: 1.2s; --scan-cycle: 5s; --scan-stagger: 60ms;
+    --step-duration: 0.5s; --step-stagger: 40ms; --battery-duration: 1.6s;
+    display: flex; align-items: center; justify-content: center;
+    width: calc(24px * 13 / 7); height: 24px;
+  }
+  .mark { display: flex; }
+  .mark[hidden], .matrix[hidden] { display: none; }
+  .matrix { display: block; width: 100%; height: 100%; overflow: visible; }
+  .matrix :global(.off) { fill: color-mix(in srgb, var(--text-title) 8%, transparent); }
+  .matrix :global(.dim) { fill: color-mix(in srgb, var(--text-title) 40%, transparent); }
+  .matrix :global(.on) {
+    fill: var(--background-accent);
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--background-accent) 50%, transparent));
+  }
+  .screen[data-steps] .matrix :global(.off), .screen[data-steps] .matrix :global(.dim) { opacity: 0; }
+  .screen[data-full] .matrix :global(.on) {
+    fill: var(--background-success);
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--background-success) 88%, transparent));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .matrix :global(.on) {
+      animation: dock-led-on var(--duration-base) steps(1) both, dock-led-scan var(--scan-cycle) linear infinite;
+      animation-delay: calc((var(--x) + var(--y)) * var(--led-on-stagger)), calc(var(--scan-delay) + var(--x) * var(--scan-stagger));
+    }
+    .screen[data-steps] .matrix :global(.on) {
+      animation: dock-led-on var(--step-duration) steps(1) both;
+      animation-delay: calc(var(--y) * var(--step-stagger));
+    }
+    .screen[data-full] .matrix :global(.on) { animation: dock-battery var(--battery-duration) steps(1) both; }
+  }
+  @keyframes dock-led-on { 0% { fill: color-mix(in srgb, var(--text-title) 8%, transparent); } }
+  @keyframes dock-led-scan { 0%, 4%, to { fill: var(--background-accent); } 2% { fill: var(--text-title); } }
+  @keyframes dock-battery { 0%, 20%, 40%, to { opacity: 1; } 10%, 30% { opacity: 0.4; } }
+
+  /* ---------- açılır panel (yalnız masaüstü) ---------- */
+  .panel {
+    --panel-width: 840px; --list-width: 200px; --row-height: 40px;
+    position: absolute; left: 50%; bottom: calc(100% + var(--space-12)); z-index: var(--z-raised); translate: -50%;
+    display: grid; grid-template-columns: var(--list-width) 1fr; gap: 8px;
+    width: var(--panel-width); padding: 8px; border: 1px solid var(--border-neutral); border-radius: var(--radius-xl);
+    transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  }
+  .panel[hidden] { display: none; }
+  @starting-style {
+    .panel { opacity: 0; }
+    .panel[data-from="rise"] { transform: translateY(16px); }
+    .panel[data-from="left"] { transform: translateX(-24px); }
+    .panel[data-from="right"] { transform: translateX(24px); }
+  }
+  /* Çubukla panel arasındaki boşlukta fare paneli kaybetmesin. */
+  .panel::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: var(--space-16); }
+  .side { display: flex; flex-direction: column; gap: 8px; }
+  .rows { position: relative; display: flex; flex-direction: column; }
+  .highlight {
+    position: absolute; top: 0; left: 0; right: 0; height: var(--row-height);
+    border-radius: var(--radius-m); background-color: var(--background-highlight);
+    transform: translateY(calc(var(--shown) * 100%)); transition: transform var(--duration-base) var(--ease-out);
+  }
+  .row { position: relative; display: flex; align-items: center; gap: var(--space-12); height: var(--row-height); padding-inline: var(--space-16); color: var(--text-body); }
+  .row::after {
+    content: ""; width: 4px; height: 4px; margin-left: auto; border-radius: var(--radius-pill);
+    background-color: var(--background-accent); opacity: 0; transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .row[data-shown] { color: var(--text-title); }
+  .row[data-shown]::after { opacity: 1; }
+  .all { margin-top: auto; padding: var(--space-16); border-top: 1px solid var(--border-neutral); }
+
+  .stage { display: flex; flex-direction: column; gap: 8px; color: inherit; }
+  .visual {
+    position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--radius-m);
+    background-color: var(--background-raised);
+    background-image: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--text-link) 8%, transparent), transparent 70%);
+  }
+  .dock-led {
+    --dock-led-scale: 0.6;
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background-color: var(--background-stage);
+  }
+  .dock-led > :global(*) { flex: none; scale: var(--dock-led-scale); }
+  .copy {
+    --copy-lines: 3;
+    position: relative; overflow: hidden; flex: 1; min-height: calc(var(--copy-lines) * 1lh + 2 * var(--space-16));
+    border-radius: var(--radius-m); background-color: var(--background-highlight);
+  }
+  .layer { position: absolute; inset: 0; display: grid; grid-template: 100% / 100%; place-items: center; color: var(--text-title); opacity: 0; visibility: hidden; }
+  .layer[data-state="in"] { z-index: var(--z-raised); opacity: 1; visibility: visible; clip-path: inset(0); }
+  .layer-body { display: flex; align-items: center; gap: var(--space-24); width: 100%; padding: var(--space-16); }
+  .tag-slot { display: flex; flex: none; min-width: 128px; }
+  .tag {
+    display: flex; align-items: center; gap: 8px; padding: 4px var(--space-12); white-space: nowrap;
+    border: 1px solid var(--border-neutral); border-radius: var(--radius-pill); color: var(--text-body);
+  }
+  .desc { color: var(--text-title); font-size: inherit; line-height: inherit; }
+  /* "Yeni" rozeti (menü satırı ve telefon menüsü). */
+  .row-badge {
+    display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 8px; vertical-align: middle;
+    border: 1px solid var(--border-accent); border-radius: var(--radius-pill); color: var(--text-link);
+    font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.4; letter-spacing: 0;
+  }
+  .clamp { --clamp-lines: 2; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--clamp-lines); line-clamp: var(--clamp-lines); }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer[data-state="in"][data-direction="up"] { animation: dock-layer-up var(--duration-base) var(--ease-out); }
+    .layer[data-state="in"][data-direction="down"] { animation: dock-layer-down var(--duration-base) var(--ease-out); }
+  }
+  @keyframes dock-layer-up { 0% { clip-path: inset(100% 0 0); } }
+  @keyframes dock-layer-down { 0% { clip-path: inset(0 0 100%); } }
+
+  /* ---------- tam ekran menü (yalnız ≤ 991 px) ---------- */
+  .sheet {
+    position: fixed; inset: 0; z-index: var(--z-overlay); display: flex; flex-direction: column;
+    padding: 88px var(--section-horizontal); overflow-y: auto; overscroll-behavior: contain;
+    background-color: var(--background-default);
+    animation: dock-menu-in var(--duration-base) var(--ease-out) both;
+  }
+  .sheet[hidden] { display: none; }
+  .sheet-list { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: var(--space-24); width: 100%; }
+  .sheet-item {
+    animation: dock-item-in var(--duration-slow) var(--ease-out) both;
+    animation-delay: calc(var(--i) * var(--duration-fast) / 4);
+  }
+  .sheet-item, .sheet-toggle, .sheet-sub { color: var(--text-body); }
+  .sheet-item[aria-current], .sheet-toggle[data-active], .sheet-toggle[aria-expanded="true"], .sheet-sub[aria-current] { color: var(--text-title); }
+  .sheet-toggle { display: flex; align-items: center; gap: var(--space-12); padding: 0; border: 0; background: none; cursor: pointer; }
+  .sheet-toggle :global(.chevron) { transition: rotate var(--duration-base) var(--ease-out); }
+  .sheet-toggle[aria-expanded="true"] :global(.chevron) { rotate: 180deg; }
+  .sheet-links {
+    display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-24);
+    animation: dock-item-in var(--duration-base) var(--ease-out) both;
+  }
+  .sheet-links[hidden] { display: none; }
+  @keyframes dock-menu-in { 0% { opacity: 0; } }
+  @keyframes dock-item-in { 0% { opacity: 0; translate: 0 16px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .links, .links-inner > *, .line, .panel, .highlight { transition: none; }
+    .sheet, .sheet-item, .sheet-links { animation: none; }
+  }
+  @media (max-width: 991px) {
+    .dock-wrap { bottom: var(--space-16); }
+    .home, .links, .panel { display: none; }
+    .menu-button { display: flex; align-items: center; justify-content: center; align-self: stretch; width: 48px; }
+  }
+  @media (min-width: 992px) {
+    .sheet { display: none; }
+  }
+</style>

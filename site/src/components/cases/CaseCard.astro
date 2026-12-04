@@ -1,0 +1,162 @@
+---
+// Vaka / senaryo kartının kabuğu (referans: card / media / thumbMedia / credit / creditTitle / logo / underline).
+// Üstte yuvarlak köşeli medya kutusu, altında işaret + açıklama satırı. Medya üç biçimde dolar:
+//  - varsayılan slot: kart içi küçük ekran (StatTiles, GraphCard, GaugeCard, TiltCard). `palette` renkleri taşır.
+//  - `image`: fotoğraf/kapak. Görünüme girince üstündeki perde yukarı çekilir (src/scripts/cases.ts).
+//  - ikisi de yoksa soluk yer tutucu.
+// `mark` verilirse alt satır iki sütundur (solda işaret, sağda 18 px açıklama); verilmezse tek sütun, başlık h5.
+// Bağlantılı kartta üzerine gelince başlığın altına turuncu çizgi çekilir, işaret koyulaşır.
+import type { CasePalette } from '@/data/cases';
+import Thumb from './Thumb.astro';
+
+interface Props {
+  title: string;
+  href?: string;
+  /** Logo yerine metin işareti (alan adı). */
+  mark?: string;
+  /** Medyanın en-boy oranı: "3 / 4", "4 / 3", "16 / 9". Küçük ekranlı kart ≤767 px'te kareye döner. */
+  ratio?: string;
+  /** Küçük ekranın renkleri (src/data/cases.ts). */
+  palette?: CasePalette;
+  image?: { src: string; alt: string; width?: number; height?: number };
+  subtitle?: string;
+  /** Başlık düzeyi (sayfadaki sıraya göre). */
+  as?: 'h2' | 'h3' | 'h4';
+  /** Medya zeminini koyu yüzeye çevirir. */
+  dark?: boolean;
+  class?: string;
+}
+const { title, href, mark, ratio, palette, image, subtitle, as: Heading = 'h3', dark = false, class: cls = '' } = Astro.props;
+const Root = href ? 'a' : 'div';
+const hasThumb = Astro.slots.has('default');
+---
+
+<Root class:list={['case-card flex w-full flex-col gap-s16', cls]} href={href}>
+  <div
+    class:list={['case-media relative overflow-hidden rounded-l border border-line', hasThumb && 'case-media-thumb', dark && 'bg-dark']}
+    style={ratio ? `--media-ratio:${ratio}` : undefined}
+    data-case-media={hasThumb ? undefined : ''}
+  >
+    {
+      hasThumb ? (
+        <Thumb palette={palette}>
+          <slot />
+        </Thumb>
+      ) : image ? (
+        <>
+          <div class="case-loader absolute inset-0 z-[1] bg-default" aria-hidden="true" />
+          <img class="case-image block size-full object-cover" src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+        </>
+      ) : (
+        <div class="case-placeholder flex aspect-video size-full items-center justify-center bg-dark text-body" aria-hidden="true">
+          <svg class="icon-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="9" cy="9" r="2" />
+            <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+          </svg>
+        </div>
+      )
+    }
+  </div>
+  <div class:list={[mark && 'case-credit grid items-center gap-s24']}>
+    {mark && <span class="case-mark flex items-center text-h4 font-semibold text-title">{mark}</span>}
+    <div class="flex w-full flex-col gap-s12">
+      <slot name="meta" />
+      <Heading class:list={['m-0', mark ? 'text-pretty text-body-l font-normal tracking-normal' : 'text-h5']}>
+        <span class:list={[href && 'case-underline']}>{title}</span>
+      </Heading>
+      {subtitle && <p class="text-body-s text-body">{subtitle}</p>}
+    </div>
+  </div>
+</Root>
+
+<script>
+  import '@/scripts/cases';
+</script>
+
+<style>
+  .case-card {
+    --image-hover-scale: 1.04;
+  }
+  .case-media {
+    aspect-ratio: var(--media-ratio);
+  }
+  /* Kapak perdesi: yalnız JS varken iner; görünüme girince yukarı çekilir. */
+  .case-loader {
+    display: none;
+    transition: transform var(--duration-slow) var(--ease-standard);
+  }
+  :global(.js) .case-loader {
+    display: block;
+  }
+  .case-media:global(.is-revealed) .case-loader {
+    transform: translateY(-100%);
+  }
+  .case-image {
+    opacity: 0.88;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+  .case-placeholder {
+    opacity: 0.4;
+  }
+  .case-placeholder > svg {
+    stroke-width: var(--icon-stroke-width);
+  }
+
+  .case-credit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  }
+  /* İşaret: müşteri logosunun yeri (48 px yüksek kutu, sola yaslı). */
+  .case-mark {
+    height: 48px;
+    opacity: 0.64;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .case-underline {
+    background-image: linear-gradient(var(--border-accent), var(--border-accent));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 1px;
+    transition: background-size var(--duration-slow) var(--ease-out);
+  }
+
+  .case-card:hover .case-image {
+    opacity: 1;
+    transform: scale(var(--image-hover-scale));
+  }
+  .case-card:hover .case-underline,
+  .case-card:focus-visible .case-underline {
+    background-size: 100% 1px;
+  }
+  .case-card:hover .case-mark {
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .case-media-thumb {
+      aspect-ratio: 1;
+    }
+    .case-credit {
+      gap: var(--space-12);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Logo mobilde üçte iki boyuta iner; metin işareti de aynı oranda küçülür. */
+    .case-mark {
+      height: 32px;
+      font-size: var(--font-size-h6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .case-loader,
+    .case-image,
+    .case-underline,
+    .case-mark {
+      transition: none;
+    }
+    .case-card:hover .case-image {
+      transform: none;
+    }
+  }
+</style>
