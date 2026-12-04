@@ -1994,6 +1994,10 @@ a:hover {
   color: var(--metin-3);
   font-size: 12px;
 }
+/* Görünen ad yalnız geniş menüde açılır (14. bölüm); rayda ve telefonda yok */
+.logo-yazi {
+  display: none;
+}
 .menu {
   display: flex;
   flex-direction: column;
@@ -6834,6 +6838,10 @@ textarea {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* "Canlı" yazısı rayda yer bulmaz: yalnız geniş menüde görünür (14. bölüm) */
+  .ray-durum-metni {
+    display: none;
+  }
   /* Kişi: köşeli küçük avatar (AsilPOS rayındaki kişi karosu), altında ad */
   .hesap-bagi .bas {
     width: 28px;
@@ -9708,24 +9716,26 @@ textarea {
     margin-bottom: var(--kit-b4);
   }
   :root[data-kit="yumusak"][data-kenar="genis"] .logo-satiri img { width: 36px; height: 36px; }
-  /* Logonun yanında ürün adı: panonun ekran okuyucu metni görünür olur
-     (.gorsel-gizli "position: absolute !important" taşıdığı için yerinde açılır) */
-  :root[data-kit="yumusak"][data-kenar="genis"] .logo-satiri { position: relative; min-height: 48px; }
-  :root[data-kit="yumusak"][data-kenar="genis"] .logo-satiri .gorsel-gizli {
-    left: 56px;
-    top: 50%;
-    width: calc(100% - 64px);
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    clip-path: none;
-    white-space: normal;
-    color: var(--metin);
+  /* Logonun yanında ürün adı iki satır: ad kalın, altında ne olduğu soluk.
+     Tek satıra sığmayan "NextGen Detector, uzak izleme" kırılmaz. */
+  :root[data-kit="yumusak"][data-kenar="genis"] .logo-yazi {
+    display: grid;
+    min-width: 0;
+    text-align: left;
+  }
+  :root[data-kit="yumusak"][data-kenar="genis"] .logo-yazi b {
+    overflow: hidden;
     font-size: var(--kit-g2);
     font-weight: 600;
-    line-height: 1.25;
-    transform: translateY(-50%);
+    line-height: var(--kit-g2-satir);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root[data-kit="yumusak"][data-kenar="genis"] .logo-yazi small {
+    color: var(--metin-3);
+    font-size: var(--kit-g3);
+    font-weight: 500;
+    line-height: var(--kit-g3-satir);
   }
   :root[data-kit="yumusak"][data-kenar="genis"] .menu { gap: 2px; }
   :root[data-kit="yumusak"][data-kenar="genis"] .menu > .grup-basligi,
@@ -9774,17 +9784,49 @@ textarea {
     box-shadow: none;
   }
   :root[data-kit="yumusak"][data-kenar="genis"] .menu-ogesi[aria-current="page"]::after { right: -13px; }
-  :root[data-kit="yumusak"][data-kenar="genis"] .kenar-alt { display: grid; gap: 2px; }
-  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi {
-    margin-top: var(--kit-b2);
-    padding: var(--kit-b2) var(--kit-b3);
-    background: var(--kuyu);
-    box-shadow: inset 0 0 0 1px var(--cizgi);
+  /* Durum satırı: "● Canlı" solda, son raporun saati sağda soluk */
+  :root[data-kit="yumusak"][data-kenar="genis"] .ray-durum-metni:not([hidden]) {
+    display: inline;
+    color: var(--metin);
   }
-  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi:hover { background: var(--hover); }
-  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-adi { display: grid; text-align: left; }
-  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-adi b { font-size: var(--kit-g2); }
-  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-adi small { color: var(--metin-3); font-size: var(--kit-g3); }
+  :root[data-kit="yumusak"][data-kenar="genis"] .ray-durum-metni:not([hidden]) + .ray-saat {
+    margin-left: auto;
+    color: var(--metin-3);
+  }
+  :root[data-kit="yumusak"][data-kenar="genis"] .kenar-alt { display: grid; gap: 2px; }
+  /* Kişi (tasarım sistemi Persona): yuvarlak avatar, yanında ad ve rol iki
+     satır; kutu yok (giriş kutusuna benzemesin), üstüne gelince ton zemin */
+  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi {
+    min-height: 52px;
+    padding: var(--kit-b1) var(--kit-b3) var(--kit-b1) var(--kit-b2);
+  }
+  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi .bas {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    font-size: var(--kit-g3);
+  }
+  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi .hesap-adi {
+    display: grid;
+    min-width: 0;
+    text-align: left;
+  }
+  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi .hesap-adi b {
+    color: var(--metin);
+    font-size: var(--kit-g2);
+    font-weight: 600;
+    line-height: var(--kit-g2-satir);
+  }
+  :root[data-kit="yumusak"][data-kenar="genis"] .hesap-bagi .hesap-adi small {
+    display: block;
+    overflow: hidden;
+    color: var(--metin-3);
+    font-size: var(--kit-g3);
+    font-weight: 500;
+    line-height: var(--kit-g3-satir);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 /* Segment (iki-üç seçenekli anahtar): ton iz, seçili beyaz başparmak, köşe 8 */

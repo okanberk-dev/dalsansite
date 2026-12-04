@@ -1486,6 +1486,9 @@ function panoyuBaslat() {
     const rayDurum = $("ray-durum");
     rayDurum.className = "ray-durum" + (hap.sinif ? " " + hap.sinif : "");
     yaz($("ray-saat"), hap.sinif === "basari" ? hap.saat : hap.metin);
+    // Geniş menüde canlıyken saatin önüne "Canlı" yazılır (rayda yer yok, gizli)
+    yaz($("ray-durum-metni"), hap.sinif === "basari" ? hap.metin : "");
+    $("ray-durum-metni").hidden = hap.sinif !== "basari";
     rayDurum.setAttribute("aria-label", "Bağlantı: " + hap.metin + (hap.saat ? ", " + hap.saat : "") + "; Genel bakış");
 
     const uyari = uyariBilgisi(veri);

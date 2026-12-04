@@ -116,6 +116,8 @@
       <a class="logo-satiri" href="/">
         <img src="/logo.svg" alt="" width="40" height="40">
         <span class="gorsel-gizli">NextGen Detector, uzak izleme</span>
+        <!-- Geniş menüde logonun yanında görünen ad (rayda gizli) -->
+        <span class="logo-yazi" aria-hidden="true"><b>NextGen Detector</b><small>Uzak izleme</small></span>
       </a>
       <nav class="menu" aria-label="Ana menü">
         <p class="grup-basligi">İZLEME</p>
@@ -132,7 +134,7 @@
            dokununca Genel bakış), Yenile, kişi (avatar ve ad; Sistem ekranı), Çıkış.
            Masaüstünde üst çubuk yok: durum ve Yenile burada. -->
       <div class="kenar-alt">
-        <a id="ray-durum" class="ray-durum" href="#genel" title="Bağlantı durumu"><span class="nokta" aria-hidden="true"></span><span id="ray-saat" class="ray-saat"></span></a>
+        <a id="ray-durum" class="ray-durum" href="#genel" title="Bağlantı durumu"><span class="nokta" aria-hidden="true"></span><span id="ray-durum-metni" class="ray-durum-metni" hidden></span><span id="ray-saat" class="ray-saat"></span></a>
         <button id="ray-yenile" class="ikon-dugme ray-yenile" type="button" aria-label="Yenile" title="Yenile"><svg class="simge" aria-hidden="true"><use href="#i-yenile"/></svg><span class="ray-etiketi" aria-hidden="true">Yenile</span></button>
         <a class="hesap-bagi" href="#sistem" data-gorunum="sistem">
           <span id="kenar-bas" class="bas" aria-hidden="true"></span>
