@@ -1989,7 +1989,7 @@
     g.strokeStyle = renk;
     g.lineWidth = 2.5;
     g.strokeRect(k.x, k.y, k.w, k.h);
-    g.font = "600 13px Inter, system-ui, sans-serif";
+    g.font = "500 13px \"Marka Display\", Arial, sans-serif";
     const genislik = g.measureText(etiket).width + 10;
     g.fillStyle = renk;
     g.fillRect(k.x - 1.25, k.y - 19, genislik, 19);
@@ -2108,7 +2108,7 @@
     // Kamera ekranı yazısı: ad, kayıt noktası, Türkiye saati
     g.fillStyle = "rgba(0,0,0,0.45)";
     g.fillRect(0, 0, G, 30);
-    g.font = "600 14px Inter, system-ui, sans-serif";
+    g.font = "500 14px \"Marka Display\", Arial, sans-serif";
     g.fillStyle = "#ffffff";
     g.fillText("KAM-0" + kameraId + " · " + adMetni, 12, 20);
     const saat = new Date(zamanMs).toLocaleString("tr-TR", { timeZone: SAAT_DILIMI });
@@ -2118,7 +2118,7 @@
     g.beginPath();
     g.arc(G - genislik - 24, 15, 4.5, 0, Math.PI * 2);
     g.fill();
-    g.font = "600 11px Inter, system-ui, sans-serif";
+    g.font = "500 11px \"Marka Display\", Arial, sans-serif";
     g.fillStyle = "rgba(255,255,255,0.75)";
     g.fillText("DEMO GÖRÜNTÜ", 12, Y - 12);
 

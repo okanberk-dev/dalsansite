@@ -202,14 +202,15 @@ function panoyuBaslat() {
   };
 
   // Her ekranda görünen bantların metinleri (docs/19 §3.1, O10).
-  const KURUCU_BANT =
-    "Kurucu hesabıyla girdiniz. Bu hesap tam yetki verir ve işlem kaydında kim olduğunuz " +
-    "görünmez. Kullanıcılar ekranından herkese kendi hesabını açın ve günlük kullanımda kendi " +
-    "hesabınızla girin.";
+  // Kurucu bandı: başlık, açıklama ve "Kullanıcılar" bağı (Yumuşak Kit UYARILAR.md §4)
+  const KURUCU_BANT = [
+    "Kurucu hesabıyla girdiniz.",
+    "Tam yetkilidir ve işlem kaydında adınız görünmez; günlük işler için herkese kendi hesabını açın.",
+  ];
   const KURUCU_HESABIM =
     "Kurucu hesabının şifresi buradan değiştirilmez; değişmesi gerekirse sistem " +
     "yöneticinize başvurun.";
-  const ONIZLEME_BANT = "ÖNİZLEME - fabrikaya komut ve hesap değişikliği gönderilmez.";
+  const ONIZLEME_BANT = "ÖNİZLEME · fabrikaya komut ve hesap değişikliği gönderilmez.";
   const SIFRE_BANT =
     "Şifreniz yöneticiniz tarafından verildi. Sistem ekranından kendi şifrenizi " +
     "belirleyene kadar komut ve hesap işlemi yapamazsınız.";
@@ -673,7 +674,13 @@ function panoyuBaslat() {
     if (onizleme) yaz(onizlemeBant, ONIZLEME_BANT);
     const kurucu = !!(oturum && oturum.kurucu);
     $("kurucu-bandi").hidden = !kurucu;
-    if (kurucu) yaz($("kurucu-bandi"), KURUCU_BANT);
+    if (kurucu && !$("kurucu-bandi").firstChild) {
+      const bant = $("kurucu-bandi");
+      bant.append(el("b", "", KURUCU_BANT[0]), " " + KURUCU_BANT[1] + " ");
+      const bag = el("a", "bag", "Kullanıcılar");
+      bag.href = "#kullanicilar";
+      bant.appendChild(bag);
+    }
     const degismeli = !!(oturum && oturum.sifre_degismeli);
     $("sifre-bandi").hidden = !degismeli;
     if (degismeli) yaz($("sifre-bandi"), SIFRE_BANT);
@@ -1428,9 +1435,10 @@ function panoyuBaslat() {
       return {
         sinif: "turuncu",
         ikon: "i-uyari",
+        // Tek sorun: liste yerine açıklamada sorunun kendisi (UYARILAR.md §4)
         baslik: liste.length === 1 ? "Dikkat gereken bir sorun var" : "Dikkat gereken " + liste.length + " sorun var",
-        alt: "",
-        liste: liste,
+        alt: liste.length === 1 ? liste[0] : "",
+        liste: liste.length === 1 ? [] : liste,
       };
     }
     return null;
@@ -1921,6 +1929,63 @@ function panoyuBaslat() {
     }
     $("grafik-ozet").textContent = ozet;
     kutu.setAttribute("aria-label", (bugun ? gunAdi + " saat saat ihlal. " : "Son 14 gün günlük ihlal. ") + ozet);
+    zamanSeridiCiz(rapor, bugun, eskiGun, gunAdi);
+  }
+
+  // Türkiye'de gün ("2026-12-04") ve günün dakikası
+  const TURKIYE_SAATI = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: SAAT_DILIMI,
+  });
+  function turkiyeAni(ms) {
+    const p = {};
+    for (const x of TURKIYE_SAATI.formatToParts(new Date(ms))) p[x.type] = x.value;
+    return { gun: p.year + "-" + p.month + "-" + p.day, dakika: Number(p.hour) * 60 + Number(p.minute) };
+  }
+
+  /* Zaman şeridi (Yumuşak Kit, pano.css 21f): yalnız "Bugün" döneminde, raporun
+     gününün son olaylardaki ihlalleri 24 saate dizilir; rapor bugünse şimdi
+     çizgisi. Renk önemden (kritik kırmızı, yüksek turuncu, orta sarı, düşük
+     mavi); yanlış alarm solgun. Son olaylar en çok 50 olaydır: çok yoğun günde
+     şerit günün tamamını değil son 50 olayı gösterir (günün sayısı grafikte). */
+  const SERIT_TONU = { critical: "tehlike", high: "vurgu", low: "bilgi" };
+  function zamanSeridiCiz(rapor, bugun, eskiGun, gunAdi) {
+    const serit = $("zaman-seridi");
+    serit.hidden = !bugun || !kitAcik();
+    if (serit.hidden) return;
+    temizle(serit);
+    const gun = eskiGun ? eskiGun.toISOString().slice(0, 10) : turkiyeAni(simdiMs()).gun;
+    let sayi = 0;
+    for (const o of rapor.son_olaylar) {
+      if (o.tur !== "ihlal" || !o.zaman) continue;
+      const an = turkiyeAni(Date.parse(o.zaman));
+      if (an.gun !== gun) continue;
+      sayi += 1;
+      const isaret = el("span", "zs-isaret");
+      if (SERIT_TONU[o.onem]) isaret.dataset.ton = SERIT_TONU[o.onem];
+      if (o.durum === "false_alarm") isaret.dataset.durum = "yanlis";
+      isaret.dataset.konum = ((an.dakika / 1440) * 100).toFixed(2);
+      isaret.title = saatMetni(o.zaman) + " " + o.baslik + (o.yer ? " · " + o.yer : "");
+      serit.appendChild(isaret);
+    }
+    if (!eskiGun) {
+      const oynatici = el("span", "zs-oynatici");
+      oynatici.dataset.konum = ((turkiyeAni(simdiMs()).dakika / 1440) * 100).toFixed(2);
+      serit.appendChild(oynatici);
+    }
+    for (const saat of ["00", "06", "12", "18", "24"]) serit.appendChild(el("span", "zs-etiket", saat));
+    // CSSOM ile hemen (kit.js de izler; çizim beklemesin)
+    if (window.panoKit) for (const oge of serit.querySelectorAll("[data-konum]")) window.panoKit.yaz(oge);
+    serit.setAttribute(
+      "aria-label",
+      gunAdi + " zaman şeridi: " + (sayi ? sayiMetni(sayi) + " ihlal saatine göre dizili" : "ihlal yok") +
+        (eskiGun ? "" : ", şimdi " + saatMetni(new Date(simdiMs()).toISOString()))
+    );
   }
 
   function olayDurumBilgisi(o) {
@@ -2595,7 +2660,7 @@ function panoyuBaslat() {
   }
 
   async function inceleGonder(o, karar, dugme) {
-    const kutu = dugme.closest(".incele-kutusu");
+    const kutu = dugme.closest(".incele-kutusu, .tespit");
     const hata = kutu.querySelector(".incele-hatasi");
     if (hata) hata.textContent = "";
     for (const d of kutu.querySelectorAll("button")) d.disabled = true;
@@ -2607,7 +2672,10 @@ function panoyuBaslat() {
       // Fotoğraf penceresinden gönderildiyse pencere kapanır: satır artık
       // "Fabrikaya gönderildi" der, ilerleyiş bildirimde izlenir
       if (kutu.closest("#foto-penceresi")) $("foto-penceresi").close();
-      if (sonVeri && sonVeri.rapor) olaylariCiz(sonVeri.rapor);
+      if (sonVeri && sonVeri.rapor) {
+        olaylariCiz(sonVeri.rapor);
+        tespitleriCiz(sonVeri.rapor); // tespit kartından gönderildiyse kart kapanır
+      }
       setTimeout(yukle, 1500);
     } catch (e) {
       for (const d of kutu.querySelectorAll("button")) d.disabled = false;
@@ -3764,6 +3832,170 @@ function panoyuBaslat() {
   $("bildirim-fazla").addEventListener("click", function () {
     gorunumeGit(gorunumYetkili("mudahale") ? "mudahale" : "genel");
   });
+
+  // ------------------------------------------------------------ tespit kartı
+
+  /* Yeni ihlal kartı (Yumuşak Kit, pano.css 7f): son rapordaki taze (son
+     TESPIT_TAZE_MS), kritik ya da yüksek önemli, bekleyen ihlal sağ altta
+     kanıt karesiyle yüzer. Kritik kart kapatılana, incelenene ya da rapordan
+     düşene dek kalır; yüksek önemli TESPIT_KAPANIS_MS sonra kendiliğinden
+     kapanır (üstündeyken ya da odaktayken beklenir). Önce kritik, sonra yeni:
+     masaüstünde en çok 2, telefonda 1 kart; sıra boşalınca bekleyen gelir.
+     Kapatılan kart aynı oturumda yeniden açılmaz. Bağlantı canlı değilken yeni
+     kart açılmaz. Kit kapalıysa (data-kit="kapali") kart yoktur. Güven, nesne
+     ve tespit kutusu sözleşmede yok (SONRA-YAPILACAKLAR.md): kartta yazmaz. */
+  const TESPIT_TAZE_MS = 15 * 60 * 1000;
+  const TESPIT_KAPANIS_MS = 20000;
+  const tespitler = new Map(); // olay kimliği -> { kart, olay, uzerinde, zaman }
+  const tespitKapanan = new Set(); // kapatılan ya da süresi biten olay kimlikleri
+
+  function kitAcik() {
+    return document.documentElement.getAttribute("data-kit") === "yumusak";
+  }
+
+  function tespitSurer(o) {
+    return o.tur === "ihlal" && !!o.id && o.durum === "new" && !inceleDurum.has(String(o.id));
+  }
+
+  function tespitAdayi(o) {
+    return (
+      tespitSurer(o) &&
+      (o.onem === "critical" || o.onem === "high") &&
+      !tespitKapanan.has(String(o.id)) &&
+      simdiMs() - Date.parse(o.zaman) < TESPIT_TAZE_MS
+    );
+  }
+
+  function tespitKapat(kimlik, kalici) {
+    const t = tespitler.get(kimlik);
+    if (!t) return;
+    clearTimeout(t.zaman);
+    t.kart.remove();
+    tespitler.delete(kimlik);
+    if (kalici) tespitKapanan.add(kimlik);
+  }
+
+  function tespitleriCiz(rapor) {
+    const olaylar = rapor && kitAcik() ? rapor.son_olaylar : [];
+    const bulunan = new Map(olaylar.map((o) => [String(o.id), o]));
+    for (const [kimlik, t] of tespitler) {
+      const o = bulunan.get(kimlik);
+      if (!o || !tespitSurer(o)) tespitKapat(kimlik, true);
+      else t.olay = o;
+    }
+    const yeniAcilir = canliMi() && !eskiRaporGunu();
+    const adaylar = olaylar.filter((o) => tespitler.has(String(o.id)) || (yeniAcilir && tespitAdayi(o)));
+    adaylar.sort(function (a, b) {
+      const kritik = (b.onem === "critical") - (a.onem === "critical");
+      return kritik || Date.parse(b.zaman) - Date.parse(a.zaman);
+    });
+    const istenen = adaylar.slice(0, darEkran() ? 1 : 2);
+    const kalacak = new Set(istenen.map((o) => String(o.id)));
+    // Yer açmak için kapanan kart kalıcı kapanmaz: sırası gelince geri gelir
+    for (const kimlik of [...tespitler.keys()]) if (!kalacak.has(kimlik)) tespitKapat(kimlik, false);
+    const liste = $("tespit-listesi");
+    let onceki = null;
+    for (const o of istenen) {
+      const kimlik = String(o.id);
+      let t = tespitler.get(kimlik);
+      if (!t) {
+        t = { olay: o, uzerinde: false, zaman: 0 };
+        t.kart = tespitKarti(t, kimlik);
+        tespitler.set(kimlik, t);
+        if (o.onem !== "critical") tespitZamanla(t, kimlik, TESPIT_KAPANIS_MS);
+      }
+      // Sıra: kart yalnız yeri değiştiyse taşınır (taşımak animasyonu yeniden oynatır)
+      const yer = onceki ? onceki.nextSibling : liste.firstChild;
+      if (t.kart !== yer) liste.insertBefore(t.kart, yer);
+      onceki = t.kart;
+    }
+  }
+
+  function tespitZamanla(t, kimlik, ms) {
+    clearTimeout(t.zaman);
+    t.zaman = setTimeout(function () {
+      if (!t.uzerinde) tespitKapat(kimlik, true);
+    }, ms);
+  }
+
+  /* Kart: gece paneli (komut bildirimleri gibi iki temada da koyu), kanıt
+     karesi, ŞİDDET · KAMERA, başlık, saat / süre, eylemler. Duyuru
+     #bildirimler'in aria-live'ındandır. */
+  function tespitKarti(t, kimlik) {
+    const o = t.olay;
+    const ton = o.onem === "critical" ? "tehlike" : "vurgu";
+    const kart = el("article", "tespit gece");
+    kart.dataset.ton = ton;
+    const kamera = (o.yer || "").split(" · ")[0];
+    kart.setAttribute("aria-label", "Yeni ihlal: " + o.baslik + (kamera ? ", " + kamera : ""));
+    function bekle(uzerinde) {
+      t.uzerinde = uzerinde;
+      if (!uzerinde && t.olay.onem !== "critical") tespitZamanla(t, kimlik, 4000);
+    }
+    kart.addEventListener("mouseenter", () => bekle(true));
+    kart.addEventListener("mouseleave", () => bekle(kart.contains(document.activeElement)));
+    kart.addEventListener("focusin", () => bekle(true));
+    kart.addEventListener("focusout", function (olay) {
+      if (!kart.contains(olay.relatedTarget)) bekle(kart.matches(":hover"));
+    });
+
+    const kare = el("figure", "tespit-kare");
+    if (o.foto) {
+      const resim = el("img");
+      resim.alt = "Kanıt fotoğrafı";
+      resim.width = 88;
+      resim.height = 88;
+      resim.addEventListener("error", function () {
+        resim.replaceWith(simge("i-foto"));
+      });
+      resim.src = DEMO ? DEMO.fotoAdresi(o.id) : "/api/foto?olay=" + o.id;
+      kare.appendChild(resim);
+    } else {
+      kare.appendChild(simge("i-foto"));
+    }
+    if (o.suruyor) kare.appendChild(el("span", "canli"));
+
+    const govde = el("div", "tespit-govde");
+    const siddet = el("p", "siddet", [o.onem_adi || "Yeni ihlal", kamera].filter(Boolean).join(" · ").toLocaleUpperCase("tr-TR"));
+    siddet.dataset.ton = ton;
+    const bilgi = el("p", "tespit-bilgi");
+    bilgi.appendChild(el("span", "", saatMetni(o.zaman)));
+    if (o.suruyor) bilgi.appendChild(el("span", "", "Sürüyor"));
+    else if (o.sure) bilgi.appendChild(el("span", "", o.sure));
+    const bolum = (o.yer || "").split(" · ")[1];
+    if (bolum) bilgi.appendChild(el("span", "", bolum));
+    const hata = el("p", "hata incele-hatasi");
+    hata.setAttribute("role", "alert");
+    govde.append(siddet, el("b", "", o.baslik), bilgi, hata);
+
+    const kapat = el("button", "ikon-dugme tespit-kapat");
+    kapat.type = "button";
+    kapat.setAttribute("aria-label", "Kartı kapat");
+    kapat.appendChild(simge("i-kapat"));
+    kapat.addEventListener("click", () => tespitKapat(kimlik, true));
+
+    const eylem = el("div", "tespit-eylem");
+    if (inceleGosterilsin(o)) {
+      const yanlis = el("button", "dugme noktali kucuk");
+      yanlis.type = "button";
+      yanlis.appendChild(el("span", "", "Yanlış alarm"));
+      yanlis.addEventListener("click", function () {
+        if (ciftDokunus(yanlis, "Emin misiniz?", kart)) inceleGonder(t.olay, "false_alarm", yanlis);
+      });
+      eylem.appendChild(yanlis);
+    } else {
+      eylem.classList.add("tek");
+    }
+    const incele = el("button", "dugme koyu kucuk");
+    incele.type = "button";
+    incele.appendChild(el("span", "", "İncele"));
+    incele.addEventListener("click", () => fotoAc(t.olay));
+    eylem.appendChild(incele);
+
+    kart.append(kare, govde, kapat, eylem);
+    if (window.panoKit) window.panoKit.flas(kare);
+    return kart;
+  }
 
   // ---------------------------------------------------------------- yönetim
 
@@ -5021,6 +5253,7 @@ function panoyuBaslat() {
     mudahaleyiCiz(veri);
     if (yetkili("ekran.yonetim")) yonetimiCiz(veri);
     if (veri.filo) tesisleriCiz(veri.filo);
+    tespitleriCiz(rapor);
     bildirimleriCiz();
   }
 
@@ -5320,7 +5553,12 @@ function panoyuBaslat() {
         }
         kodAlaniGoster(false);
         $("sifre").value = "";
-        girisHatasi(veri.mesaj || "Giriş yapılamadı (HTTP " + yanit.status + ").");
+        girisHatasi(
+          veri.mesaj ||
+            "Giriş yapılamadı. Birazdan yeniden deneyin; sürerse yöneticinize haber verin. (Kod " +
+              yanit.status +
+              ")"
+        );
         $("sifre").focus();
         return;
       }

@@ -54,6 +54,21 @@ göstermez.
    (`dalsan:olay:arsiv`, §3.1'deki "küme kullanılmaz" cümlesinin istisnası) ve
    `GET /api/hesap` dört listeyi birleştirir; 300'lük kesme yalnız başarılı
    satırlara uygulanır (reddedilen ve hatalı satırlar kesilmez, toplam 300'ü aşabilir).
+4. **Yumuşak Kit'in dedektör bileşenleri için sözleşme alanları (04.12.2026).** Pano
+   tespit kartını (yeni kritik / yüksek ihlal, sağ altta) ve Gün boyu kartındaki zaman
+   şeridini bugünkü verilerle çizer. Üç bileşen veri bekliyor; DALSAN `son_olaylar`
+   öğesine şu alanları eklerse pano doğrudan kullanır (kit: `pano.css` 21. bölüm,
+   örnekler 21a-21d):
+   - `guven` (0-100, fabrikada kutunun üstünde yazan %): tespit kartında ve kanıt
+     penceresinde "YZ güveni" ölçeri (`.guven`, `data-guven`).
+   - `nesne` (`kisi` | `arac` | `kkd` | `bolge`): olay satırında ve kanıt penceresi
+     başlığında nesne çipi (`.nesne-cipi`).
+   - `kutular` (görüntünün yüzdesi olarak `x, y, en, boy`, etiket, ton): kanıt
+     penceresinde HTML tespit katmanı (`.tespit-katmani`, `data-kutu`); yoksa bugünkü
+     yakılmış görüntü kalır.
+   Site tarafı: `api/_pano.py` `_olay` süzgecine üç alan (tip ve sınır denetimiyle),
+   `pano.js` olaySatiri / tespitKarti / fotoGoster. Sözleşme DALSAN `docs/19`'da
+   değişmeli; o değişmeden site alanları okumaz.
 
 ## Kameralar ekranı, Yönetim ve Bilgisayar kartından kalanlar (17.11.2026)
 

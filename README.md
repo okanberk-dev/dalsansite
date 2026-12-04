@@ -1316,16 +1316,18 @@ tarayıcı ──(kişisel hesapla giriş, oturum çerezi)──> /api/durum, /a
 
 Yalnız Python'un standart kütüphanesi ve sade HTML/CSS/JS kullanılır: kurulacak
 paket, npm, derleme adımı yoktur. Her Vercel işlevi (`api/` altındaki adresler)
-ayrı bir dosyadır; `_pano.py` adres değil, ortak parçadır. Yazı tipi (Inter)
-siteyle birlikte gelir (CDN yok). Logo DALSAN'ın "Eşik" logosudur (köşeden
+ayrı bir dosyadır; `_pano.py` adres değil, ortak parçadır. Yazı tipleri
+(panoda Marka Display, tanıtım sayfasında Space Grotesk) siteyle birlikte gelir
+(CDN yok). Logo DALSAN'ın "Eşik" logosudur (köşeden
 bakan kameranın görüş alanı ve eşikteki kişi), ince ayarlı sürümü.
 
 Görünüm: panonun 2. tasarımı (Claude Design, Kasım 2026). Bilgisayarda gri zemin
 üstünde kenar çubuğu ve sayfa kartı, telefonda beyaz sayfa, yapışkan cam üst
 çubuk ve altta yüzen sekme çubuğu (en az 44 px dokunma alanı, çentik ve alt
 çizgi payı); tablette (768 px ve üstü) kartlar iki sütun. Giriş ekranında solda
-(telefonda üstte) koyu marka paneli. Panodaki simgeler bu proje için çizildi ve
-sayfanın içindedir; tanıtım sayfasındakiler Lucide'dendir, lisanslar
+(telefonda üstte) koyu marka paneli. Panodaki simgeler Iconsax'tandır (04.12.2026;
+sekizi aynı çizgi dilinde bu proje için çizildi) ve sayfanın içindedir; tanıtım
+sayfasındakiler Lucide'dendir, lisanslar
 `public/LISANSLAR.md`. Tanıtım sayfasının başındaki pano önizlemesi resim
 değildir, panonun bileşenleriyle çizilir; verileri örnektir ve altında öyle
 yazar.
@@ -1370,10 +1372,18 @@ iPhone 13, bütün ekranlar ve roller, giriş ve kod adımı): 44 px'ten küçü
 üç hedef (kod adımındaki geri, "Teşhis metnini göster", iki adımı "Aç") büyüdü;
 yetki adları ve hesap adı harf ortasından bölünmüyor.
 
-**Yazı tipi.** Inter iki dosyadır: latin altkümesi (48 KB, sayfadan önce
-yüklenir) ve yalnız Türkçenin ondan eksik harflerini (Ğ ğ İ Ş ş, ₺) taşıyan
-3 KB'lık `inter-tr-ek.woff2`. Eskiden 85 KB'lık latin-ext iniyordu. Yazı tipi
-dosyaları hiç değişmediği için bir yıl önbellekte kalır (`vercel.json`).
+**Yazı tipi ve renk (04.12.2026).** Pano AI Sound marka paketinin yazısını ve
+paletini kullanır: Marka Display (Creato Display'in Türkçe harfli sürümü, SIL
+OFL; 14 stil, her biri tek woff2, tarayıcı yalnız kullanılan stilleri indirir;
+Regular ve Medium sayfadan önce yüklenir). Panoda saat ve sayılar kaymasın diye
+dosyalara tablo rakamı (tnum) eklendi (`public/fonts/FONTLOG-MarkaDisplay.txt`).
+Renkler: Black #070707, Orange #F96116, Platinum #DDDDDD, White ve ölçekleri;
+yeşil / sarı / kırmızı / mavi durum renkleri güvenlik anlamı taşıdığı için
+değişmedi. Biçim dili (köşe, gölge, düğme ölçüleri, uyarı ailesi, tespit kartı,
+zaman şeridi) Yumuşak Kit'ten: `pano.css` 13-21. bölümler, davranışı `kit.js`;
+`pano.html`'de `data-kit="kapali"` yazılırsa kit kapanır. Tanıtım sayfası kendi
+yazısını (Space Grotesk) ve renklerini korur. Yazı tipi dosyaları hiç değişmediği
+için bir yıl önbellekte kalır (`vercel.json`).
 
 ## Güvenlik
 

@@ -1,0 +1,39 @@
+FONTLOG - Marka Display
+=======================
+
+Marka Display, Anugrah Pasau'nun (Lafontype) "Creato Display" font ailesinin
+(Version 1.000, 2021) değiştirilmiş bir sürümüdür.
+Lisans: SIL Open Font License 1.1 (OFL.txt).
+
+Neden yeniden adlandırıldı
+--------------------------
+Orijinal lisans "Creato Display" adını Reserved Font Name olarak koruyor.
+OFL'ye göre değiştirilmiş bir sürüm bu adı kullanamaz; bu yüzden aile
+"Marka Display" olarak adlandırıldı.
+
+Değişiklikler (Aralık 2026)
+---------------------------
+- 14 stilin hepsine şu harfler eklendi:
+  U+011E Ğ, U+011F ğ, U+015E Ş, U+015F ş, U+0130 İ
+- Harfler fontun kendi ˘ ˙ ¸ aksanlarıyla kuruldu:
+  - Yükseklik Ü/ü'deki noktalarla aynı.
+  - Kanca derinliği Ç ile aynı.
+  - İtaliklerde aksanlar Ö'deki gibi eğime göre kaydırıldı.
+- Kerning G, g, S, s ve I harflerinden kopyalandı (GPOS ve kern).
+- OS/2 tablosunda Unicode aralıkları ve Türkçe (1254) kod sayfası işaretlendi.
+- Font adları güncellendi, web için WOFF2 sürümleri üretildi.
+- Diğer harflere dokunulmadı.
+
+Hâlâ eksik olanlar
+------------------
+- ₺ (U+20BA) yok. Bu işaret tarayıcıda yedek fonttan görünür.
+- Eklenen harflerde hinting yok. Bu yalnızca Windows'ta çok küçük boyutlarda
+  fark edilebilir.
+
+Panodaki ek değişiklik (04.12.2026, NextGen Detector)
+-----------------------------------------------------
+- 14 stilin hepsine tablo rakamı eklendi: zero.tf ... nine.tf, genişlik o
+  stilin en geniş rakamı, çizim ortalandı; GSUB'da 'tnum' özelliği (tekli
+  değiştirme, bütün betik ve dillerde). Kerning yeni rakamlara uygulanmaz.
+  Panoda saat, sayaç ve tablo sütunları font-variant-numeric: tabular-nums
+  ile kaymadan durur. Diğer glifler değişmedi.

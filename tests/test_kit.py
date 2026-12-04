@@ -1,0 +1,95 @@
+"""Yumuşak Kit ve AI Sound marka paketi (04.12.2026): yazı tipi dosyaları gerçekten
+var, marka renkleri iki temada tanımlı, kit açık ve betiği çizimden önce yüklenir,
+yeni dedektör bileşenleri (tespit kartı, zaman şeridi) sözleşmedeki alanlarla
+çalışır."""
+
+import re
+from pathlib import Path
+
+PUBLIC = Path(__file__).resolve().parents[1] / "public"
+PANO_CSS = (PUBLIC / "pano.css").read_text(encoding="utf-8")
+PANO_HTML = (PUBLIC / "pano.html").read_text(encoding="utf-8")
+PANO_JS = (PUBLIC / "pano.js").read_text(encoding="utf-8")
+KIT_JS = (PUBLIC / "kit.js").read_text(encoding="utf-8")
+
+
+def _blok(secici):
+    bas = PANO_CSS.index(secici + " {")
+    return PANO_CSS[bas : PANO_CSS.index("\n}", bas)]
+
+
+def test_yazi_tipi_dosyalari_var_ve_lisansli():
+    """Her @font-face kaynağı public/fonts'ta; OFL ve FONTLOG yanında. Eski
+    yazı tipine (Inter) başvuru kalmaz."""
+    kaynaklar = re.findall(r'url\("(/fonts/[^"]+)"\)', PANO_CSS)
+    assert len(kaynaklar) == 14
+    for kaynak in kaynaklar:
+        assert (PUBLIC / kaynak.lstrip("/")).is_file(), kaynak
+    assert (PUBLIC / "fonts" / "OFL-MarkaDisplay.txt").is_file()
+    assert "tnum" in (PUBLIC / "fonts" / "FONTLOG-MarkaDisplay.txt").read_text(encoding="utf-8")
+    assert "Inter" not in PANO_CSS
+    assert not list((PUBLIC / "fonts").glob("Inter*"))
+
+
+def test_on_yuklenen_yazi_tipleri_var():
+    for kaynak in re.findall(r'rel="preload" href="(/fonts/[^"]+)"', PANO_HTML):
+        assert (PUBLIC / kaynak.lstrip("/")).is_file(), kaynak
+
+
+def test_marka_renkleri_iki_temada():
+    """AI Sound: Black #070707, Orange #F96116, Platinum #DDDDDD."""
+    acik = _blok(":root").lower()
+    koyu = _blok(':root[data-tema="koyu"]').lower()
+    assert "--marka-vurgu: #f96116" in acik
+    for renk in ("#070707", "#f96116", "#dddddd"):
+        assert renk in acik, renk
+    assert "#070707" in koyu
+
+
+def test_kit_acik_ve_betigi_cizimden_once():
+    """Kit <html data-kit="yumusak"> ile açılır; kit.js tema.js'ten sonra,
+    <head>'de, defer'siz (kenar menüsü ve ortam çizimden önce yazılır)."""
+    assert '<html lang="tr" data-kit="yumusak">' in PANO_HTML
+    bas = PANO_HTML[: PANO_HTML.index("</head>")]
+    assert '<script src="/kit.js"></script>' in bas
+    assert bas.index("/tema.js") < bas.index("/kit.js")
+
+
+def test_kit_kurallari_kapatilabilir():
+    """Kit kuralları :root[data-kit="yumusak"] altında: data-kit="kapali" yazılınca
+    bütün kit devre dışı kalır. Bölüm 13'ten sonra öneksiz kural yalnız panoya
+    özgü küçük yerleşimlerdir (tespit listesi), renk vermez."""
+    bas = PANO_CSS.rindex("/*", 0, PANO_CSS.index("====== 13-21. YUMUŞAK KİT"))
+    kit = re.sub(r"/\*.*?\*/", "", PANO_CSS[bas:], flags=re.S)
+    secimler = [s.strip() for s in re.findall(r"(?:^|\})\s*([^{}@]+)\{", kit)]
+    anahtar_kare = re.compile(r"(from|to|[\d.%, ]+)")
+    oneksiz = [
+        s for s in secimler if s and not s.startswith(":root") and not anahtar_kare.fullmatch(s)
+    ]
+    assert set(oneksiz) <= {".tespit-listesi", ".tespit-listesi:empty"}, oneksiz
+
+
+def test_konumlar_satir_ici_stille_verilmez():
+    """CSP style-src 'self': data-konum / data-guven / data-kutu CSSOM ile
+    değişkene çevrilir (kit.js), HTML'de style="" yoktur."""
+    assert 'style.setProperty("--konum"' in KIT_JS
+    assert "panoKit.yaz" in PANO_JS
+
+
+def test_tespit_karti_kritikte_kendiliginden_kapanmaz():
+    """Yeni kritik ihlal kullanıcı kapatana ya da incelenene dek kalır; yüksek
+    önemli kendiliğinden kapanır. Kart olay kimliğiyle saklanır (her tazelemede
+    yeniden kurulmaz, animasyon ve duyuru tekrarlanmaz); bağlantı canlı değilken
+    yeni kart açılmaz."""
+    assert 'if (o.onem !== "critical") tespitZamanla(' in PANO_JS
+    assert "const tespitler = new Map()" in PANO_JS
+    assert "const yeniAcilir = canliMi() && !eskiRaporGunu();" in PANO_JS
+    assert 'id="tespit-listesi"' in PANO_HTML
+    # Yanlış alarm çift dokunuşla gönderilir, yalnız inceleyebilene çıkar
+    assert 'ciftDokunus(yanlis, "Emin misiniz?", kart)' in PANO_JS
+    assert "if (inceleGosterilsin(o)) {" in PANO_JS
+
+
+def test_zaman_seridi_yalniz_bugun_doneminde():
+    assert 'id="zaman-seridi"' in PANO_HTML
+    assert "serit.hidden = !bugun || !kitAcik();" in PANO_JS

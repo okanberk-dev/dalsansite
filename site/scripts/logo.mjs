@@ -13,9 +13,9 @@ import sharp from 'sharp';
 const site = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = resolve(site, '..', 'public');
 
-const INK = '#0d1012';
+const INK = '#070707';
 const WHITE = '#ffffff';
-const ORANGE = '#ff5a1f';
+const ORANGE = '#f96116';
 const BODY = 'M1 40V0H7.6A44.658 44.658 0 0 1 32.4 40V0H39V40H32.4A44.658 44.658 0 0 1 7.6 0V40Z';
 const HOLE = 'M16.7 20A3.3 3.3 0 1 0 23.3 20A3.3 3.3 0 1 0 16.7 20Z';
 // Küçük boy: turuncu göz bebeği deliği doldurur. Büyük boy (96 px ve üstü): delik açık, ortasında daha küçük turuncu
@@ -108,7 +108,7 @@ const ICONS = [
 //    işaret (sitenin koyu temasındaki başlık rengi), halkalı turuncu göz bebeği.
 const bare = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
   <!-- NextGen'in Odak N işareti, zeminsiz (panonun giriş sahnesi). Üreten: site/scripts/logo.mjs -->
-  <path fill="#eef0ec" fill-rule="evenodd" d="${BODY}${HOLE}"/><circle cx="20" cy="20" r="2" fill="${ORANGE}"/>
+  <path fill="#eeeeee" fill-rule="evenodd" d="${BODY}${HOLE}"/><circle cx="20" cy="20" r="2" fill="${ORANGE}"/>
 </svg>
 `;
 
