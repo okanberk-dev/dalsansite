@@ -22,8 +22,10 @@ def test_giriste_kullanici_adi_alani_var():
     assert 'id="ad"' in PANO_HTML
     assert 'autocomplete="username"' in PANO_HTML
     assert "{ ad: ad, sifre: sifre }" in PANO_JS
-    # Kurulum ekranı ilk girişteki kurucu hesabını anlatır (docs/19 §3.9)
-    assert "kullanıcı adı <code>kurucu</code>" in PANO_HTML
+    # Kurulum ekranı son kullanıcıya teknik ayar (sunucu, şifre değişkeni,
+    # kurucu giriş adı) anlatmaz; yalnız panonun hazırlandığını söyler (04.12.2026)
+    assert "Pano hazırlanıyor" in PANO_HTML
+    assert "kullanıcı adı <code>kurucu</code>" not in PANO_HTML
 
 
 def test_yeni_simgeler_spritede_tanimli():
@@ -105,7 +107,7 @@ def test_o10_onay_metinleri():
 def test_o10_kurucu_metinleri():
     # Kurucu bandı (docs/19 §3.1) ve Hesabım kurucu metni (O10)
     assert "Kurucu hesabıyla girdiniz" in PANO_JS
-    assert "Kurucu hesabının şifresi burada değişmez" in PANO_JS
+    assert "Kurucu hesabının şifresi buradan değiştirilmez" in PANO_JS
 
 
 def test_o10_per_tur_durum_etiketleri():

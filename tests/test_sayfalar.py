@@ -251,3 +251,12 @@ def test_gizlenen_formdan_odak_dusmez_ve_kod_kutusunda_harf_imleci_kaydirmaz():
     # Kod kutusu: imleç, önündeki rakam sayısına göre yerleşir
     girdi = PANO_JS.split('$("giris-kod").addEventListener("input"', 1)[1].split("});", 1)[0]
     assert "slice(0, this.selectionStart)" in girdi
+
+
+def test_panoda_sunucu_ayari_ve_sifre_adi_gecmez():
+    """Pano son kullanıcıya gider: sunucu yönetim aracı, ortam ayarı ve sunucu şifresi
+    adları ekranda (HTML ve betiğin metinleri) yazmaz (04.12.2026)."""
+    for ad in ("pano.html", "pano.js"):
+        metin = (PUBLIC / ad).read_text(encoding="utf-8")
+        for yasak in ("Coolify", "Redeploy", "SERVICE_PASSWORD", "Environment Variables"):
+            assert yasak not in metin, (ad, yasak)

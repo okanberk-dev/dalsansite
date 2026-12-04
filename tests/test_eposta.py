@@ -266,7 +266,7 @@ def test_bekci_resend_ile_her_aliciya_ayri_tasarimli_ileti(monkeypatch, capsys):
 
 # Her e-postanın şeridi ve düğmesinin açtığı yer (pano_bagi)
 SABLONLAR = {
-    "ayar-sorunu": ("#d97706", "?bolum=kurulum#sistem", "Kurulum denetimini aç"),
+    "ayar-sorunu": ("#d97706", "#sistem", "Panoyu aç"),
     "bekci-haber-yok": ("#dc2626", "#genel", "Bağlantı durumunu gör"),
     "bekci-program-kapali": ("#dc2626", "#genel", "Bağlantı durumunu gör"),
     "bekci-yeniden-haber": ("#15803d", "#genel", "Bağlantı durumunu gör"),

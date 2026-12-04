@@ -756,7 +756,7 @@ ESKI_PROGRAM_METNI = (
     "Her programa farklı bir UZAK_PANO_TESIS_ID verin."
 )
 ANA_TESIS_GECERSIZ_METNI = (
-    "Coolify'daki ANA_TESIS ayarı bir tesis kimliği olmadığı için yok sayılıyor. Fabrika "
+    "Sunucudaki ANA_TESIS ayarı bir tesis kimliği olmadığı için yok sayılıyor. Fabrika "
     "programındaki UZAK_PANO_TESIS_ID değerini yazın: harf, rakam, - ve _ (boşluksuz, en çok "
     "32 karakter)."
 )
@@ -764,7 +764,7 @@ ANA_TESIS_GECERSIZ_METNI = (
 # çalışmaz, /api/bekci 503 ile bildirir: dış izleme servisi fark etsin).
 BEKCI_DEGERLERI = ("acik", "kapali")
 BEKCI_AYAR_HATASI_METNI = (
-    "Coolify'daki BEKCI ayarı tanınmadı: bekçiyi açmak için acik yazın, kapatmak için silin "
+    "Sunucudaki BEKCI ayarı tanınmadı: bekçiyi açmak için acik yazın, kapatmak için silin "
     "ya da kapali yazın; sonra yeniden yayınlayın."
 )
 # BEKCI_ALICILAR yalnız e-posta adresi alır. Eski "tg:<sohbet>" girdileri artık
@@ -773,7 +773,7 @@ BEKCI_AYAR_HATASI_METNI = (
 # sabit metinle bildirir; metin girdileri yazmaz.
 BEKCI_TG_ONEKI = "tg:"
 BEKCI_TG_METNI = (
-    "Coolify'daki BEKCI_ALICILAR ayarındaki tg: alıcıları artık desteklenmiyor ve yok "
+    "Sunucudaki BEKCI_ALICILAR ayarındaki tg: alıcıları artık desteklenmiyor ve yok "
     "sayılıyor: bekçi yalnız e-posta gönderir. tg: girdilerini silip yeniden yayınlayın."
 )
 # Ortam ayarındaki Türkçe harfler (ANA_TESIS="İzmir", BEKCI="açık") ASCII karşılığına
@@ -1044,7 +1044,7 @@ def kurulum_tamam_mi(ayar: Ayar) -> None:
         raise PanoHatasi(
             503,
             "kurulum_eksik",
-            "Site henüz kurulmadı: Coolify'da birkaç ayar eksik.",
+            "Pano henüz hazırlanıyor; kurulum tamamlanınca açılır.",
             eksikler=eksik,
         )
 
@@ -3341,10 +3341,9 @@ def _bildirim_nedeni(tur: str, kaynak: str) -> str:
             f'Panodaki hesabınızda Sistem > Bildirimler\'de "{ad}" açık olduğu için bu '
             "e-postayı aldınız. Kapatmak için anahtarı oradan kapatın."
         )
-    liste = "BEKCI_ALICILAR" if tur == "sistem" else "HAFTALIK_OZET_ALICILAR (boşsa BEKCI_ALICILAR)"
     return (
-        f"Bu adres Coolify'daki {liste} listesinde olduğu için bu e-postayı aldınız; listeden "
-        "çıkmak için yöneticinize yazın."
+        "Bu adres yöneticinizin tanımladığı uyarı listesinde olduğu için bu e-postayı "
+        "aldınız; listeden çıkmak için yöneticinize yazın."
     )
 
 
@@ -3509,22 +3508,22 @@ def _ayar_sorunu_metni(
     metin, html_metni = eposta_tasarla(
         "uyari",
         "Ayar sorunu",
-        "Coolify ayarlarında düzeltilecek bir şey var",
+        "Sunucu ayarlarında düzeltilecek bir şey var",
         "Site bu ayarları okuyamadığı için yok sayıyor; bazı uyarılar ve e-postalar bu "
         "yüzden gitmeyebilir. Ayarların değerleri bu e-postaya yazılmaz.",
         [
             ("Düzeltilecek", f"{adet} madde"),
-            ("Nerede", "Coolify > dalsan-pano > Environment Variables"),
+            ("Kime iletilir", "Sistem yöneticinize"),
         ],
         _bildirim_nedeni("sistem", kaynak)
         + " Bu e-posta sorun sürdükçe günde en çok bir kez gelir.",
-        pano_bagi(adres, "sistem", bolum="kurulum"),
+        pano_bagi(adres, "sistem"),
         notlar=[f"{sira}. {sorun}" for sira, sorun in enumerate(sorunlar, 1)]
-        + ["Değiştirdikten sonra Coolify'da Redeploy edin."],
-        dugme="Kurulum denetimini aç",
+        + ["Bu e-postayı sistem yöneticinize iletin."],
+        dugme="Panoyu aç",
         ayar_bagi=_bildirim_ayari_bagi(adres),
     )
-    return f"Ayar sorunu: Coolify'da düzeltilecek {adet} madde", metin, html_metni
+    return f"Ayar sorunu: sunucuda düzeltilecek {adet} madde", metin, html_metni
 
 
 def _hesap_bildirimi(kayit: object) -> dict | None:
@@ -5992,8 +5991,8 @@ class Isleyici(BaseHTTPRequestHandler):
                 503,
                 {
                     "hata": "depo",
-                    "mesaj": "Veri deposuna (Redis) ulaşılamadı. Birkaç dakika sonra "
-                    "yeniden deneyin; sürerse Coolify'da redis kapsayıcısına bakın.",
+                    "mesaj": "Sunucuya şu an ulaşılamıyor. Birkaç dakika sonra "
+                    "yeniden deneyin; sürerse sistem yöneticinize başvurun.",
                 },
             )
             return
@@ -6353,7 +6352,7 @@ def _bekci_yetkisi(istek: Isleyici, ayar: Ayar) -> None:
         raise PanoHatasi(
             403,
             "bekci_anahtari_yok",
-            "Bekçi kapalı: Coolify'da CRON_SECRET ya da BEKCI_ANAHTARI "
+            "Bekçi kapalı: sunucuda CRON_SECRET ya da BEKCI_ANAHTARI "
             f"(en az {BEKCI_ANAHTAR_EN_AZ} karakter) tanımlı değil.",
         )
     baslik = (istek.headers.get("Authorization") or "").strip()
@@ -6778,9 +6777,8 @@ def _hesap_sifre_degistir(
         raise PanoHatasi(
             400,
             "kurucu",
-            "Kurucu hesabının şifresi burada değişmez: Coolify'da dalsan-pano > "
-            "Environment Variables > SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin. "
-            "Bütün oturumlar kapanır.",
+            "Kurucu hesabının şifresi buradan değiştirilmez; değişmesi gerekirse sistem "
+            "yöneticinize başvurun.",
         )
     # Kayıt kilidi altında oku-değiştir-yaz (docs/19 SITE-B2): bir yönetici bu
     # hesabı düşürürken kişinin kendi şifre değişikliği düşürmeyi geri almasın.
@@ -6833,9 +6831,8 @@ def _diger_cihazlardan_cik(
         raise PanoHatasi(
             400,
             "kurucu",
-            "Kurucu hesabında öbür cihazları kapatmak için Coolify'da dalsan-pano > "
-            "Environment Variables > SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin. "
-            "Bütün oturumlar kapanır.",
+            "Kurucu hesabında öbür cihazlar buradan kapatılmaz; gerekirse sistem "
+            "yöneticinize başvurun.",
         )
     with _hesap_kilidi(depo, oturum.ad):
         hesap = hesap_oku(depo, oturum.ad)
@@ -6887,10 +6884,7 @@ def _saglayici_gerekli(ayar: Ayar, oturum: Oturum) -> str:
     if saglayici:
         return saglayici
     if oturum.yetkili("hesap.yonet"):
-        metin = (
-            "E-posta ayarı yok: Coolify'da RESEND_API_KEY ve EPOSTA_KIMDEN ekleyin, sonra "
-            "Redeploy (README, E-posta)."
-        )
+        metin = "E-posta gönderimi henüz kurulmadı; sistem yöneticinize başvurun."
     else:
         metin = "Sitede e-posta gönderimi kurulu değil; yöneticinize söyleyin."
     raise PanoHatasi(409, "eposta_yok", metin)
@@ -6933,8 +6927,8 @@ def _deneme_gonder(
 
 
 KURUCU_BILDIRIM_METNI = (
-    "Kurucu hesabının kaydı yok, bildirim ayarı tutulamaz: kendinize ayrı bir hesap açın "
-    "ya da adresinizi Coolify'daki BEKCI_ALICILAR listesine yazın."
+    "Kurucu hesabında bildirim ayarı tutulmaz. Bildirim almak için Kullanıcılar ekranından "
+    "kendinize ayrı bir hesap açın."
 )
 
 

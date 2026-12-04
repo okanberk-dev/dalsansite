@@ -72,7 +72,7 @@ function panoyuBaslat() {
   const DAR_EKRAN = "(max-width: 1023.98px)";
 
   const GORUNUMLER = {
-    genel: ["Genel bakış", ""],
+    genel: ["Genel bakış", "Fabrikanın bugünkü güvenlik durumu"],
     kameralar: ["Kameralar", "10 saniyede bir yenilenir"],
     olaylar: ["Olaylar", "Son 20 olay"],
     mudahale: ["Müdahale", "Uzaktan anons ve hoparlör"],
@@ -205,12 +205,12 @@ function panoyuBaslat() {
 
   // Her ekranda görünen bantların metinleri (docs/19 §3.1, O10).
   const KURUCU_BANT =
-    "Kurucu hesabıyla girdiniz. Bu hesap sitenin ortak şifresiyle açılır ve tam yetki verir; " +
-    "işlem kaydında kim olduğunuz görünmez. Kullanıcılar ekranından herkese kendi hesabını " +
-    "açın, sonra Coolify'da SERVICE_PASSWORD_PANO'yu değiştirin.";
+    "Kurucu hesabıyla girdiniz. Bu hesap tam yetki verir ve işlem kaydında kim olduğunuz " +
+    "görünmez. Kullanıcılar ekranından herkese kendi hesabını açın ve günlük kullanımda kendi " +
+    "hesabınızla girin.";
   const KURUCU_HESABIM =
-    "Kurucu hesabının şifresi burada değişmez: Coolify'da dalsan-pano > Environment Variables > " +
-    "SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin. Bütün oturumlar kapanır.";
+    "Kurucu hesabının şifresi buradan değiştirilmez; değişmesi gerekirse sistem " +
+    "yöneticinize başvurun.";
   const ONIZLEME_BANT = "ÖNİZLEME - fabrikaya komut ve hesap değişikliği gönderilmez.";
   const SIFRE_BANT =
     "Şifreniz yöneticiniz tarafından verildi. Sistem ekranından kendi şifrenizi " +
@@ -264,8 +264,6 @@ function panoyuBaslat() {
   let onizleme = false; // önizleme yayını mı
   let hesapVerisi = null; // GET /api/hesap (kullanıcılar + işlem kaydı)
   let hesapIstekSuruyor = false;
-  let kurulumVerisi = null; // GET /api/hesap?islem=kurulum (Kurulum denetimi kartı)
-  let kurulumIstekSuruyor = false;
   let kullaniciBolumu = "hesaplar";
   let acikHesap = null; // işlem paneli açık hesabın adı
   let acikIslem = null; // açık paneldeki iş: rol | sifre | durum | iki_adim | sil
@@ -610,9 +608,6 @@ function panoyuBaslat() {
     sonVeri = null;
     oturum = null;
     hesapVerisi = null;
-    kurulumVerisi = null;
-    denemeEpostaFormunuKapat();
-    $("deneme-eposta-sonuc").hidden = true;
     bildirimFormunuTemizle();
     tekEkranGoster("giris");
     girisAdiminaDon();
@@ -807,8 +802,8 @@ function panoyuBaslat() {
      çizilir. Kurucunun kaydı olmadığı için yalnız kısa bir not görür. */
   const EPOSTA_DESENI = /^[^@\s,;<>"']+@[^@\s,;<>"']+\.[^@\s,;<>"']+$/;
   const KURUCU_BILDIRIM =
-    "Kurucu hesabının kaydı yok, bildirim ayarı tutulamaz: kendinize ayrı bir hesap açın " +
-    "ya da adresinizi Coolify'daki BEKCI_ALICILAR listesine yazın.";
+    "Kurucu hesabında bildirim ayarı tutulmaz. Bildirim almak için Kullanıcılar ekranından " +
+    "kendinize ayrı bir hesap açın.";
   const BILDIRIM_ADLARI = { sistem: "sistem uyarıları", haftalik: "haftalık özet" };
 
   function bildirimAyari() {
@@ -926,8 +921,6 @@ function panoyuBaslat() {
       const veri = await hesapIslem({ eylem: "bildirim_dene" });
       bildirimSonucu(
         "Deneme e-postası " +
-          (veri.saglayici === "smtp" ? "SMTP" : "Resend") +
-          " ile " +
           ayar.eposta +
           " adresine gönderildi. Gelmezse istenmeyen e-posta klasörüne bakın."
       );
@@ -944,8 +937,8 @@ function panoyuBaslat() {
     "Telefonunuzu kaybederseniz yöneticiniz Kullanıcılar ekranından iki adımı sıfırlar; " +
     "sonra yalnız şifrenizle girer, isterseniz yeniden açarsınız.";
   const IKI_ADIM_KURTARMA_KURUCU =
-    "Kurucu hesabında telefon kaybolursa Coolify'da SERVICE_PASSWORD_PANO'yu değiştirip Redeploy edin: " +
-    "kurucunun iki adımlı doğrulaması kendiliğinden kapanır.";
+    "Kurucu hesabında telefon kaybolursa sistem yöneticinize başvurun; kurucu şifresi " +
+    "yenilenince iki adımlı doğrulama kendiliğinden kapanır.";
 
   /* Durum (açık / kapalı), kurulum ya da kapatma formu. Sır yalnız kurulum
      sürerken ve yalnız textContent ile yazılır; tazelemede kutular korunur. */
@@ -1172,13 +1165,6 @@ function panoyuBaslat() {
     return yetkili(gereken);
   }
 
-  function bugunMetni() {
-    return (
-      "Bugün, " +
-      new Date(simdiMs()).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: SAAT_DILIMI })
-    );
-  }
-
   function gorunumuUygula() {
     let ad = gorunumAdi() || aktifGorunum;
     if (!gorunumYetkili(ad)) ad = "genel";
@@ -1197,7 +1183,7 @@ function panoyuBaslat() {
     const [baslik, aciklama] = GORUNUMLER[ad];
     $("gorunum-basligi").textContent = baslik;
     $("gorunum-aciklamasi").textContent =
-      ad === "genel" ? bugunMetni() : ad === "olaylar" && arsivAcik ? "Arşiv · son 90 gün" : aciklama;
+      ad === "olaylar" && arsivAcik ? "Arşiv · son 90 gün" : aciklama;
     $("geri-dugmesi").hidden = !SISTEM_ALTI.includes(ad);
     document.title = baslik + " · Uzak izleme panosu";
     if (sonVeri) durumBandiniCiz(sonVeri);
@@ -1216,7 +1202,7 @@ function panoyuBaslat() {
      bilinen tür dilimi ve durum, düz metin olay türü / kamera süzgeci (kontrol
      karakteri atılır, en çok 160), bilinen bölüm. Başka her şey yok sayılır;
      değerler yalnız süzgece, sorguya ve textContent'e gider, HTML'e yazılmaz. */
-  const DERIN_BOLUMLER = { bildirimler: "bildirim-ayari", kurulum: "denetim-karti" };
+  const DERIN_BOLUMLER = { bildirimler: "bildirim-ayari" };
 
   function derinBagCoz(sorgu) {
     const p = new URLSearchParams(sorgu);
@@ -1262,8 +1248,6 @@ function panoyuBaslat() {
       if (arsivAcik) arsiviYukle();
       else arsivModu(true);
     } else if (bag.bolum) {
-      // Kurulum denetimi kartı yüklenince sayfa uzar: önce o, sonra kaydırma
-      if (kurulumAcik() && !kurulumVerisi) await kurulumuYukle();
       const hedef = document.getElementById(DERIN_BOLUMLER[bag.bolum]);
       if (!hedef || hedef.hidden) return;
       hedef.scrollIntoView({ block: "start" });
@@ -1291,7 +1275,6 @@ function panoyuBaslat() {
     }
     if (g === "olaylar" && sonVeri && sonVeri.rapor) olaylariCiz(sonVeri.rapor);
     if (g === "kullanicilar" && gorunumYetkili("kullanicilar")) hesaplariYukle();
-    if (kurulumAcik()) kurulumuYukle();
     if (tesislerAcik()) {
       if (!sonVeri || !sonVeri.filo) tesisIskeleti();
       yukle();
@@ -1300,26 +1283,11 @@ function panoyuBaslat() {
 
   // ------------------------------------------------------------- kurulum
 
-  function onerilenAnahtar() {
-    const baytlar = new Uint8Array(24);
-    crypto.getRandomValues(baytlar);
-    let ikili = "";
-    for (const b of baytlar) ikili += String.fromCharCode(b);
-    return btoa(ikili).replace(/\+/g, "x").replace(/\//g, "y").replace(/=+$/, "");
-  }
-
-  function kurulumGoster(eksikler) {
-    const sayi = ["", "bir", "iki", "üç", "dört"][eksikler.length] || String(eksikler.length);
-    $("kurulum-alt").textContent =
-      "Coolify'da " + (sayi ? sayi + " " : "") + "ayar eksik. Üç adımda biter.";
-    $("kurulum-alt").title = eksikler.map((e) => e.ad + ": " + e.neden).join("\n");
-    if (!$("onerilen-anahtar").textContent) $("onerilen-anahtar").textContent = onerilenAnahtar();
+  /* Sunucu kurulumu bitmemişse: kullanıcıya teknik ayrıntı gösterilmez, yalnız
+     panonun hazırlandığı söylenir (eksik ayarların adları sunucu günlüğündedir). */
+  function kurulumGoster() {
     tekEkranGoster("kurulum");
   }
-
-  $("anahtar-kopyala").addEventListener("click", function () {
-    metniKopyala("onerilen-anahtar", this);
-  });
 
   // ------------------------------------------------- uyarı ve hap
 
@@ -1354,8 +1322,8 @@ function panoyuBaslat() {
         ikon: "i-bilgi",
         baslik: "Fabrikadan henüz rapor gelmedi",
         alt:
-          "Fabrika programında Ayarlar → Uzak izleme panosu bölümüne bu sitenin adresini ve " +
-          "rapor anahtarını yazın, sonra sistemi yeniden başlatın.",
+          "Fabrikadaki program bağlandığında rakamlar burada görünür. Bağlantıyı kurulum " +
+          "ekibi tamamlar.",
       };
     }
     if (durum === "yok") {
@@ -1524,11 +1492,12 @@ function panoyuBaslat() {
   function sayilariCiz(rapor) {
     const s = rapor.sayilar;
     const eskiGun = eskiRaporGunu();
-    const dun = eskiGun ? "önceki gün" : "dün";
-    $("kpi-ihlal").querySelector(".kpi-etiket").textContent = raporGunuEtiketi(eskiGun) + " ihlal";
+    const dun = eskiGun ? "Önceki gün" : "Dün";
+    $("kahraman-etiket").textContent = raporGunuEtiketi(eskiGun) + " ihlal";
     $("k-ihlal").textContent = sayiMetni(s.bugun_ihlal);
-    $("k-ihlal-ref").textContent =
-      s.dun_ihlal === 0 ? (s.bugun_ihlal ? dun + " ihlal yoktu" : dun + " de ihlal yoktu") : dun + " " + sayiMetni(s.dun_ihlal);
+    // Dün karosu: dünün sayısı, köşede bugünün düne göre farkı (az ihlal iyi haber)
+    $("k-dun").textContent = sayiMetni(s.dun_ihlal);
+    $("k-ihlal-ref").textContent = dun;
     const fark = s.bugun_ihlal - s.dun_ihlal;
     degisimCiz(
       "k-ihlal-degisim",
@@ -1543,10 +1512,13 @@ function panoyuBaslat() {
     if (hafta) {
       $("k-hafta").textContent = sayiMetni(hafta.bu);
       if (hafta.gecen === null) {
-        $("k-hafta-ref").textContent = "ihlal";
+        $("k-hafta-ref").textContent = "Son 7 gün";
+        $("kpi-hafta").title = "";
         $("k-hafta-degisim").hidden = true;
       } else {
-        $("k-hafta-ref").textContent = "önceki 7 gün " + sayiMetni(hafta.gecen);
+        // Karo etiketi kısa (AsilPOS karosu tek satır); önceki hafta hapın açıklamasında
+        $("k-hafta-ref").textContent = "Son 7 gün";
+        $("kpi-hafta").title = "Son 7 gün " + sayiMetni(hafta.bu) + " ihlal, önceki 7 gün " + sayiMetni(hafta.gecen);
         const hf = hafta.bu - hafta.gecen;
         const oran = hafta.gecen ? "%" + Math.round((Math.abs(hf) / hafta.gecen) * 100) : String(Math.abs(hf));
         degisimCiz("k-hafta-degisim", hf, oran, "önceki haftaya göre " + oran + (hf > 0 ? " arttı" : " azaldı"));
@@ -1556,30 +1528,174 @@ function panoyuBaslat() {
     $("k-bekleyen").textContent = sayiMetni(s.bekleyen);
     $("k-bekleyen").classList.toggle("dikkat", s.bekleyen > 0);
     $("k-bekleyen-ref").textContent = !s.bekleyen
-      ? "kuyruk boş"
+      ? "İnceleme bekleyen yok"
       : inceleyebilir()
-        ? "incelemek için dokunun"
-        : "fabrika ekranında incelenir";
+        ? "İnceleme bekliyor"
+        : "Fabrikada incelenir";
 
     const pasif = rapor.kameralar.filter((k) => k.durum === "pasif").length;
     const kopuk = kopukKameraSayisi(rapor);
     $("k-kamera").textContent = s.kamera_canli + " / " + s.kamera_toplam;
     $("k-kamera").classList.toggle("dikkat", kopuk > 0);
-    let not = "hepsi görüntü veriyor";
-    if (s.kamera_toplam === 0) not = "henüz kamera eklenmedi";
-    else if (kopuk > 0) not = kopuk + " kamera görüntü vermiyor";
-    else if (pasif > 0) not = pasif + " kamera pasif";
+    let not = "Canlı kamera";
+    if (s.kamera_toplam === 0) not = "Henüz kamera yok";
+    else if (kopuk > 0) not = kopuk + " kamera kopuk";
+    else if (pasif > 0) not = "Canlı · " + pasif + " pasif";
     $("k-kamera-ref").textContent = not;
+    kiyasCiz(rapor);
+    turleriCiz(rapor);
+  }
 
-    // Kartın erişilebilir adı görünen metninden gelir (etiket, sayı, değişim, not):
-    // ayrı bir aria-label görünen "↑ 18"i içermiyordu, sesli komutla bulunamıyordu.
-    // Değişim rozetinin kendi adı ("düne göre 18 fazla") sayıyı da taşır.
+  /* Kahramanın üst satırı (AsilPOS'un "GÜN AÇIK · AZ ÖNCE · 4 Aralık 2026 Cuma"sı):
+     bağlantı noktası, durum ve son raporun saati büyük harfle, tarih soluk; altında
+     son olayın saati ve adı. */
+  function kahramanCiz(veri) {
+    const hap = hapBilgisi(veri);
+    const durum = baglantiDurumu(veri);
+    $("kahraman-nokta").className = "canli-nokta" + (hap.sinif ? " " + hap.sinif : "");
+    const ust = [hap.metin, hap.saat].filter(Boolean).join(" · ");
+    yaz($("kahraman-durum"), ust.toLocaleUpperCase("tr-TR"));
+    const gun = eskiRaporGunu() || new Date(simdiMs());
+    yaz(
+      $("kahraman-tarih"),
+      gun.toLocaleDateString("tr-TR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        weekday: "long",
+        timeZone: eskiRaporGunu() ? "UTC" : SAAT_DILIMI,
+      })
+    );
+    const rapor = veri.rapor;
+    const son = rapor && rapor.son_olaylar.find((o) => o.tur === "ihlal");
+    let alt = durum === "canli" ? "Fabrika canlı izleniyor" : durum === "kapandi" ? "Program kapalı" : "Fabrikadan haber bekleniyor";
+    if (son) alt += " · son ihlal " + tarihSaatMetni(son.zaman) + ", " + son.baslik + (son.yer ? " (" + son.yer + ")" : "");
+    else if (rapor) alt += " · bugün henüz ihlal yok";
+    yaz($("kahraman-alt"), alt);
+  }
+
+  /* Kıyas kartı (AsilPOS'un bloklu mini grafiği): bugün turuncu ve üstünde sayı hapı;
+     dün, geçen hafta bugün ve 7 günlük ortalama gri bloklar, verisi yoksa kesik
+     çizgili. Sayılar ve fark hemen altındaki satırlarda yazıyla. */
+  function kiyasCiz(rapor) {
+    const s = rapor.sayilar;
+    const g = rapor.gunluk && rapor.gunluk.length >= 14 ? rapor.gunluk : null;
+    const eskiGun = eskiRaporGunu();
+    const bugun = s.bugun_ihlal;
+    const ort = g ? toplamAl(g.slice(6, 13)) / 7 : null;
+    const kalemler = [
+      { ad: eskiGun ? "Önceki" : "Dün", uzun: eskiGun ? "Önceki gün" : "Dün", deger: s.dun_ihlal },
+      { ad: raporGunuEtiketi(eskiGun), uzun: "", deger: bugun, bugun: true },
+      { ad: "G. hafta", uzun: "Geçen hafta bugün", deger: g ? g[6] : null },
+      { ad: "Ort.", uzun: "Önceki 7 gün ortalaması", deger: ort },
+    ];
+    $("kiyas-baslik").textContent = "Kıyas · " + (eskiGun ? raporGunuEtiketi(eskiGun) : saatMetni(new Date(simdiMs()).toISOString()) + " itibarıyla");
+    const enCok = Math.max(1, ...kalemler.map((k) => k.deger || 0));
+    const kutu = $("kiyas-grafigi");
+    kutu.classList.toggle("canlandir", !kutu.dataset.cizildi);
+    kutu.dataset.cizildi = "1";
+    temizle(kutu);
+    const sutunlar = el("div", "kiyas-sutunlar");
+    const adlar = el("div", "kiyas-adlar");
+    for (const k of kalemler) {
+      const blok = el("div", "kiyas-blok" + (k.bugun ? " bugun" : k.deger === null ? " yok" : ""));
+      const yukseklik = k.deger === null ? 14 : k.deger <= 0 ? 4 : Math.max(10, Math.round((k.deger / enCok) * 100));
+      blok.style.height = yukseklik + "%";
+      if (k.bugun) blok.appendChild(el("span", "kiyas-hap", sayiMetni(k.deger)));
+      sutunlar.appendChild(blok);
+      adlar.appendChild(el("span", k.bugun ? "bugun" : "", k.ad));
+    }
+    kutu.appendChild(sutunlar);
+    kutu.appendChild(adlar);
+    const liste = $("kiyas-satirlari");
+    temizle(liste);
+    for (const k of kalemler) {
+      if (k.bugun) continue;
+      const satir = el("li", "satir");
+      const sol = el("span", "satir-sol");
+      sol.appendChild(el("span", "satir-ad", k.uzun));
+      let not = "veri yok";
+      if (k.deger !== null) {
+        const fark = Math.round((bugun - k.deger) * 10) / 10;
+        not = fark === 0 ? "bugünle aynı" : "bugün " + ondalik(Math.abs(fark)) + (fark > 0 ? " fazla" : " az");
+      }
+      sol.appendChild(el("span", "satir-not", not));
+      satir.appendChild(sol);
+      satir.appendChild(el("b", "satir-deger", k.deger === null ? "yok" : ondalik(k.deger)));
+      liste.appendChild(satir);
+    }
+  }
+
+  /* Koyu kart (AsilPOS'un ödeme türleri göstergesi): son 7 günün ihlalleri türe
+     göre yarım halkada; en büyük tür iri yüzdeyle, altında tür tür sayı ve yüzde.
+     İlk üç tür ayrı, kalanı "Diğer". */
+  const TUR_RENKLERI = ["t1", "t2", "t3", "t4"];
+  function turleriCiz(rapor) {
+    const ogeler = (rapor.ogeler || []).filter((o) => o.sayi > 0).sort((a, b) => b.sayi - a.sayi);
+    const toplam = toplamAl(ogeler.map((o) => o.sayi));
+    const gruplar = ogeler.slice(0, 3).map((o) => ({ ad: o.ad, sayi: o.sayi }));
+    if (ogeler.length > 3) gruplar.push({ ad: "Diğer", sayi: toplamAl(ogeler.slice(3).map((o) => o.sayi)) });
+    gruplar.forEach((g, i) => {
+      g.pay = toplam ? Math.round((g.sayi / toplam) * 1000) / 10 : 0;
+      g.renk = TUR_RENKLERI[i];
+    });
+    const yuzde = (n) => "%" + new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format(n);
+    $("tur-oran").textContent = toplam ? yuzde(gruplar[0].pay) : "-";
+    $("tur-adi").textContent = toplam ? gruplar[0].ad : "Son 7 günde ihlal yok";
+    const svg = $("tur-gosterge");
+    svg.classList.toggle("canlandir", !svg.dataset.cizildi);
+    svg.dataset.cizildi = "1";
+    temizle(svg);
+    const NS = "http://www.w3.org/2000/svg";
+    const yay = function (sinif) {
+      const yol = document.createElementNS(NS, "path");
+      yol.setAttribute("d", "M 14 98 A 86 86 0 0 1 186 98");
+      yol.setAttribute("class", sinif);
+      yol.setAttribute("pathLength", "100");
+      return yol;
+    };
+    svg.appendChild(yay("gosterge-iz"));
+    const BOSLUK = 5;
+    const kullanilir = 100 - BOSLUK * Math.max(0, gruplar.length - 1);
+    let konum = 0;
+    for (const g of gruplar) {
+      const uzunluk = Math.max(1.5, (g.pay / 100) * kullanilir);
+      const yol = yay("gosterge-dilim " + g.renk);
+      yol.setAttribute("stroke-dasharray", uzunluk + " " + (100 - uzunluk));
+      yol.setAttribute("stroke-dashoffset", String(-konum));
+      svg.appendChild(yol);
+      konum += uzunluk + BOSLUK;
+    }
+    svg.setAttribute(
+      "aria-label",
+      toplam ? "İhlal türleri: " + gruplar.map((g) => g.ad + " " + yuzde(g.pay)).join(", ") : "Son 7 günde ihlal yok"
+    );
+    const liste = $("tur-listesi");
+    temizle(liste);
+    if (!gruplar.length) liste.appendChild(el("li", "ters-bos", "Tür dağılımı ihlal olunca görünür"));
+    for (const g of gruplar) {
+      const satir = el("li");
+      const sol = el("span", "ters-ad");
+      sol.appendChild(el("i", g.renk));
+      sol.appendChild(el("span", "", g.ad));
+      satir.appendChild(sol);
+      const sag = el("span", "ters-sayi");
+      sag.appendChild(el("b", "", sayiMetni(g.sayi)));
+      sag.appendChild(el("span", "", yuzde(g.pay)));
+      satir.appendChild(sag);
+      liste.appendChild(satir);
+    }
   }
 
   $("kpi-ihlal").addEventListener("click", function () {
     if (arsivAcik) arsivModu(false); // Genel bakıştan gelen bugünün listesini görür
     olaySuzgeciSec("ihlal", false);
     gorunumeGit("olaylar");
+  });
+  $("kpi-dun").addEventListener("click", function () {
+    if (!sonVeri || !sonVeri.rapor || !sonVeri.rapor.gunluk) return;
+    grafikDonemiSec("gun14");
+    $("grafik").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   $("kpi-hafta").addEventListener("click", function () {
     if (!sonVeri || !sonVeri.rapor || !sonVeri.rapor.gunluk) return;
@@ -1656,71 +1772,98 @@ function panoyuBaslat() {
     $("grafik-secili").hidden = ayni;
   });
 
+  /* İnce çubuklu grafik (AsilPOS'un "Gün boyu" grafiği, KeelPanel ThinBars): her
+     dilim (saat ya da gün) altı ince çubuk; geçmiş gri, vurgulu aralık turuncu (bugün
+     son iki saat, 14 günde bugün; rapor eskiyse en yoğun dilim), gelecek soluk.
+     En yoğun dilim ve şimdi yüzen değer çipinde; eksen hap. Dilime dokununca değeri
+     altında yazılır. */
+  const SERIT = 6;
   function grafigiCiz(rapor) {
     const gunlukVar = !!rapor.gunluk;
     $("grafik-segmenti").hidden = !gunlukVar;
     if (!gunlukVar) grafikDonemi = "bugun";
     const bugun = grafikDonemi === "bugun";
-    const dar = darEkran();
     const kutu = $("grafik");
     const etiketler = $("grafik-etiketleri");
-    const sinif = bugun ? "saatlik" : "gunluk";
-    kutu.className = "grafik " + sinif;
-    etiketler.className = "grafik-etiketleri " + sinif;
+    // Çubuklar yalnız ilk çizimde ve dönem değişince büyür; her tazelemede değil
+    const canlandir = kutu.dataset.cizim !== grafikDonemi;
+    kutu.dataset.cizim = grafikDonemi;
+    kutu.className = "grafik " + (bugun ? "saatlik" : "gunluk") + (canlandir ? " canlandir" : "");
     temizle(kutu);
     temizle(etiketler);
     const degerler = bugun ? rapor.saatlik : rapor.gunluk;
-    const enCok = Math.max(...degerler);
+    const n = degerler.length;
+    const enCok = Math.max(...degerler, 0);
     const simdikiSaat =
       Number(
         new Date(simdiMs()).toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: SAAT_DILIMI })
       ) % 24;
     const eskiGun = eskiRaporGunu();
-    // Rapor bugüne ait değilse "şimdi" vurgusu yoktur; 14 gün raporun gününe göre tarihlenir
-    const simdi = eskiGun ? -1 : bugun ? simdikiSaat : degerler.length - 1;
+    // Rapor bugüne ait değilse "şimdi" yoktur; 14 gün raporun gününe göre tarihlenir
+    const simdi = eskiGun ? -1 : bugun ? simdikiSaat : n - 1;
     const tabanMs = eskiGun ? eskiGun.getTime() : simdiMs();
     $("grafik-segmenti").querySelector('[data-grafik="bugun"]').textContent = raporGunuEtiketi(eskiGun);
-    degerler.forEach(function (n, i) {
-      const sutun = el("div", "sutun-cubuk" + (n > 0 ? " dolu" : "") + (i === simdi ? " simdi" : ""));
-      let etiket = "";
-      if (bugun) {
-        sutun.title = String(i).padStart(2, "0") + ":00 · " + n + " ihlal";
-        if (i % 6 === 0) etiket = dar ? String(i) : String(i).padStart(2, "0");
-      } else {
-        const gun = new Date(tabanMs - (degerler.length - 1 - i) * 86400000);
-        sutun.title =
-          gun.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: SAAT_DILIMI }) +
-          " · " + n + " ihlal";
-        if (!dar || (degerler.length - 1 - i) % 2 === 0) {
-          etiket = gun.toLocaleDateString("tr-TR", { day: "numeric", timeZone: SAAT_DILIMI });
-        }
+    const tepe = degerler.indexOf(enCok);
+    const vurguBas = simdi >= 0 ? (bugun ? Math.max(0, simdi - 1) : simdi) : tepe;
+    const vurguSon = simdi >= 0 ? simdi : tepe;
+    const adi = function (i) {
+      if (bugun) return String(i).padStart(2, "0") + ":00";
+      const gun = new Date(tabanMs - (n - 1 - i) * 86400000);
+      return gun.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: SAAT_DILIMI });
+    };
+    const cubuklar = el("div", "ince-cubuklar");
+    degerler.forEach(function (deger, i) {
+      const vurgulu = enCok > 0 && i >= vurguBas && i <= vurguSon;
+      const gelecek = simdi >= 0 && i > simdi;
+      const sutun = el("div", "sutun-cubuk" + (vurgulu ? " vurgu" : "") + (gelecek ? " gelecek" : "") + (i === simdi ? " simdi" : ""));
+      sutun.title = adi(i) + " · " + deger + " ihlal";
+      sutun.dataset.i = String(i);
+      for (let c = 0; c < SERIT; c++) {
+        const serit = el("i");
+        // CSP satır içi stile izin vermez; yükseklik CSSOM ile verilir
+        serit.style.height = deger > 0 && enCok ? Math.max(3, (deger / enCok) * 100) + "%" : "1.5%";
+        sutun.appendChild(serit);
       }
-      const dolgu = el("div", "dolgu");
-      // CSP satır içi stile izin vermez; yükseklik CSSOM ile verilir. Boş
-      // sütun da ince bir iz bırakır: grafik dönemin tamamını gösterir.
-      dolgu.style.height = enCok && n ? Math.max(6, Math.round((n / enCok) * 100)) + "%" : "3px";
-      sutun.appendChild(dolgu);
       if (grafikSecimi && grafikSecimi.donem === grafikDonemi && grafikSecimi.i === i) {
         sutun.classList.add("secili");
         yaz($("grafik-secili"), sutun.title);
       }
-      sutun.dataset.i = String(i);
-      kutu.appendChild(sutun);
-      etiketler.appendChild(el("span", i === simdi ? "simdi" : "", etiket));
+      cubuklar.appendChild(sutun);
     });
-    // Eksen: en yüksek değer üstte, yarısı ortada (çubuklar en yükseğe göre
-    // ölçeklidir). Eskiden eksende sayı yoktu (denetim 08.11.2026).
+    kutu.appendChild(cubuklar);
+    // Yüzen değer çipleri: en yoğun dilim ve şimdi (değeri varsa). İkisi yan
+    // yanaysa (eksenin beşte birinden yakın) çipler üst üste binmesin: yalnız şimdi.
     if (enCok > 0) {
-      const olcek = el("div", "grafik-olcek");
-      olcek.setAttribute("aria-hidden", "true");
-      const degerler2 = enCok >= 4 && enCok % 2 === 0 ? [enCok, enCok / 2, 0] : [enCok, 0];
-      for (const d of degerler2) {
-        const yazi = el("span", "", sayiMetni(d));
-        yazi.style.bottom = Math.round((d / enCok) * 100) + "%";
-        olcek.appendChild(yazi);
+      let cipler = [tepe];
+      if (simdi >= 0 && simdi !== tepe && degerler[simdi] > 0) {
+        cipler = Math.abs(simdi - tepe) / n < 0.2 ? [simdi] : [tepe, simdi];
       }
-      kutu.appendChild(olcek);
+      for (const i of cipler) {
+        const cip = el("div", "deger-cipi");
+        cip.setAttribute("aria-hidden", "true");
+        cip.appendChild(el("b", "", sayiMetni(degerler[i]) + " ihlal"));
+        const kisa = bugun ? adi(i) : new Date(tabanMs - (n - 1 - i) * 86400000).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: SAAT_DILIMI });
+        const not = i === simdi ? (i === tepe ? kisa + " · " + (bugun ? "bu saat" : "bugün") + ", en yoğun" : kisa + " · " + (bugun ? "bu saat" : "bugün")) : kisa + " · en yoğun";
+        cip.appendChild(el("span", "", not));
+        cip.style.left = Math.min(88, Math.max(12, ((i + 0.5) / n) * 100)) + "%";
+        cip.style.bottom = "calc(" + Math.min(74, (degerler[i] / enCok) * 100) * 1.5 + "px + 8px)";
+        kutu.appendChild(cip);
+      }
     }
+    // Hap eksen: 24 saatte üç saatte bir, 14 günde iki günde bir
+    const adim = n > 14 ? 3 : 2;
+    degerler.forEach(function (deger, i) {
+      if ((n - 1 - i) % adim !== 0 && bugun === false) return;
+      if (bugun && i % adim !== 0) return;
+      const vurgulu = enCok > 0 && i >= vurguBas && i <= vurguSon;
+      const gelecek = simdi >= 0 && i > simdi;
+      const metin = bugun
+        ? String(i).padStart(2, "0")
+        : new Date(tabanMs - (n - 1 - i) * 86400000).toLocaleDateString("tr-TR", { day: "numeric", timeZone: SAAT_DILIMI });
+      const hap = el("span", vurgulu ? "vurgu" : gelecek ? "gelecek" : "", metin);
+      hap.style.left = ((i + 0.5) / n) * 100 + "%";
+      etiketler.appendChild(hap);
+    });
     const seciliVar = !!kutu.querySelector(".sutun-cubuk.secili");
     $("grafik-secili").hidden = !seciliVar;
     if (!seciliVar) grafikSecimi = null;
@@ -1730,14 +1873,12 @@ function panoyuBaslat() {
       const toplam = toplamAl(degerler);
       ozet = eskiGun ? gunAdi + " ihlal yoktu" : "Bugün henüz ihlal yok";
       if (toplam) {
-        const tepe = degerler.indexOf(enCok);
-        ozet = gunAdi + " " + sayiMetni(toplam) + " · en yoğun saat " + String(tepe).padStart(2, "0") + ":00 (" + enCok + ")";
+        ozet = gunAdi + " " + sayiMetni(toplam) + " ihlal · en yoğun saat " + String(tepe).padStart(2, "0") + ":00 (" + enCok + ")";
       }
     } else {
       const bu = toplamAl(degerler.slice(7));
       const gecen = toplamAl(degerler.slice(0, 7));
-      ozet =
-        "Son 7 gün " + sayiMetni(bu) + ", önceki 7 gün " + sayiMetni(gecen) + " · günde ortalama " + ondalik(bu / 7);
+      ozet = "Son 7 gün " + sayiMetni(bu) + ", önceki 7 gün " + sayiMetni(gecen) + " · günde ortalama " + ondalik(bu / 7);
     }
     $("grafik-ozet").textContent = ozet;
     kutu.setAttribute("aria-label", (bugun ? gunAdi + " saat saat ihlal. " : "Son 14 gün günlük ihlal. ") + ozet);
@@ -1902,7 +2043,7 @@ function panoyuBaslat() {
     if (!Object.keys(kareler).length) {
       return "Fabrika bir sonraki raporunda (en çok " + veri.rapor.aralik_sn + " saniye) göndermeye başlar.";
     }
-    return "Görüntüye dokunun: büyür, kare hızları görünür. Akıcı görüntü için VPN ile fabrika ekranına bağlanın.";
+    return "Görüntüye dokunun: büyür, kare hızları görünür. Akıcı canlı görüntü fabrikadaki ekrandadır.";
   }
 
   function kameraAnahtari(k) {
@@ -3836,8 +3977,9 @@ function panoyuBaslat() {
     // gönderdiği metin, sitede süzülmüş; eski program göndermez, satır çıkmaz
     sebepGoster("guncelle-otomatik", otomatikGuncellemeMetni(acik, y));
     // GitHub indirme anahtarının süresi dolmak üzere (30.11.2026, G75): programın
-    // metni, sarı satır; uyarı yokken alan gelmez, satır çıkmaz
-    sebepGoster("guncelle-anahtar", anahtarUyarisiMetni(acik, y));
+    // metni, sarı satır; uyarı yokken alan gelmez, satır çıkmaz. Teknik bakım işi:
+    // yalnız kurucuya (kurulumu yapan) görünür, fabrikanın kullanıcısına değil.
+    sebepGoster("guncelle-anahtar", oturum && oturum.kurucu ? anahtarUyarisiMetni(acik, y) : "");
     $("islem-notu").hidden = !hal.agir;
     surumListesiniCiz(acik, y, guncelleVar);
     if (!yenidenVar) yenidenOnayiniKapat();
@@ -4851,319 +4993,6 @@ function panoyuBaslat() {
     if (adres) bag.href = adres;
   }
 
-  // ------------------------------------------------------ kurulum denetimi
-
-  /* Sistem ekranındaki "Kurulum denetimi" kartı (yalnız yönetici; sunucuda da
-     ekran.kullanicilar). Sunucu yalnız evet/hayır ve sayı verir, hiçbir ayarın
-     değerini vermez; cümleleri burası kurar. Fabrika raporu satırı panonun
-     kendi bağlantı durumundan gelir, her tazelemede güncellenir. */
-  function kurulumAcik() {
-    return aktifGorunum === "sistem" && yetkili("ekran.kullanicilar");
-  }
-
-  const VERCEL_AYARI = "Coolify > dalsan-pano > Environment Variables";
-  const EPOSTA_AYARI = "RESEND_API_KEY ve EPOSTA_KIMDEN (README, E-posta)";
-
-  /* "Vercel listesinden 2, hesaplardan 3": hesaplar Sistem > Bildirimler'de anahtarı açanlar */
-  function aliciSayisi(liste, hesap) {
-    return "Coolify listesinden " + sayiMetni(liste || 0) + ", hesaplardan " + sayiMetni(hesap || 0);
-  }
-
-  /* Listede yok sayılan girdiler (eski tg:, adres olmayan); yoksa boş */
-  function yokSayilan(ad, tg, gecersiz) {
-    const parcalar = [];
-    if (tg) parcalar.push("eski tg: girdileri");
-    if (gecersiz) parcalar.push(sayiMetni(gecersiz) + " geçersiz adres");
-    return parcalar.length ? ad + "'daki " + parcalar.join(" ve ") + " yok sayılıyor; düzeltip Redeploy edin." : "";
-  }
-
-  /* [ad, tamam mı, ne yapılacağı] satırları */
-  function kurulumSatirlari(k, baglanti) {
-    const satirlar = [];
-    satirlar.push(
-      k.oturum_anahtari
-        ? ["Oturum anahtarı", true, "OTURUM_ANAHTARI yazılı; oturum çerezinin imzasına katılıyor."]
-        : [
-            "Oturum anahtarı",
-            false,
-            (k.oturum_anahtari_kisa ? "OTURUM_ANAHTARI 32 karakterden kısa olduğu için yok sayılıyor. " : "") +
-              VERCEL_AYARI +
-              ": en az 32 karakterlik rastgele bir OTURUM_ANAHTARI yazın, sonra Redeploy. Bütün oturumlar bir kez kapanır.",
-          ]
-    );
-    let bekci;
-    if (k.bekci_gecersiz) {
-      bekci = [false, "BEKCI değeri tanınmıyor. " + VERCEL_AYARI + ": BEKCI=acik yazın, sonra Redeploy."];
-    } else if (!k.bekci) {
-      bekci = [
-        false,
-        VERCEL_AYARI +
-          ": BEKCI=acik ve en az 16 karakterlik BEKCI_ANAHTARI ekleyin, sonra Redeploy. Fabrikadan haber kesilince uyarı gelir (README, Bekçi).",
-      ];
-    } else if (!k.bekci_anahtari) {
-      bekci = [
-        false,
-        "Bekçi açık ama /api/bekci'yi çağıracak anahtar yok. " +
-          VERCEL_AYARI +
-          ": en az 16 karakterlik BEKCI_ANAHTARI (ya da CRON_SECRET) ekleyin, sonra Redeploy.",
-      ];
-    } else {
-      bekci = [true, "Açık. İzleme servisi (cron-job.org) /api/bekci'yi 5 dakikada bir çağırmalı."];
-    }
-    satirlar.push(["Bekçi (haber yok uyarısı)", ...bekci]);
-    // E-posta yalnız bekçi açılınca (ya da yanlış yazılınca) anlamlı: kapalıyken
-    // satır çıkmaz, yukarıdaki satır zaten ne yapılacağını söyler
-    if (k.bekci || k.bekci_gecersiz) {
-      let eposta;
-      const yok = yokSayilan("BEKCI_ALICILAR", k.alici_tg, k.alici_gecersiz);
-      if (!k.eposta) {
-        eposta = [false, "Uyarı e-postası için " + VERCEL_AYARI + ": " + EPOSTA_AYARI + " ekleyin, sonra Redeploy."];
-      } else if (!k.alici && !k.alici_hesap) {
-        eposta = [
-          false,
-          VERCEL_AYARI +
-            ": BEKCI_ALICILAR'a virgülle ayrılmış e-posta adreslerini yazın, sonra Redeploy; ya da kişiler Sistem > Bildirimler'de Sistem uyarıları'nı açsın." +
-            (yok ? " " + yok : ""),
-        ];
-      } else if (yok) {
-        eposta = [false, aliciSayisi(k.alici, k.alici_hesap) + " alıcıya gider. " + yok];
-      } else {
-        eposta = [true, aliciSayisi(k.alici, k.alici_hesap) + " alıcıya gider."];
-      }
-      satirlar.push(["Bekçi e-postası", ...eposta]);
-    }
-    // Haftalık özet isteğe bağlıdır: kapalıyken satır yeşil kalır, nasıl açılacağını söyler
-    let ozet;
-    if (k.haftalik_ozet_gecersiz) {
-      ozet = [false, "HAFTALIK_OZET değeri tanınmıyor. " + VERCEL_AYARI + ": HAFTALIK_OZET=acik yazın, sonra Redeploy."];
-    } else if (!k.haftalik_ozet) {
-      ozet = [
-        true,
-        "Kapalı (isteğe bağlı). Her pazartesi geçen haftanın özeti için " + VERCEL_AYARI + ": HAFTALIK_OZET=acik yazın, sonra Redeploy.",
-      ];
-    } else if (!k.eposta) {
-      ozet = [false, "Açık ama e-posta ayarı yok. " + VERCEL_AYARI + ": " + EPOSTA_AYARI + " ekleyin, sonra Redeploy."];
-    } else if (!k.haftalik_alici && !k.haftalik_alici_hesap) {
-      const yok = yokSayilan("HAFTALIK_OZET_ALICILAR", k.haftalik_alici_tg, k.haftalik_alici_gecersiz);
-      ozet = [
-        false,
-        "Açık ama alıcı yok. " +
-          VERCEL_AYARI +
-          ": HAFTALIK_OZET_ALICILAR'a (ya da BEKCI_ALICILAR'a) e-posta adreslerini yazın; ya da kişiler Sistem > Bildirimler'de Haftalık özet'i açsın." +
-          (yok ? " " + yok : ""),
-      ];
-    } else if (!k.bekci_anahtari) {
-      ozet = [false, "Özet bekçinin günlük çağrısıyla gider. " + VERCEL_AYARI + ": en az 16 karakterlik CRON_SECRET ekleyin, sonra Redeploy."];
-    } else {
-      const yok = yokSayilan("HAFTALIK_OZET_ALICILAR", k.haftalik_alici_tg, k.haftalik_alici_gecersiz);
-      ozet = [
-        !yok,
-        "Her pazartesi 08:00'den sonra " +
-          aliciSayisi(k.haftalik_alici, k.haftalik_alici_hesap) +
-          " alıcıya gider. " +
-          (k.haftalik_son ? "Son gönderim: " + tarihSaatMetni(k.haftalik_son) + "." : "Henüz gönderilmedi.") +
-          (yok ? " " + yok : ""),
-      ];
-    }
-    satirlar.push(["Haftalık özet e-postası", ...ozet]);
-    // Hangi yoldan gittiği (Resend / SMTP / yok); değerler gösterilmez
-    let yol;
-    if (k.eposta_saglayici === "resend") {
-      yol = k.eposta_kimden
-        ? [true, "Resend. Aşağıdaki düğmeyle kendinize bir deneme e-postası gönderebilirsiniz."]
-        : [
-            false,
-            "Resend, ama gönderen adres yok. " +
-              VERCEL_AYARI +
-              ": EPOSTA_KIMDEN'e Resend'de doğruladığınız alan adından bir adres yazın (ör. NextGen Detector <alarm@firma.com>), sonra Redeploy.",
-          ];
-    } else if (k.eposta_saglayici === "smtp") {
-      yol = [true, "SMTP (SMTP_SUNUCU). Resend'e geçmek için " + VERCEL_AYARI + ": " + EPOSTA_AYARI + " ekleyin."];
-    } else {
-      const gerekli = k.bekci || k.bekci_gecersiz || k.haftalik_ozet;
-      yol = [
-        !gerekli,
-        (gerekli ? "Yok: bekçi ve haftalık özet e-posta gönderemez. " : "Yok (isteğe bağlı). ") +
-          VERCEL_AYARI +
-          ": " +
-          EPOSTA_AYARI +
-          " ekleyin, sonra Redeploy.",
-      ];
-    }
-    satirlar.push(["E-posta gönderimi", ...yol]);
-    let ana;
-    if (k.ana_tesis_gecersiz) {
-      ana = [false, "ANA_TESIS bir tesis kimliği olmadığı için yok sayılıyor. Programdaki UZAK_PANO_TESIS_ID'yi yazın, sonra Redeploy."];
-    } else if (k.ana_tesis) {
-      ana = [true, "Yazılı; komutlar yalnız o tesise gider."];
-    } else if (k.tesis > 1) {
-      ana = [
-        false,
-        sayiMetni(k.tesis) +
-          " tesis rapor gönderiyor. " +
-          VERCEL_AYARI +
-          ": komut alacak tesisin kimliğini ANA_TESIS'e yazın, sonra Redeploy.",
-      ];
-    } else {
-      ana = [true, "Tek fabrika için gerekmez. İkinci fabrika gelince komut alacak tesisin kimliğini ANA_TESIS'e yazın."];
-    }
-    satirlar.push(["Ana tesis", ...ana]);
-    let kapali = sayiMetni(k.iki_adim_kapali) + " yönetici hesabında kapalı.";
-    if (!k.kurucu_iki_adim) {
-      kapali = k.iki_adim_kapali > 1 ? "Kurucu dahil " + kapali : "Kurucu hesabında kapalı.";
-    }
-    satirlar.push(
-      k.iki_adim_kapali
-        ? [
-            "Yöneticilerde iki adım",
-            false,
-            kapali + " Her yönetici kendi hesabında açar: Sistem > İki adımlı doğrulama > Aç.",
-          ]
-        : ["Yöneticilerde iki adım", true, "Bütün yönetici hesaplarında (" + sayiMetni(k.yonetici) + ") açık."]
-    );
-    const rapor = {
-      canli: [true, "Canlı; rapor düzenli geliyor."],
-      yok: [false, "Rapor kesildi. Fabrika bilgisayarının ve internetin açık olduğuna bakın."],
-      kapandi: [false, "Fabrika programı kapatıldı; bilgisayarda programı yeniden başlatın."],
-      hic: [
-        false,
-        "Henüz rapor gelmedi. Programda Ayarlar > Uzak izleme panosu: site adresini ve RAPOR_ANAHTARI'nın aynısını yazıp sistemi yeniden başlatın.",
-      ],
-    }[baglanti];
-    if (rapor) satirlar.push(["Fabrika raporu", ...rapor]);
-    return satirlar;
-  }
-
-  function kurulumuCiz() {
-    const kart = $("denetim-karti");
-    kart.hidden = !yetkili("ekran.kullanicilar");
-    if (kart.hidden) {
-      // Yetki düştü: eski veri ve hata kalmasın; yetki dönünce kart yeniden okunur
-      kurulumVerisi = null;
-      $("denetim-hatasi").textContent = "";
-    }
-    // Deneme e-postası yalnız bir e-posta yolu varken (sunucu da yalnız yöneticiye gönderir)
-    $("deneme-eposta").hidden = kart.hidden || !kurulumVerisi || !kurulumVerisi.eposta;
-    if (kart.hidden || !kurulumVerisi) return;
-    const satirlar = kurulumSatirlari(kurulumVerisi, sonVeri ? baglantiDurumu(sonVeri) : "");
-    // Yalnız bir şey değişince yeniden kurulur (her tazelemede çağrılır)
-    const liste = $("denetim-listesi");
-    const imza = JSON.stringify(satirlar);
-    if (liste.dataset.imza === imza) return;
-    liste.dataset.imza = imza;
-    temizle(liste);
-    for (const [ad, tamam, metin] of satirlar) {
-      const satir = el("li", tamam ? "tamam" : "");
-      satir.appendChild(simge(tamam ? "i-tamam" : "i-uyari"));
-      const govde = el("div");
-      const baslik = el("span", "denetim-adi");
-      baslik.append(el("span", "", ad), rozet(tamam ? "Tamam" : "Bakılmalı", tamam ? "basari" : "uyari"));
-      govde.append(baslik, el("p", "", metin));
-      satir.appendChild(govde);
-      liste.appendChild(satir);
-    }
-    const eksik = satirlar.filter((s) => !s[1]).length;
-    yaz($("denetim-ozet"), (eksik ? sayiMetni(eksik) + " madde bakılmalı" : "Hepsi tamam") + "; değerler gösterilmez");
-  }
-
-  async function kurulumuYukle() {
-    if (kurulumIstekSuruyor) return;
-    kurulumIstekSuruyor = true;
-    const dugme = $("denetim-yenile");
-    dugme.disabled = true;
-    if (!kurulumVerisi) iskeletSatirlari($("denetim-listesi"), 3);
-    try {
-      const yanit = await fetch("/api/hesap?islem=kurulum", { credentials: "same-origin", cache: "no-store" });
-      const veri = await yanit.json().catch(() => ({}));
-      if (yanit.status === 401) {
-        oturumuKapat();
-        return;
-      }
-      if (yanit.status === 403) {
-        // İstek eski rolle gitti (rol bu arada düştü): kart sonraki tazelemede gizlenir,
-        // yetki dönünce yeniden okunur; yöneticiye yanlış bir hata kalmasın
-        kurulumVerisi = null;
-        $("denetim-hatasi").textContent = "";
-        return;
-      }
-      if (!yanit.ok || !veri.kurulum) {
-        $("denetim-hatasi").textContent = veri.mesaj || "Yüklenemedi (HTTP " + yanit.status + ").";
-        return;
-      }
-      kurulumVerisi = veri.kurulum;
-      $("denetim-hatasi").textContent = "";
-      $("denetim-listesi").dataset.imza = "";
-      kurulumuCiz();
-    } catch (hata) {
-      $("denetim-hatasi").textContent = "Siteye ulaşılamıyor.";
-    } finally {
-      // Yüklenemediyse iskelet kalmasın
-      if (!kurulumVerisi) temizle($("denetim-listesi"));
-      kurulumIstekSuruyor = false;
-      dugme.disabled = false;
-    }
-  }
-
-  $("denetim-yenile").addEventListener("click", kurulumuYukle);
-
-  // ---------------------------------------------------- deneme e-postası
-
-  /* Kurulum denetimi kartından tasarımlı bir deneme e-postası: yazılan adrese
-     gider, işlem kaydına girer; sunucu hesap başına saatte 5 ile sınırlar. */
-  function denemeEpostaFormunuKapat() {
-    $("deneme-eposta-formu").hidden = true;
-    $("deneme-eposta-adres").value = "";
-    $("deneme-eposta-adres").removeAttribute("aria-invalid");
-    $("deneme-eposta-hatasi").textContent = "";
-    $("deneme-eposta-ac").hidden = false;
-  }
-
-  $("deneme-eposta-ac").addEventListener("click", function () {
-    $("deneme-eposta-sonuc").hidden = true;
-    $("deneme-eposta-hatasi").textContent = "";
-    $("deneme-eposta-formu").hidden = false;
-    this.hidden = true;
-    $("deneme-eposta-adres").focus();
-  });
-
-  $("deneme-eposta-vazgec").addEventListener("click", function () {
-    denemeEpostaFormunuKapat();
-    $("deneme-eposta-ac").focus();
-  });
-
-  $("deneme-eposta-formu").addEventListener("submit", async function (olay) {
-    olay.preventDefault();
-    $("deneme-eposta-hatasi").textContent = "";
-    const alici = $("deneme-eposta-adres").value.trim();
-    const gecerli = alici.length <= 200 && EPOSTA_DESENI.test(alici);
-    $("deneme-eposta-adres").toggleAttribute("aria-invalid", !gecerli);
-    if (!gecerli) {
-      $("deneme-eposta-hatasi").textContent = "Geçerli bir e-posta adresi yazın (ör. ad@firma.com).";
-      $("deneme-eposta-adres").focus();
-      return;
-    }
-    const dugme = $("deneme-eposta-dugmesi");
-    dugme.disabled = true;
-    try {
-      const veri = await hesapIslem({ eylem: "deneme_epostasi", alici: alici });
-      const metin =
-        "Deneme e-postası " +
-        (veri.saglayici === "smtp" ? "SMTP" : "Resend") +
-        " ile " +
-        alici +
-        " adresine gönderildi. Gelmezse istenmeyen e-posta klasörüne bakın.";
-      denemeEpostaFormunuKapat();
-      $("deneme-eposta-sonuc").textContent = metin;
-      $("deneme-eposta-sonuc").hidden = false;
-      duyur(metin);
-      $("deneme-eposta-ac").focus();
-    } catch (hata) {
-      $("deneme-eposta-hatasi").textContent = hata.message;
-    } finally {
-      dugme.disabled = false;
-    }
-  });
-
   // ------------------------------------------------------------ hepsi
 
   function panoyuCiz(veri) {
@@ -5176,10 +5005,11 @@ function panoyuBaslat() {
     for (const kutu of document.querySelectorAll(".veri")) kutu.hidden = !rapor;
     // Haber yokken / program kapalıyken sayılar ve grafik son raporun: solgun çizilir
     const bayat = veri.baglanti === "yok" || veri.baglanti === "kapandi";
-    for (const kutu of document.querySelectorAll(".kpi, #grafik-karti")) kutu.classList.toggle("bayat", bayat);
+    for (const kutu of document.querySelectorAll(".kahraman, #grafik-karti")) kutu.classList.toggle("bayat", bayat);
     bilgisayariCiz(rapor);
     if (rapor) {
       sayilariCiz(rapor);
+      kahramanCiz(veri);
       grafigiCiz(rapor);
       genelKameralariCiz(rapor);
       encokCiz(rapor);
@@ -5192,7 +5022,6 @@ function panoyuBaslat() {
     }
     kareleriCiz(veri);
     sistemiCiz(veri);
-    kurulumuCiz();
     mudahaleyiCiz(veri);
     if (yetkili("ekran.yonetim")) yonetimiCiz(veri);
     if (veri.filo) tesisleriCiz(veri.filo);
@@ -5264,7 +5093,7 @@ function panoyuBaslat() {
         return;
       }
       if (yanit.status === 503 && veri.hata === "kurulum_eksik") {
-        kurulumGoster(veri.eksikler || []);
+        kurulumGoster();
         return;
       }
       if (!yanit.ok) {
@@ -5299,7 +5128,6 @@ function panoyuBaslat() {
       if (aktifGorunum === "kullanicilar" && gorunumYetkili("kullanicilar") && !hesapVerisi) {
         hesaplariYukle();
       }
-      if (kurulumAcik() && !kurulumVerisi) kurulumuYukle();
     } catch (hata) {
       // Ağ hatası ya da çizimdeki bir hata: ikincisi geliştirici konsolunda görünsün
       if (!(hata instanceof TypeError && /fetch/i.test(hata.message)) && hata.name !== "AbortError") {
@@ -5554,7 +5382,6 @@ function panoyuBaslat() {
   $("yenile").addEventListener("click", function () {
     yukle();
     if (aktifGorunum === "kullanicilar" && gorunumYetkili("kullanicilar")) hesaplariYukle();
-    if (kurulumAcik()) kurulumuYukle();
   });
 
   // Görünmeyen sekme sunucuyu yormaz; sekmeye dönünce hemen tazelenir.

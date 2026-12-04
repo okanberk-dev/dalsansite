@@ -1050,7 +1050,12 @@ def test_kart_yonetim_ekraninda_yetkiyle_cizilir():
 
 
 def test_anahtar_uyarisi_guncelle_kartinda():
-    assert 'sebepGoster("guncelle-anahtar", anahtarUyarisiMetni(acik, y));' in _islev("yonetimiCiz")
+    # GitHub anahtarı teknik bakım işi: yalnız kurucu görür, fabrikanın kullanıcısı görmez
+    beklenen = (
+        'sebepGoster("guncelle-anahtar", '
+        'oturum && oturum.kurucu ? anahtarUyarisiMetni(acik, y) : "");'
+    )
+    assert beklenen in _islev("yonetimiCiz")
 
 
 @pytest.mark.skipif(NODE_YOK, reason="node yok")

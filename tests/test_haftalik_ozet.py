@@ -380,10 +380,10 @@ def test_bekci_cagrisiyla_gider_bekci_kapaliyken_de_kurulum_karti_gosterir(
     assert kod == 200 and json.loads(govde) == {"atlandi": True}
 
 
-def test_kurulum_karti_satiri_pano_ve_demoda():
+def test_kurulum_karti_panoda_yok_teknik_ayar_gosterilmez():
+    """Kurulum denetimi kartı (sunucu ayarlarının adları) son kullanıcıya gösterilmez:
+    pano yalnız sade durumları gösterir (04.12.2026)."""
     kok = Path(__file__).resolve().parents[1]
     pano = (kok / "public" / "pano.js").read_text(encoding="utf-8")
-    demo = (kok / "public" / "demo.js").read_text(encoding="utf-8")
-    assert '"Haftalık özet e-postası"' in pano
-    for alan in ("haftalik_ozet", "haftalik_ozet_gecersiz", "haftalik_alici", "haftalik_son"):
-        assert f"k.{alan}" in pano and f"{alan}:" in demo
+    html = (kok / "public" / "pano.html").read_text(encoding="utf-8")
+    assert "denetim-karti" not in html and "kurulumuYukle" not in pano
