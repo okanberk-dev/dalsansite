@@ -1,0 +1,1 @@
+var e=document.querySelectorAll(`[data-case-media]:not(.is-revealed)`);if(e.length){if(!(`IntersectionObserver`in window))e.forEach(e=>e.classList.add(`is-revealed`));else{let t=new IntersectionObserver(e=>{for(let n of e)n.isIntersecting&&(n.target.classList.add(`is-revealed`),t.unobserve(n.target))},{rootMargin:`-15% 0px`});e.forEach(e=>t.observe(e))}}

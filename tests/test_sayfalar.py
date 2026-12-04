@@ -24,6 +24,20 @@ def test_satir_ici_stil_ve_betik_yok(sayfa):
     assert not re.search(r"\son[a-z]+\s*=", metin), "satır içi olay işleyicisi var"
 
 
+TASINAN_STILLER = sorted((PUBLIC / "_astro").glob("yerel.*.css"))
+
+
+@pytest.mark.parametrize("css", TASINAN_STILLER, ids=lambda p: p.name)
+def test_tasinan_stillerde_html_kodlamasi_kalmaz(css):
+    """yayinla.mjs style="..." özniteliklerini bu dosyaya taşır. Öznitelikteki
+    HTML kodlaması (&quot;, &#34; ...) çözülmeden kalırsa bildirim geçersiz CSS
+    olur ve tarayıcı onu sessizce atar (Astro 5'te &#34; yüzünden gece
+    geçişlerinin noktalı maskesi hiç görünmüyordu)."""
+    metin = css.read_text(encoding="utf-8")
+    kalan = re.findall(r"&(?:#\d+|#x[0-9a-f]+|[a-z]+);", metin, re.IGNORECASE)
+    assert not kalan, f"çözülmemiş HTML kodlaması: {sorted(set(kalan))}"
+
+
 @pytest.mark.parametrize("sayfa", SAYFALAR, ids=lambda p: p.name)
 def test_kullanilan_her_simge_sayfada_tanimli(sayfa):
     metin = sayfa.read_text(encoding="utf-8")

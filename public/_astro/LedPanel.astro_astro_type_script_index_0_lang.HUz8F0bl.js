@@ -1,0 +1,1 @@
+document.addEventListener(`click`,e=>{let t=e.target?.closest?.(`[data-led-panel]`)?.querySelector(`.led-paper`);t&&(t.removeAttribute(`data-feed`),t.offsetWidth,t.setAttribute(`data-feed`,``))});

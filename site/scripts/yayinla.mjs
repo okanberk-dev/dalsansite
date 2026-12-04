@@ -20,10 +20,13 @@ const target = resolve(site, '..', 'public');
 const PAGES = ['index.html', '404.html'];
 
 const hash = (text, n = 8) => createHash('sha256').update(text).digest('hex').slice(0, n);
+// Öznitelik değerindeki HTML kodlaması çözülür. Sayısal biçimler de (&#34;, &#x22;): Astro 5 tırnağı &#34; yazıyordu,
+// çözülmeyince taşınan bildirim geçersiz CSS olup tarayıcıda sessizce düşüyordu. &amp; en son: çift çözme olmasın.
 const decode = (value) =>
   value
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&');
@@ -32,6 +35,7 @@ const rules = new Map();
 const classFor = (style) => {
   const css = decode(style).trim().replace(/;\s*$/, '');
   if (/<\/?style|[{}]/i.test(css)) throw new Error(`style özniteliği beklenmeyen karakter taşıyor: ${css.slice(0, 80)}`);
+  if (/&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i.test(css)) throw new Error(`style özniteliğinde çözülmemiş HTML kodlaması: ${css.slice(0, 80)}`);
   const name = `y${hash(css, 7)}`;
   rules.set(name, css);
   return name;
