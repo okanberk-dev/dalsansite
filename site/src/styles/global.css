@@ -251,7 +251,7 @@
 }
 @media (max-width: 479px) {
   :root {
-    --font-size-h1: 24px; --font-size-h2: 24px; --font-size-h3: 18px; --font-size-h4: 18px;
+    --font-size-h1: 32px; --font-size-h2: 28px; --font-size-h3: 20px; --font-size-h4: 18px;
     --font-size-h5: 16px; --font-size-h6: 16px;
     --space-16: 12px; --space-24: 16px; --space-40: 24px; --space-48: 32px; --space-64: 40px; --space-128: 48px;
     --section-vertical: 88px; --section-horizontal: 12px;

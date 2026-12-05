@@ -210,6 +210,8 @@ const plain = NAV.flatMap((item) => ('children' in item ? [] : [{ label: item.la
 
   .item { display: inline-flex; padding: 8px var(--space-16); color: var(--text-body); white-space: nowrap; text-align: left; }
   .item:hover, .item.is-active, .item[aria-expanded="true"] { color: var(--text-title); }
+  /* Odak halkası içeride: .links-inner overflow: clip dışarıdaki halkayı kesiyordu */
+  .item:focus-visible { outline-offset: -2px; border-radius: var(--radius-pill); }
 
   /* Üzerine gelinen başlığın altındaki turuncu çizgi (dock.ts --line-x / --line-width yazar). */
   .line {

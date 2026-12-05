@@ -40,4 +40,17 @@ const T = {
     padding-top: calc(var(--space-64) + 32px); padding-bottom: calc(var(--space-64) + 96px);
   }
   .nf-mark { display: block; width: 56px; height: 56px; margin-bottom: calc(-1 * var(--space-24)); opacity: 0.9; }
+  /* Kısa ekranda (1280x720) düğme dock'un altında kalıyordu: aralıklar 64 yerine 40 */
+  @media (min-width: 992px) and (max-height: 820px) {
+    .nf .container { row-gap: var(--space-40); }
+  }
+  /* Daha kısa pencerede (~650 px) üstteki işaret de kalkar; logo başlıkta zaten var */
+  @media (min-width: 992px) and (max-height: 700px) {
+    .nf-mark { display: none; }
+  }
+  /* En kısa pencerede (1024x600) üst boşluk ve aralıklar da daralır */
+  @media (min-width: 992px) and (max-height: 620px) {
+    .nf { padding-top: var(--space-64); }
+    .nf .container { row-gap: var(--space-24); }
+  }
 </style>

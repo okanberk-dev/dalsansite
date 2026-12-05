@@ -72,6 +72,8 @@ function panoyuBaslat() {
   const DAR_EKRAN = "(max-width: 1023.98px)";
   // Kabuğun rayı ve üst çubuğu bu genişlikten başlar (pano.css 10. bölüm)
   const UST_ARAC_EKRANI = "(min-width: 768px)";
+  // Hareket azaltılmışsa programla verilen kaydırma da yumuşak değil, anlık olur
+  const AZ_HAREKET = "(prefers-reduced-motion: reduce)";
 
   const GORUNUMLER = {
     genel: ["Genel bakış", "Fabrikanın bugünkü güvenlik durumu"],
@@ -1760,12 +1762,12 @@ function panoyuBaslat() {
   $("kpi-dun").addEventListener("click", function () {
     if (!sonVeri || !sonVeri.rapor || !sonVeri.rapor.gunluk) return;
     grafikDonemiSec("gun14");
-    $("grafik").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("grafik").scrollIntoView({ behavior: window.matchMedia(AZ_HAREKET).matches ? "auto" : "smooth", block: "nearest" });
   });
   $("kpi-hafta").addEventListener("click", function () {
     if (!sonVeri || !sonVeri.rapor || !sonVeri.rapor.gunluk) return;
     grafikDonemiSec("gun14");
-    $("grafik").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("grafik").scrollIntoView({ behavior: window.matchMedia(AZ_HAREKET).matches ? "auto" : "smooth", block: "nearest" });
   });
   $("kpi-bekleyen").addEventListener("click", function () {
     if (arsivAcik) arsivModu(false);
@@ -5720,13 +5722,27 @@ function panoyuBaslat() {
       );
     } finally {
       istekSuruyor = false;
-      // Dönüş en az bir tur sürsün: hızlı cevapta da yenilendiği görülsün
-      setTimeout(function () {
-        if (!istekSuruyor) {
-          yenile.classList.remove("donuyor");
-          $("ray-yenile").classList.remove("donuyor");
+      // Dönüş en az bir tur sürsün (hızlı cevapta da yenilendiği görülsün) ve tur
+      // sonunda dursun: yarıda kaldırınca simge 0 dereceye sıçrıyordu. Tur sonu
+      // animationiteration ile yakalanır; olay gelmezse (düğme o an gizlendi)
+      // yedek zamanlayıcı kaldırır. Gizli düğmede ya da azaltılmış harekette
+      // animasyon yoktur, sınıf hemen kalkar.
+      for (const d of [yenile, $("ray-yenile")]) {
+        const simge = d.querySelector(".simge");
+        const a = simge.getAnimations().find((x) => x.animationName === "donus");
+        let yedek = 0;
+        const bitir = function () {
+          simge.removeEventListener("animationiteration", bitir);
+          clearTimeout(yedek);
+          if (!istekSuruyor) d.classList.remove("donuyor");
+        };
+        if (!a) {
+          bitir();
+          continue;
         }
-      }, 700);
+        simge.addEventListener("animationiteration", bitir);
+        yedek = setTimeout(bitir, 700 - ((a.currentTime || 0) % 700) + 150);
+      }
     }
   }
 

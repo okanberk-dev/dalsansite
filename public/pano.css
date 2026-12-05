@@ -358,16 +358,16 @@
   /* Odak: panonun odak rengi, Behance'in 1.5 px kenarı + yumuşak hale */
   --kit-odak-hale: 0 0 0 3px color-mix(in oklab, var(--odak) 26%, transparent);
 
-  /* Uyarı simge maskeleri (Iconsax Bold, tek renk) */
-  --kit-maske-bilgi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm-.75 6c0-.41.34-.75.75-.75s.75.34.75.75v5c0 .41-.34.75-.75.75s-.75-.34-.75-.75V8Zm1.67 8.38c-.05.13-.12.23-.21.33-.1.09-.21.16-.33.21-.12.05-.25.08-.38.08s-.26-.03-.38-.08-.23-.12-.33-.21c-.09-.1-.16-.2-.21-.33A.995.995 0 0 1 11 16c0-.13.03-.26.08-.38s.12-.23.21-.33c.1-.09.21-.16.33-.21a1 1 0 0 1 .76 0c.12.05.23.12.33.21.09.1.16.21.21.33.05.12.08.25.08.38s-.03.26-.08.38Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-basari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm4.78 7.7-5.67 5.67a.75.75 0 0 1-1.06 0l-2.83-2.83a.754.754 0 0 1 0-1.06c.29-.29.77-.29 1.06 0l2.3 2.3 5.14-5.14c.29-.29.77-.29 1.06 0 .29.29.29.76 0 1.06Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-uyari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m19.51 5.85-5.94-3.43c-.97-.56-2.17-.56-3.15 0L4.49 5.85a3.15 3.15 0 0 0-1.57 2.73v6.84c0 1.12.6 2.16 1.57 2.73l5.94 3.43c.97.56 2.17.56 3.15 0l5.94-3.43a3.15 3.15 0 0 0 1.57-2.73V8.58a3.192 3.192 0 0 0-1.58-2.73Zm-8.26 1.9c0-.41.34-.75.75-.75s.75.34.75.75V13c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7.75Zm1.67 8.88c-.05.12-.12.23-.21.33a.99.99 0 0 1-1.09.21c-.13-.05-.23-.12-.33-.21-.09-.1-.16-.21-.22-.33a.986.986 0 0 1-.07-.38c0-.26.1-.52.29-.71.1-.09.2-.16.33-.21.37-.16.81-.07 1.09.21.09.1.16.2.21.33.05.12.08.25.08.38s-.03.26-.08.38Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-tehlike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M21.76 15.92 15.36 4.4C14.5 2.85 13.31 2 12 2s-2.5.85-3.36 2.4l-6.4 11.52c-.81 1.47-.9 2.88-.25 3.99.65 1.11 1.93 1.72 3.61 1.72h12.8c1.68 0 2.96-.61 3.61-1.72.65-1.11.56-2.53-.25-3.99ZM11.25 9c0-.41.34-.75.75-.75s.75.34.75.75v5c0 .41-.34.75-.75.75s-.75-.34-.75-.75V9Zm1.46 8.71-.15.12c-.06.04-.12.07-.18.09-.06.03-.12.05-.19.06-.06.01-.13.02-.19.02s-.13-.01-.2-.02a.636.636 0 0 1-.18-.06.757.757 0 0 1-.18-.09l-.15-.12c-.18-.19-.29-.45-.29-.71 0-.26.11-.52.29-.71l.15-.12c.06-.04.12-.07.18-.09.06-.03.12-.05.18-.06.13-.03.27-.03.39 0 .07.01.13.03.19.06.06.02.12.05.18.09l.15.12c.18.19.29.45.29.71 0 .26-.11.52-.29.71Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-hata: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm3.36 12.3c.29.29.29.77 0 1.06-.15.15-.34.22-.53.22s-.38-.07-.53-.22l-2.3-2.3-2.3 2.3c-.15.15-.34.22-.53.22s-.38-.07-.53-.22a.754.754 0 0 1 0-1.06l2.3-2.3-2.3-2.3a.754.754 0 0 1 0-1.06c.29-.29.77-.29 1.06 0l2.3 2.3 2.3-2.3c.29-.29.77-.29 1.06 0 .29.29.29.77 0 1.06l-2.3 2.3 2.3 2.3Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-vurgu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm-.75 6c0-.41.34-.75.75-.75s.75.34.75.75v5c0 .41-.34.75-.75.75s-.75-.34-.75-.75V8Zm1.67 8.38c-.05.13-.12.23-.21.33-.1.09-.21.16-.33.21-.12.05-.25.08-.38.08s-.26-.03-.38-.08-.23-.12-.33-.21c-.09-.1-.16-.2-.21-.33A.995.995 0 0 1 11 16c0-.13.03-.26.08-.38s.12-.23.21-.33c.1-.09.21-.16.33-.21a1 1 0 0 1 .76 0c.12.05.23.12.33.21.09.1.16.21.21.33.05.12.08.25.08.38s-.03.26-.08.38Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-saat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm4.35 13.57a.746.746 0 0 1-1.03.26l-3.1-1.85c-.77-.46-1.34-1.47-1.34-2.36v-4.1c0-.41.34-.75.75-.75s.75.34.75.75v4.1c0 .36.3.89.61 1.07l3.1 1.85c.36.21.48.67.26 1.03Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-kilit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12.001 17.35a1.63 1.63 0 1 0 0-3.26 1.63 1.63 0 0 0 0 3.26Z' fill='%23000'%3E%3C/path%3E%3Cpath d='M18.28 9.53V8.28C18.28 5.58 17.63 2 12 2S5.72 5.58 5.72 8.28v1.25C2.92 9.88 2 11.3 2 14.79v1.86C2 20.75 3.25 22 7.35 22h9.3c4.1 0 5.35-1.25 5.35-5.35v-1.86c0-3.49-.92-4.91-3.72-5.26ZM12 18.74c-1.67 0-3.02-1.36-3.02-3.02 0-1.67 1.36-3.02 3.02-3.02a3.03 3.03 0 0 1 3.02 3.02c0 1.67-1.35 3.02-3.02 3.02Zm-4.65-9.3h-.23V8.28c0-2.93.83-4.88 4.88-4.88s4.88 1.95 4.88 4.88v1.17H7.35v-.01Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
-  --kit-maske-yz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m17.29 4.14-.07 3.79c-.01.52.32 1.21.74 1.52l2.48 1.88c1.59 1.2 1.33 2.67-.57 3.27l-3.23 1.01c-.54.17-1.11.76-1.25 1.31l-.77 2.94c-.61 2.32-2.13 2.55-3.39.51l-1.76-2.85c-.32-.52-1.08-.91-1.68-.88l-3.34.17c-2.39.12-3.07-1.26-1.51-3.08l1.98-2.3c.37-.43.54-1.23.37-1.77L4.27 6.42c-.59-1.9.47-2.95 2.36-2.33l2.95.97c.5.16 1.25.05 1.67-.26l3.08-2.22c1.67-1.19 3-.49 2.96 1.56Z' fill='%23000'%3E%3C/path%3E%3Cpath d='m21.44 20.47-3.03-3.03a.754.754 0 0 0-1.06 0c-.29.29-.29.77 0 1.06l3.03 3.03c.15.15.34.22.53.22s.38-.07.53-.22c.29-.29.29-.77 0-1.06Z' fill='%23000'%3E%3C/path%3E%3C/svg%3E");
+  /* Uyarı simge maskeleri, tek renk (Tabler 3.55.0 filled, sprite ile aynı kütüphane) */
+  --kit-maske-bilgi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 9h-1l-.117 .007a1 1 0 0 0 0 1.986l.117 .007v3l.007 .117a1 1 0 0 0 .876 .876l.117 .007h1l.117 -.007a1 1 0 0 0 .876 -.876l.007 -.117l-.007 -.117a1 1 0 0 0 -.764 -.857l-.112 -.02l-.117 -.006v-3l-.007 -.117a1 1 0 0 0 -.876 -.876l-.117 -.007zm.01 -3l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007z' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-basari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 5.953a1 1 0 0 0 -1.32 -.083l-.094 .083l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.403 1.403l.083 .094l2 2l.094 .083a1 1 0 0 0 1.226 0l.094 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-uyari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M14.899 2c.796 0 1.558 .316 2.121 .879l4.101 4.1c.563 .563 .879 1.325 .879 2.122v5.798c0 .796 -.316 1.558 -.879 2.121l-4.101 4.101c-.563 .563 -1.325 .879 -2.121 .879h-5.798c-.796 0 -1.558 -.316 -2.122 -.879l-4.1 -4.101c-.563 -.563 -.879 -1.325 -.879 -2.121v-5.798c0 -.796 .316 -1.558 .879 -2.122l4.1 -4.1c.563 -.563 1.325 -.879 2.122 -.879h5.798zm-2.899 13c-.552 0 -1 .448 -1 1c0 .552 .448 1 1 1h.01c.552 0 1 -.448 1 -1c0 -.552 -.448 -1 -1 -1h-.01zm0 -8c-.552 0 -1 .448 -1 1v4c0 .552 .448 1 1 1c.552 0 1 -.448 1 -1v-4c0 -.552 -.448 -1 -1 -1z' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-tehlike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 1.67c.955 0 1.845 .467 2.39 1.247l.105 .16l8.114 13.548a2.914 2.914 0 0 1 -2.307 4.363l-.195 .008h-16.225a2.914 2.914 0 0 1 -2.582 -4.2l.099 -.185l8.11 -13.538a2.914 2.914 0 0 1 2.491 -1.403zm.01 13.33l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007zm-.01 -7a1 1 0 0 0 -.993 .883l-.007 .117v4l.007 .117a1 1 0 0 0 1.986 0l.007 -.117v-4l-.007 -.117a1 1 0 0 0 -.993 -.883z' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-hata: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-vurgu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 9h-1l-.117 .007a1 1 0 0 0 0 1.986l.117 .007v3l.007 .117a1 1 0 0 0 .876 .876l.117 .007h1l.117 -.007a1 1 0 0 0 .876 -.876l.007 -.117l-.007 -.117a1 1 0 0 0 -.764 -.857l-.112 -.02l-.117 -.006v-3l-.007 -.117a1 1 0 0 0 -.876 -.876l-.117 -.007zm.01 -3l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007z' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-saat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-5 2.66a1 1 0 0 0 -.993 .883l-.007 .117v5l.009 .131a1 1 0 0 0 .197 .477l.087 .1l3 3l.094 .082a1 1 0 0 0 1.226 0l.094 -.083l.083 -.094a1 1 0 0 0 0 -1.226l-.083 -.094l-2.707 -2.708v-4.585l-.007 -.117a1 1 0 0 0 -.993 -.883z' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-kilit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2a5 5 0 0 1 5 5v3a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3v-3a5 5 0 0 1 5 -5m0 12a2 2 0 0 0 -1.995 1.85l-.005 .15a2 2 0 1 0 2 -2m0 -10a3 3 0 0 0 -3 3v3h6v-3a3 3 0 0 0 -3 -3' fill='%23000'/%3E%3C/svg%3E");
+  --kit-maske-yz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M16 19a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1' fill='%23000'/%3E%3Cpath d='M3 11a5 5 0 0 0 5 -5c0 -1.333 2 -1.333 2 0a5 5 0 0 0 5 5c1.333 0 1.333 2 0 2a5 5 0 0 0 -5 5a1 1 0 0 1 -2 0a5 5 0 0 0 -5 -5c-1.333 0 -1.333 -2 0 -2' fill='%23000'/%3E%3Cpath d='M16 7a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1' fill='%23000'/%3E%3C/svg%3E");
   /* --- Kitin renkli belirteçleri: AÇIK tema --- */
   --kit-golge-renk: 7, 7, 7; /* markanın siyahı (#070707) */
   --kit-golge-1: 0 0 0 1px rgba(7, 7, 7, 0.04), 0 2px 4px rgba(7, 7, 7, 0.03);
@@ -2297,6 +2297,8 @@ a:hover {
 .satir-sag {
   display: grid;
   flex: none;
+  /* Saat başlığın ilk satırıyla aynı çizgide: başlık çok satırlıysa aşağı kaymasın */
+  align-self: flex-start;
   justify-items: end;
   gap: 4px;
 }
@@ -2314,7 +2316,8 @@ a:hover {
 .liste > li.alt-alta {
   display: grid;
   gap: 8px;
-  padding: 12px 0;
+  /* düz satırla aynı dikey pay: Müdahale ve Yönetim geçmişi aynı boyda */
+  padding: 8px 0;
 }
 .satir-ust {
   display: flex;
@@ -2950,7 +2953,8 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  min-height: 28px;
+  /* bağ (dokunmatikte 44 - 16) ve segment (34 - 8) başlığı aynı boyda; yan yana kartların başlığı tek çizgide */
+  min-height: 34px;
   margin: 0;
   padding: 0 0 6px;
   color: var(--metin-3);
@@ -4195,6 +4199,23 @@ a:hover {
 .form-alti .not {
   font-size: 12px;
 }
+/* Roller formu: düğmeler şifre alanının çizgisinde (etiketli alanın ortasında değil) */
+#yetki-formu {
+  align-items: flex-end;
+}
+/* Hata metni alt çizgiye yaslanmaz, alanın yüksekliğinde ortalanır; dar ekranda
+   kendi satırına iner. :not(:empty) şart: yoksa id özgüllüğü .hata:empty'yi ezer. */
+#yetki-formu > .hata:not(:empty) {
+  display: flex;
+  align-items: center;
+  min-height: var(--kit-alan, 40px);
+}
+@media (max-width: 1023.98px) {
+  #yetki-formu > .hata:not(:empty) {
+    flex-basis: 100%;
+    min-height: 0;
+  }
+}
 /* Roller ve yetkiler: kutular kaydedilmiş hâlden farklıyken Kaydet'in yanında */
 .kaydedilmedi {
   display: inline-flex;
@@ -4217,6 +4238,16 @@ a:hover {
 .hesap-rozetleri {
   justify-content: flex-end;
   max-width: 50%;
+}
+/* Masaüstünde menüsü olmayan satırda rozetler menü sütununun yerini boş bırakır;
+   rozet sütunu ve satır boyu her satırda aynı */
+@media (min-width: 1024px) {
+  #kullanici-listesi .satir-ust {
+    min-height: var(--dokunma);
+  }
+  #kullanici-listesi .satir-ust > .hesap-rozetleri:last-child {
+    margin-right: calc(var(--dokunma) + 12px);
+  }
 }
 .islem-paneli {
   display: grid;
@@ -7167,8 +7198,7 @@ textarea {
 .uyari-eylemi:active {
   scale: 0.97;
 }
-.uyari-bandi .uyari-eylemi .simge,
-.uyari-bandi .uyari-eylemi .simge:has(use[href="#i-dis"]) {
+.uyari-bandi .uyari-eylemi .simge {
   width: 14px;
   height: 14px;
   padding: 0;
@@ -7927,10 +7957,11 @@ textarea {
   font-weight: 500;
 }
 /* Açılır listenin oku: her tarayıcıda aynı ince ok (kendi simgesi olan secici-kap
-   hariç). Demo şeridinin seçicileri de aynı: 32 px, köşe 10. */
+   hariç). Demo şeridinin seçicileri de aynı: 32 px, köşe 10. Ok rengi --metin-3
+   ile aynı (açık #5d5d5d, koyu #9e9e9e): secici-kap simgesiyle eş ton. */
 .secici,
 .demo-secim .secici {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d5d5d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 12px center;
   background-repeat: no-repeat;
   background-size: 16px 16px;
@@ -7939,7 +7970,7 @@ textarea {
 }
 :root[data-tema="koyu"] .secici,
 :root[data-tema="koyu"] .demo-secim .secici {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2383838a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e9e9e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 .secici-kap .secici,
 :root[data-tema="koyu"] .secici-kap .secici {
@@ -8174,7 +8205,8 @@ textarea {
 }
 
 /* İnceleme bandı: AsilPOS'un gelen iş şeridi (inboxStrip.ts, turuncu ton):
-   sakin kart, turuncu yıkama ve çizgi, dolu turuncu dairede zil */
+   sakin kart, turuncu yıkama ve çizgi, dolu turuncu dairede zil
+   (zil: Tabler bell, menüdeki #i-olay ile aynı) */
 .inceleme-bandi {
   min-height: 56px;
   padding: 8px 8px 8px 10px;
@@ -8196,7 +8228,7 @@ textarea {
   height: 32px;
   border-radius: 50%;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6'/%3E%3Cpath d='M9 17v1a3 3 0 0 0 6 0v-1'/%3E%3C/svg%3E")
       center / 16px 16px no-repeat,
     var(--ember);
 }
@@ -8984,6 +9016,8 @@ textarea {
     align-items: center;
     justify-content: space-between;
     gap: 8px 12px;
+    /* Çipli (32) ve segmentli (40) ekranlarda satır aynı boyda: başlık ekrandan ekrana zıplamasın */
+    min-height: 40px;
   }
 }
 @media (min-width: 1024px) {
@@ -9284,6 +9318,15 @@ textarea {
   border-color: var(--cizgi);
   background: transparent;
 }
+/* İkincil ve gri de devre dışıyken gri zemin, soluk yazı (ikincilin tonu 0,5,0
+   özgüllükle devre dışını eziyordu; bu yüzden ayrıca yazılır) */
+:root[data-kit="yumusak"] .dugme.ikincil:not(.onayla)[disabled],
+:root[data-kit="yumusak"] .dugme.ikincil:not(.onayla)[aria-disabled="true"],
+:root[data-kit="yumusak"] .dugme.gri[disabled],
+:root[data-kit="yumusak"] .dugme.gri[aria-disabled="true"] {
+  background-color: var(--panel);
+  color: var(--metin-3);
+}
 
 /* Odak (klavye): Behance Focus = bir ton koyu + panonun turuncu halesi */
 /* Halka "outline" ile çizilir: gölgeli durumlarla çakışmaz, köşeyi izler ve
@@ -9440,6 +9483,8 @@ textarea {
 :root[data-kit="yumusak"] textarea:hover:not(:focus):not([disabled]) {
   border-color: var(--alan-kenari);
 }
+/* Açılır seçici düğme gibi: el imleci (devre dışı hali aşağıda not-allowed) */
+:root[data-kit="yumusak"] .secici:not([disabled]) { cursor: pointer; }
 :root[data-kit="yumusak"] .alan input:focus,
 :root[data-kit="yumusak"] .onay-formu input:focus,
 :root[data-kit="yumusak"] .secici:focus,
@@ -9567,11 +9612,20 @@ textarea {
   box-shadow: inset 0 0 0 3px var(--yuzey);
 }
 :root[data-kit="yumusak"] .secim {
+  /* Çizgi yalnız iç halkadan: taban kenarı saydam, çift kalınlık olmasın */
+  border-color: transparent;
   border-radius: var(--kit-kose-1);
   box-shadow: inset 0 0 0 1px var(--cizgi);
 }
 :root[data-kit="yumusak"] .secim:hover { box-shadow: inset 0 0 0 1px var(--cizgi-guclu); }
 :root[data-kit="yumusak"] .secim:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--birincil); }
+/* Devre dışı seçim satırı üstüne gelince tepki vermez */
+:root[data-kit="yumusak"] .secim:has(input:disabled):not(:has(input:checked)):hover {
+  box-shadow: inset 0 0 0 1px var(--cizgi);
+  color: var(--metin-2);
+}
+:root[data-kit="yumusak"] .secim input[type="radio"]:disabled { cursor: not-allowed; }
+:root[data-kit="yumusak"] .secim input[type="radio"]:disabled:not(:checked):hover { border-color: var(--alan-kenari); }
 
 /* Doğrulama kodu haneleri */
 :root[data-kit="yumusak"] .kod-haneleri { gap: var(--kit-b2); }
@@ -9944,7 +9998,7 @@ textarea {
    Zemin yok; seçili sekme mürekkep yazı ve 2 px alt çizgi; üstüne gelince yazı
    koyulaşır; devre dışı soluk. Telefonda yana kayar. */
 :root[data-kit="yumusak"] .segment.sekmeler {
-  gap: var(--kit-b5);
+  gap: calc(var(--kit-b5) - 4px);
   padding: 0;
   overflow-x: auto;
   border-radius: 0;
@@ -9956,7 +10010,7 @@ textarea {
 :root[data-kit="yumusak"] .segment.sekmeler button:not([aria-checked="true"]):not([aria-selected="true"]) {
   position: relative;
   min-height: var(--kit-dugme-m);
-  padding: 0 2px;
+  padding: 0 4px;
   border: 0;
   border-radius: 0;
   background: none;
@@ -9978,8 +10032,10 @@ textarea {
 }
 :root[data-kit="yumusak"] .segment.sekmeler button[aria-checked="true"],
 :root[data-kit="yumusak"] .segment.sekmeler button[aria-selected="true"] {
-  background: none;
-  box-shadow: inset 0 -2px 0 var(--metin);
+  /* Alt çizgi yazının 2 px dışına taşar (düğmenin 4 px payının yarısı): eski
+     görünüm aynı, iç pay odak halkasıyla yazı arasında boşluk bırakır */
+  background: linear-gradient(var(--metin), var(--metin)) center bottom / calc(100% - 4px) 2px no-repeat;
+  box-shadow: none;
   color: var(--metin);
   font-weight: 600;
 }
@@ -9987,6 +10043,8 @@ textarea {
 :root[data-kit="yumusak"] .segment.sekmeler button[data-text]::after { font-weight: 600; }
 :root[data-kit="yumusak"] .segment.sekmeler button[disabled] { color: var(--metin-3); opacity: 0.45; }
 :root[data-kit="yumusak"] .segment.sekmeler button:active { transform: none; }
+/* Kayan şerit (overflow-x auto) dışa taşan halkayı keser: halka içe çizilir */
+:root[data-kit="yumusak"] .segment.sekmeler button:focus-visible { outline-offset: -2px; }
 
 /* Çip: köşe 8, ton zemin; seçili mürekkep dolu */
 :root[data-kit="yumusak"] .cip,
@@ -10049,15 +10107,17 @@ textarea {
 
 /* ===================================== 15. YUMUŞAK KİT · YÜZEYLER: KART, LİSTE, ROZET, HAP
    Kart (Behance Normal Radius + Normal Shadow): köşe 16, saç teli yok, hafif
-   gölge; koyu temada ince açık halka + derin gölge. */
+   gölge; koyu temada ince açık halka + derin gölge. Olay grubu saydam bir
+   sarmalayıcıdır (kartlar kendi çizgisiyle içinde): ona gölge ve köşe verilmez. */
 :root[data-kit="yumusak"] .kart,
-:root[data-kit="yumusak"] .olay-grubu,
 :root[data-kit="yumusak"] .liste-karti {
   border: 0;
   border-radius: var(--kit-kose-2);
   box-shadow: var(--kit-golge-2);
 }
-:root[data-kit="yumusak"] .kart { padding: var(--kit-b5); }
+/* İç boşluk panonun kart boşluğuyla: masaüstünde 24 (= --kit-b5), 1024 altında 16
+   (Genel'in grup kartlarıyla aynı iç kenar) */
+:root[data-kit="yumusak"] .kart { padding: var(--kart-boslugu); }
 :root[data-kit="yumusak"] .kart-basligi h2 {
   font-size: var(--kit-h2);
   font-weight: 600;
@@ -10088,10 +10148,6 @@ textarea {
   font-variant-numeric: proportional-nums;
 }
 
-/* Liste satırları: üstüne gelince yumuşak ton, köşe 8 */
-:root[data-kit="yumusak"] .liste > li {
-  border-radius: var(--kit-kose-1);
-}
 :root[data-kit="yumusak"] .liste > li b { font-weight: 600; }
 
 /* Rozet (Behance Body 4 hap): 22 px, kalın 12 px, yumuşak zemin, LED nokta */
@@ -10259,7 +10315,8 @@ textarea {
   border: 1px solid var(--ton-cizgi);
   border-radius: var(--kit-kose-2);
   background: var(--ton-parilti), var(--ton-yikama);
-  box-shadow: var(--kit-golge-1);
+  /* tonlu kenar tek çizgi; kit-golge-1 halkası ikinci kenar çiziyordu (ince bantlar gibi) */
+  box-shadow: none;
   animation: kit-gel 420ms var(--kit-egri) backwards;
 }
 :root[data-kit="yumusak"] .uyari-bandi::before,
@@ -10424,7 +10481,8 @@ textarea {
 :root[data-kit="yumusak"] .hata-kutusu {
   position: relative;
   display: flex;
-  align-items: center;
+  /* Simge ilk satıra oturur (.mesaj gibi); çok satırda ortaya kaymaz */
+  align-items: flex-start;
   gap: 10px;
   padding: 11px 14px 11px 16px;
   overflow: hidden;
@@ -10480,6 +10538,8 @@ textarea {
   --simge-ince: hidden;
   --simge-dolu: visible;
 }
+/* Çakışma notu üstten hizalı (çok satırlı); 24'lük disk ilk satırın (13/18,85) ortasına otursun */
+:root[data-kit="yumusak"] .cakisma-kutusu .simge { margin-top: -3px; }
 :root[data-kit="yumusak"] .islem-karti p.dikkat-notu::before {
   width: var(--kit-simge-s);
   height: var(--kit-simge-s);
@@ -10494,7 +10554,8 @@ textarea {
   border: 1px solid var(--ton-cizgi);
   border-radius: var(--kit-kose-2);
   background: var(--ton-parilti), var(--ton-yikama);
-  box-shadow: var(--kit-golge-1);
+  /* tonlu kenar tek çizgi; kit-golge-1 halkası ikinci kenar çiziyordu (ince bantlar gibi) */
+  box-shadow: none;
 }
 :root[data-kit="yumusak"] .inceleme-bandi > p::before {
   box-shadow: 0 0 0 4px var(--ton-isik);
@@ -10886,6 +10947,8 @@ textarea {
   border-radius: var(--kit-kose-tam);
   color: var(--karanlik-metin);
 }
+/* Hapın çarpısı kartların çarpısıyla aynı boyda (16): ikon-dugme'nin 20'liği değil */
+:root[data-kit="yumusak"] .tespit-hapi .tespit-hapi-kapat .simge { width: var(--kit-simge-s); height: var(--kit-simge-s); }
 @media (hover: hover) {
   :root[data-kit="yumusak"] .tespit-hapi-ac:hover,
   :root[data-kit="yumusak"] .tespit-hapi .tespit-hapi-kapat:hover { background: var(--karanlik-2); color: var(--kit-dolu-yazi); }
@@ -10901,6 +10964,8 @@ textarea {
 }
 /* Hap görünürken sayfanın sonu hapın altında kalmasın */
 :root[data-kit="yumusak"]:has(.tespit-hapi:not([hidden])) .icerik { padding-bottom: 88px; }
+/* Hap görünürken Tab ile gelinen öğe hapın altında kalmasın (hap alttan 78 px) */
+:root[data-kit="yumusak"]:has(.tespit-hapi:not([hidden])) { scroll-padding-bottom: 88px; }
 :root[data-kit="yumusak"] .tespit-govde { padding-right: 32px; }
 :root[data-kit="yumusak"] .tespit .tespit-kapat {
   position: absolute;
@@ -10935,6 +11000,8 @@ textarea {
   :root[data-kit="yumusak"]:has(.tespit-hapi:not([hidden])) .icerik {
     padding-bottom: calc(16px + 76px + 56px + env(safe-area-inset-bottom));
   }
+  /* Telefonda hap sekme çubuğunun üstünde: 86 px alt boşluk + 50 px hap + 16 px pay */
+  :root[data-kit="yumusak"]:has(.tespit-hapi:not([hidden])) { scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 152px); }
 }
 
 /* ---------------------------------------------------------------------------
@@ -11286,6 +11353,8 @@ textarea {
 }
 :root[data-kit="yumusak"] .olay-foto:hover::after,
 :root[data-kit="yumusak"] .olay-foto:focus-visible::after { opacity: 0.7; }
+/* Kanıtın kenarındaki kamera adı ve saat kırpılmasın: kitte üstüne gelince yalnız vizör */
+:root[data-kit="yumusak"] .olay-foto:hover img { transform: none; }
 :root[data-kit="yumusak"] .canli-nokta { box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 20%, transparent); }
 
 /* ---- 21c. KANIT PENCERESİ (.foto-penceresi) */
@@ -11298,7 +11367,8 @@ textarea {
   -webkit-backdrop-filter: blur(6px) saturate(1.2);
   backdrop-filter: blur(6px) saturate(1.2);
 }
-:root[data-kit="yumusak"] .foto-penceresi .ust { padding: 14px 14px 12px 22px; }
+/* Başlık satırı fotoğraf ve yan panelle aynı 12 px çizgide */
+:root[data-kit="yumusak"] .foto-penceresi .ust { padding: 14px 12px 12px; }
 :root[data-kit="yumusak"] .foto-penceresi h2 { font-size: var(--kit-g1); font-weight: 600; line-height: var(--kit-g1-satir); letter-spacing: -0.01em; }
 :root[data-kit="yumusak"] .foto-penceresi .ust p { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 :root[data-kit="yumusak"] .foto-alani {

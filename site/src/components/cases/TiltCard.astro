@@ -116,6 +116,8 @@ const layers = variant === 'stack' ? [{ icon, title: title ?? '', note: note ?? 
       rotate var(--duration-slow) var(--ease-out),
       translate var(--duration-slow) var(--ease-out);
   }
+  /* Simge karonun yarısı: kapsayıcı ölçeği küçülse de karoyla orantılı kalır */
+  .app-icon :global(svg) { width: 50%; height: 50%; }
   .surface {
     box-shadow: var(--shadow-panel);
   }

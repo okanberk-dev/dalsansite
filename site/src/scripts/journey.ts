@@ -322,7 +322,13 @@ function init(root: HTMLElement) {
     if (mode !== 'stack') observer.observe(root);
   };
 
-  stages.forEach((button, i) => button.addEventListener('click', () => pick(i)));
+  stages.forEach((button, i) => {
+    button.addEventListener('click', () => pick(i));
+    // Klavye odağı ray dışındaki adıma gelince o adıma git: 3. ve 4. adım ekran dışında kalıyordu
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible')) pick(i);
+    });
+  });
   tabs.forEach((button, i) => button.addEventListener('click', () => pick(i)));
   narrow.addEventListener('change', arrange);
   reduce.addEventListener('change', arrange);

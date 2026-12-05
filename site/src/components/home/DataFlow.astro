@@ -106,6 +106,8 @@ const NEVER = [
   }
   .account b { color: var(--text-title); font-weight: 500; }
   .account :global(svg) { flex: none; margin-top: 2px; color: var(--text-link); }
+  /* Telefonda boşluk ölçeği küçülse de simge 16 px kalır (masaüstüyle aynı) */
+  .chip :global(svg), .account :global(svg), .never li :global(svg) { width: 16px; height: 16px; }
 
   /* Tek yönlü hat: üstte sağa akan noktalar (özet, kanıt), altta sola gelen seyrek nokta (komut). */
   .lane { display: flex; flex-direction: column; justify-content: center; gap: var(--space-16); min-width: 0; }

@@ -69,7 +69,8 @@ const groups = FOOTER.map((g, i) => ({ ...g, id: `footer-links-${i}`, href: 'hre
   .column { display: grid; align-content: start; gap: var(--space-40); }
   .heading { display: flex; align-items: center; margin-bottom: var(--space-16); color: var(--text-title); font-weight: 500; }
   .toggle { display: none; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-title); }
-  .toggle :global(.chevron) { transition: rotate var(--duration-base) var(--ease-out); }
+  /* Telefonda boşluk ölçeği küçülse de ok 16 px kalır */
+  .toggle :global(.chevron) { width: 16px; height: 16px; transition: rotate var(--duration-base) var(--ease-out); }
   .links { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
 
   .bottom {
