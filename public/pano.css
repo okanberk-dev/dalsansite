@@ -8233,9 +8233,10 @@ textarea {
     var(--ember);
 }
 
-/* Açılır ayrıntı (Başka sürüm kur, ek bilgi): üçgen yerine dönen ince ok */
+/* Açılır ayrıntı (Başka sürüm kur, Teşhis metni, ek bilgi): üçgen yerine dönen ince ok */
 .surum-listesi summary,
-.ek-bilgi summary {
+.ek-bilgi summary,
+.teshis-ek summary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -8243,11 +8244,13 @@ textarea {
   list-style: none;
 }
 .surum-listesi summary::-webkit-details-marker,
-.ek-bilgi summary::-webkit-details-marker {
+.ek-bilgi summary::-webkit-details-marker,
+.teshis-ek summary::-webkit-details-marker {
   display: none;
 }
 .surum-listesi summary::before,
-.ek-bilgi summary::before {
+.ek-bilgi summary::before,
+.teshis-ek summary::before {
   content: "";
   flex: none;
   width: 6px;
@@ -8259,11 +8262,13 @@ textarea {
   transition: transform var(--gecis) var(--egri);
 }
 .surum-listesi[open] > summary::before,
-.ek-bilgi[open] > summary::before {
+.ek-bilgi[open] > summary::before,
+.teshis-ek[open] > summary::before {
   transform: rotate(45deg);
 }
 .surum-listesi summary:hover,
-.ek-bilgi summary:hover {
+.ek-bilgi summary:hover,
+.teshis-ek summary:hover {
   color: var(--metin);
 }
 
@@ -8290,7 +8295,8 @@ textarea {
   .secim input[type="radio"],
   .yetki-hucre input[type="checkbox"],
   .surum-listesi summary::before,
-  .ek-bilgi summary::before {
+  .ek-bilgi summary::before,
+  .teshis-ek summary::before {
     transition: none;
   }
 }
@@ -9186,7 +9192,9 @@ textarea {
     box-shadow var(--kit-gecis) var(--kit-egri),
     transform var(--kit-gecis) var(--kit-egri);
 }
-:root[data-kit="yumusak"] .dugme:has(> .simge:first-child) { padding-left: var(--kit-b4); padding-right: var(--kit-b5); }
+/* Gizli yükleniyor simgesi (.bekleme) baş simge sayılmaz; meşgulken görününce sayılır */
+:root[data-kit="yumusak"] .dugme:has(> .simge:first-child:not(.bekleme)),
+:root[data-kit="yumusak"] .dugme[aria-busy="true"]:has(> .bekleme:first-child) { padding-left: var(--kit-b4); padding-right: var(--kit-b5); }
 :root[data-kit="yumusak"] .dugme:has(> .simge:last-child):not(:has(> .simge:first-child)) { padding-left: var(--kit-b5); padding-right: var(--kit-b4); }
 :root[data-kit="yumusak"] .dugme .simge { width: var(--kit-simge-m); height: var(--kit-simge-m); }
 :root[data-kit="yumusak"] .dugme:active:not([disabled]) { transform: scale(0.98); }
@@ -9273,6 +9281,9 @@ textarea {
 }
 :root[data-kit="yumusak"] .dugme.ikincil.kucuk > .simge,
 :root[data-kit="yumusak"] .cip > .simge { width: var(--kit-simge-s); height: var(--kit-simge-s); }
+/* Karo kalkınca simge-yazı arası kitin ölçüsüne döner: M 8, S 4 (7. bölümün 10 / 8'i karo içindi) */
+:root[data-kit="yumusak"] .dugme.ikincil:has(> .simge) { gap: var(--kit-b2); }
+:root[data-kit="yumusak"] .dugme.ikincil.kucuk:has(> .simge) { gap: var(--kit-b1); }
 
 /* Tertiary: noktalı (kasıtlı makine eylemi) = 1.5 px mürekkep kenar */
 :root[data-kit="yumusak"] .dugme.noktali {
@@ -9404,6 +9415,19 @@ textarea {
   border-radius: var(--kit-kose-tam);
 }
 :root[data-kit="yumusak"] .ikon-dugme[disabled] { background: var(--panel); color: var(--metin-3); opacity: 0.7; }
+/* Kahraman kartının yuvarlak oku (telefon): kenarlı ikon düğmesiyle aynı ton dolgu, kenarsız, simge M */
+:root[data-kit="yumusak"] .yuvarlak-ok {
+  border-radius: var(--kit-kose-tam);
+  background: var(--ikincil);
+  box-shadow: none;
+  color: var(--metin);
+}
+:root[data-kit="yumusak"] .yuvarlak-ok:hover {
+  background: var(--ikincil-hover);
+  box-shadow: var(--kit-golge-1);
+  color: var(--metin);
+}
+:root[data-kit="yumusak"] .yuvarlak-ok .simge { width: var(--kit-simge-m); height: var(--kit-simge-m); }
 
 /* Bağ */
 :root[data-kit="yumusak"] .bag {
@@ -9414,6 +9438,9 @@ textarea {
   text-underline-offset: 3px;
 }
 :root[data-kit="yumusak"] .bag:hover { color: var(--birincil-metin-koyu); text-decoration: underline; }
+/* Açılır ayrıntı (Başka sürüm kur, Teşhis metni, ek bilgi): bağ gibi birincil metin rengi, 600 */
+:root[data-kit="yumusak"] :is(.surum-listesi, .ek-bilgi, .teshis-ek) > summary { color: var(--birincil-metin); font-weight: 600; }
+:root[data-kit="yumusak"] :is(.surum-listesi, .ek-bilgi, .teshis-ek) > summary:hover { color: var(--birincil-metin-koyu); }
 :root[data-kit="yumusak"] .geri-bag {
   gap: var(--kit-b1);
   min-height: var(--kit-dugme-s);
@@ -9575,6 +9602,15 @@ textarea {
   color: var(--metin-3);
   font-size: var(--kit-g3);
   line-height: var(--kit-g4-satir);
+}
+/* Kartın içinde açılan küçük form ve onay kutusu: köşe 8, iç boşluk 12 */
+:root[data-kit="yumusak"] .ic-form,
+:root[data-kit="yumusak"] .onay-formu,
+:root[data-kit="yumusak"] .onay-kutusu,
+:root[data-kit="yumusak"] .uzak-bilgi,
+:root[data-kit="yumusak"] .islem-paneli {
+  border-radius: var(--kit-kose-1);
+  padding: var(--kit-b3);
 }
 
 /* Anahtar (Behance Toggle): panonun anahtarı zaten Behance biçiminde (hap, beyaz
@@ -10077,6 +10113,13 @@ textarea {
   box-shadow: inset 0 0 0 var(--kit-cizgi-2) var(--uyari-nokta);
   color: var(--uyari);
 }
+/* Araç satırında çip sekmeyle tek boy (M, dokunmatikte 44); basılınca dolgu ve ara aynı kalır */
+:root[data-kit="yumusak"] .arac-satiri .cip,
+:root[data-kit="yumusak"] .arac-satiri .cip:not([aria-pressed="true"]):not([aria-checked="true"]) {
+  gap: var(--kit-b2);
+  min-height: var(--kit-dugme-m);
+  padding: 0 var(--kit-b3);
+}
 
 /* Kırıntı yolu (Behance Breadcrumbs) - yeni, isteğe bağlı:
    <nav class="kirinti" aria-label="Konum"><a href="#sistem">Sistem</a>
@@ -10108,9 +10151,12 @@ textarea {
 /* ===================================== 15. YUMUŞAK KİT · YÜZEYLER: KART, LİSTE, ROZET, HAP
    Kart (Behance Normal Radius + Normal Shadow): köşe 16, saç teli yok, hafif
    gölge; koyu temada ince açık halka + derin gölge. Olay grubu saydam bir
-   sarmalayıcıdır (kartlar kendi çizgisiyle içinde): ona gölge ve köşe verilmez. */
+   sarmalayıcıdır (kartlar kendi çizgisiyle içinde): ona gölge ve köşe verilmez.
+   Genel'in grup kartı ve koyu kartı da aynı yüzey; iç boşlukları kendi kuralında. */
 :root[data-kit="yumusak"] .kart,
-:root[data-kit="yumusak"] .liste-karti {
+:root[data-kit="yumusak"] .liste-karti,
+:root[data-kit="yumusak"] .patron .grup,
+:root[data-kit="yumusak"] .ters-kart {
   border: 0;
   border-radius: var(--kit-kose-2);
   box-shadow: var(--kit-golge-2);
@@ -10118,11 +10164,25 @@ textarea {
 /* İç boşluk panonun kart boşluğuyla: masaüstünde 24 (= --kit-b5), 1024 altında 16
    (Genel'in grup kartlarıyla aynı iç kenar) */
 :root[data-kit="yumusak"] .kart { padding: var(--kart-boslugu); }
-:root[data-kit="yumusak"] .kart-basligi h2 {
+/* Bölüm kartının başlığı (sayfadaki kart, Genel'in grup kartı, Hesabım kartı): Heading 2, 20/28 */
+:root[data-kit="yumusak"] .kart-basligi h2,
+:root[data-kit="yumusak"] .hesap-basligi h2,
+:root[data-kit="yumusak"] .patron .grup > .grup-basligi h2 {
   font-size: var(--kit-h2);
   font-weight: 600;
   line-height: var(--kit-h2-satir);
   letter-spacing: -0.005em;
+  color: var(--metin);
+}
+/* Izgarada tekrarlanan öğe kartının adı (işlem, tesis): kanıt penceresi başlığıyla aynı, Body 1 16/24.
+   Olay kartının adı 15'te kalır: 16'da başlık + rozet dar kartta sığmıyor, rozet alt satıra iniyor
+   (Olaylar 1440 ve 1920, Arşiv 768-1920) */
+:root[data-kit="yumusak"] .islem-karti h2,
+:root[data-kit="yumusak"] .tesis-ust h2 {
+  font-size: var(--kit-g1);
+  font-weight: 600;
+  line-height: var(--kit-g1-satir);
+  letter-spacing: -0.01em;
 }
 :root[data-kit="yumusak"] .kart-basligi p {
   color: var(--metin-3);
@@ -10147,8 +10207,22 @@ textarea {
   letter-spacing: -0.03em;
   font-variant-numeric: proportional-nums;
 }
+/* Kart içi değer hücresi (üstte etiket, altta değer): Sistem ve Tesisler aynı ölçüde, Heading 3 18/25; metin değeri (.kucuk) kanıt penceresinin metin değeriyle aynı 14 */
+:root[data-kit="yumusak"] .sayi-izgarasi dd,
+:root[data-kit="yumusak"] .tesis-sayilari dd {
+  font-size: var(--kit-h3);
+  font-weight: 600;
+  line-height: var(--kit-h3-satir);
+  letter-spacing: -0.01em;
+}
+:root[data-kit="yumusak"] .tesis-sayilari dd.kucuk {
+  font-size: var(--kit-g2);
+  line-height: var(--kit-h3-satir);
+  letter-spacing: 0;
+}
 
-:root[data-kit="yumusak"] .liste > li b { font-weight: 600; }
+:root[data-kit="yumusak"] .liste > li b,
+:root[data-kit="yumusak"] .olay-ust b { font-weight: 600; }
 
 /* Rozet (Behance Body 4 hap): 22 px, kalın 12 px, yumuşak zemin, LED nokta */
 :root[data-kit="yumusak"] .rozet {
@@ -10165,7 +10239,23 @@ textarea {
   font-family: var(--kit-yazi);
   font-weight: 600;
 }
-:root[data-kit="yumusak"] .ikon-kutu {
+/* Küçük hap (kart başlığındaki bağlantı durumu) rozetle aynı ölçüde: 22 px, 6 px nokta; nötrde düz gri zemin */
+:root[data-kit="yumusak"] .hap.kucuk {
+  gap: 6px;
+  min-height: 22px;
+  padding: 2px 10px;
+  font-size: var(--kit-g3);
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+:root[data-kit="yumusak"] .hap.kucuk .nokta { width: 6px; height: 6px; }
+:root[data-kit="yumusak"] .hap.kucuk:not(.basari):not(.tehlike):not(.uyari) {
+  background: var(--notr-acik);
+  box-shadow: none;
+  color: var(--notr);
+}
+:root[data-kit="yumusak"] .ikon-kutu,
+:root[data-kit="yumusak"] #arsiv-listesi .olay-satiri > .ikon-kutu {
   border-radius: var(--kit-kose-1);
 }
 :root[data-kit="yumusak"] .ikon-kutu.iri { border-radius: 12px; }
@@ -10321,7 +10411,8 @@ textarea {
 }
 :root[data-kit="yumusak"] .uyari-bandi::before,
 :root[data-kit="yumusak"] .uyari-bandi.turuncu::before,
-:root[data-kit="yumusak"] .uyari-bandi.tehlike::before {
+:root[data-kit="yumusak"] .uyari-bandi.tehlike::before,
+:root[data-kit="yumusak"] .inceleme-bandi::after {
   content: "";
   position: absolute;
   left: 0;
@@ -10373,7 +10464,7 @@ textarea {
 :root[data-kit="yumusak"] .uyari-bandi .uyari-govde p:not(:empty)::before { content: none; }
 :root[data-kit="yumusak"] .uyari-bandi .uyari-listesi { margin-top: 8px; }
 :root[data-kit="yumusak"] .uyari-bandi .uyari-listesi .no {
-  border-radius: 6px;
+  border-radius: var(--kit-kose-tam);
   background: var(--yuzey);
   box-shadow: inset 0 0 0 1px var(--ton-cizgi);
   font-weight: 600;
@@ -10432,7 +10523,7 @@ textarea {
   padding: 12px 16px 12px 46px;
   overflow: hidden;
   border: 1px solid var(--ton-cizgi);
-  border-radius: 14px;
+  border-radius: var(--kit-kose-2);
   background: var(--ton-parilti), var(--ton-yikama);
   box-shadow: none;
   color: var(--metin);
@@ -10550,7 +10641,11 @@ textarea {
   mask: var(--ton-maske) center / contain no-repeat;
   vertical-align: -3px;
 }
+/* Sayfa üstündeki iş şeridi durum bandının yapısında: sol ton çubuğu (7a), aynı iç pay, 38 px disk */
 :root[data-kit="yumusak"] .inceleme-bandi {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 14px 14px 22px;
   border: 1px solid var(--ton-cizgi);
   border-radius: var(--kit-kose-2);
   background: var(--ton-parilti), var(--ton-yikama);
@@ -10558,6 +10653,10 @@ textarea {
   box-shadow: none;
 }
 :root[data-kit="yumusak"] .inceleme-bandi > p::before {
+  width: 38px;
+  height: 38px;
+  margin: 0 4px;
+  background-size: 18px 18px;
   box-shadow: 0 0 0 4px var(--ton-isik);
 }
 :root[data-kit="yumusak"] .inceleme-bandi b { font-weight: 600; }
@@ -10947,8 +11046,6 @@ textarea {
   border-radius: var(--kit-kose-tam);
   color: var(--karanlik-metin);
 }
-/* Hapın çarpısı kartların çarpısıyla aynı boyda (16): ikon-dugme'nin 20'liği değil */
-:root[data-kit="yumusak"] .tespit-hapi .tespit-hapi-kapat .simge { width: var(--kit-simge-s); height: var(--kit-simge-s); }
 @media (hover: hover) {
   :root[data-kit="yumusak"] .tespit-hapi-ac:hover,
   :root[data-kit="yumusak"] .tespit-hapi .tespit-hapi-kapat:hover { background: var(--karanlik-2); color: var(--kit-dolu-yazi); }
@@ -10974,7 +11071,6 @@ textarea {
   color: var(--karanlik-metin);
 }
 :root[data-kit="yumusak"] .tespit .tespit-kapat:hover { background: var(--karanlik-2); color: var(--kit-dolu-yazi); }
-:root[data-kit="yumusak"] .tespit .tespit-kapat .simge { width: 16px; height: 16px; }
 :root[data-kit="yumusak"] .tespit-eylem.tek { grid-template-columns: minmax(0, 1fr); }
 :root[data-kit="yumusak"] .tespit-eylem .dugme { min-height: var(--dokunma); }
 :root[data-kit="yumusak"] .tespit-kare > .simge {
@@ -11005,8 +11101,11 @@ textarea {
 }
 
 /* ---------------------------------------------------------------------------
-   7g. ALAN HATASI (form): kırmızı simge + kalın 12 px yazı, yumuşak giriş */
-:root[data-kit="yumusak"] .alan-hatasi {
+   7g. ALAN HATASI (form): kırmızı simge + kalın 12 px yazı, yumuşak giriş.
+   Alanın altındaki .alan-hatasi ve form içindeki .hata satırı aynı biçimde;
+   sayfa ve kart düzeyindeki .hata (arşiv, teşhis, tespit kartı) ayrı kalır. */
+:root[data-kit="yumusak"] .alan-hatasi,
+:root[data-kit="yumusak"] :is(.ic-form, .onay-formu, .islem-formu, .form-izgarasi, .form-alti, .iki-adim) > .hata {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -11016,7 +11115,8 @@ textarea {
   line-height: var(--kit-g3-satir);
   animation: kit-gel 240ms var(--kit-egri) backwards;
 }
-:root[data-kit="yumusak"] .alan-hatasi:not(:empty)::before {
+:root[data-kit="yumusak"] .alan-hatasi:not(:empty)::before,
+:root[data-kit="yumusak"] :is(.ic-form, .onay-formu, .islem-formu, .form-izgarasi, .form-alti, .iki-adim) > .hata:not(:empty)::before {
   content: "";
   flex: none;
   width: 14px;
@@ -11025,7 +11125,8 @@ textarea {
   -webkit-mask: var(--kit-maske-hata) center / contain no-repeat;
   mask: var(--kit-maske-hata) center / contain no-repeat;
 }
-:root[data-kit="yumusak"] .alan-hatasi:empty { display: none; }
+:root[data-kit="yumusak"] .alan-hatasi:empty,
+:root[data-kit="yumusak"] :is(.ic-form, .onay-formu, .islem-formu, .form-izgarasi, .form-alti, .iki-adim) > .hata:empty { display: none; }
 
 /* ---------------------------------------------------------------------------
    7h. KOMUT BİLDİRİMİ (.bildirim): panonun gece paneli (renkleri pano.css'te),
@@ -11134,6 +11235,7 @@ textarea {
 }
 :root[data-kit="yumusak"] .tek-basligi p { color: var(--metin-3); font-weight: 600; }
 :root[data-kit="yumusak"] .giris-adimi .alan input { min-height: 44px; font-size: 16px; } /* 16: iOS yakınlaştırmasın */
+:root[data-kit="yumusak"] .giris-formu .dugme.iri { height: auto; } /* taban .dugme.koyu.iri 52 px; boy kit 13'ün L ölçüsünden (48) */
 :root[data-kit="yumusak"] .tek-notu { color: var(--metin-3); font-weight: 600; }
 :root[data-kit="yumusak"] .bekleme-kutusu { border-radius: var(--kit-kose-tam); }
 :root[data-kit="yumusak"] .marka-metni h2 { font-family: var(--kit-yazi); font-weight: 600; }
@@ -11223,6 +11325,8 @@ textarea {
 /* Windows yüksek karşıtlık: gölgeler çizilmez; kenarlar ve odak görünür kalsın */
 @media (forced-colors: active) {
   :root[data-kit="yumusak"] .kart,
+  :root[data-kit="yumusak"] .patron .grup,
+  :root[data-kit="yumusak"] .ters-kart,
   :root[data-kit="yumusak"] .kpi-hucre,
   :root[data-kit="yumusak"] .kenar,
   :root[data-kit="yumusak"] .uyari-bandi,
@@ -11234,12 +11338,15 @@ textarea {
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"]::after { background: Highlight; }
   :root[data-kit="yumusak"] .pano-bandi:not(.demo-bandi)::before,
   :root[data-kit="yumusak"] .site-uyarisi::before,
-  :root[data-kit="yumusak"] .alan-hatasi:not(:empty)::before { background: CanvasText; }
+  :root[data-kit="yumusak"] .alan-hatasi:not(:empty)::before,
+  :root[data-kit="yumusak"] :is(.ic-form, .onay-formu, .islem-formu, .form-izgarasi, .form-alti, .iki-adim) > .hata:not(:empty)::before { background: CanvasText; }
   :root[data-kit="yumusak"] .segment.sekmeler button[aria-selected="true"],
   :root[data-kit="yumusak"] .segment.sekmeler button[aria-checked="true"] { border-bottom: 2px solid Highlight; }
 }
 @media print {
   :root[data-kit="yumusak"] .kart,
+  :root[data-kit="yumusak"] .patron .grup,
+  :root[data-kit="yumusak"] .ters-kart,
   :root[data-kit="yumusak"] .kpi-hucre,
   :root[data-kit="yumusak"] .uyari-bandi { box-shadow: none; border: 1px solid var(--cizgi); }
 }
@@ -11355,7 +11462,9 @@ textarea {
 :root[data-kit="yumusak"] .olay-foto:focus-visible::after { opacity: 0.7; }
 /* Kanıtın kenarındaki kamera adı ve saat kırpılmasın: kitte üstüne gelince yalnız vizör */
 :root[data-kit="yumusak"] .olay-foto:hover img { transform: none; }
-:root[data-kit="yumusak"] .canli-nokta { box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 20%, transparent); }
+/* Genel üst satır noktası: canlı değilken halesiz (kenar ve telefon gibi); canlıyken hale yalnız hareket azaltılınca görünür, yoksa canli-atim çizer */
+:root[data-kit="yumusak"] .canli-nokta { box-shadow: none; }
+:root[data-kit="yumusak"] .canli-nokta.basari { box-shadow: 0 0 0 3px var(--basari-acik); }
 
 /* ---- 21c. KANIT PENCERESİ (.foto-penceresi) */
 :root[data-kit="yumusak"] .foto-penceresi {
@@ -11412,9 +11521,13 @@ textarea {
   padding: 14px 12px 12px;
   border-top: 0;
 }
-/* Kararların anlamı simgesinden okunur: İncelendi (onay) yeşil, Yanlış alarm (kapat) nötr */
-:root[data-kit="yumusak"] .foto-eylem .dugme.ikincil:has(use[href="#i-onay"]),
-:root[data-kit="yumusak"] .foto-eylem .dugme.ikincil:has(use[href="#i-tamam"]) {
+/* İnceleme kipinde karar satırı, hata ve not birer tam satır: bağlantı yokken not
+   karar satırının yanına dizilip onu 150 px'e sıkıştırıyordu (düğmeler 70 px) */
+:root[data-kit="yumusak"] .foto-eylem > :is(.inceleme-kararlari, .incele-hatasi, .incele-not) { grid-column: 1 / -1; }
+/* Kararların anlamı simgesinden okunur: İncelendi (onay) yeşil, Yanlış alarm (kapat) nötr.
+   Yeşil ton yalnız etkinken: devre dışıyken 13. bölümün tek tip gri hâli geçer (iki kipte de) */
+:root[data-kit="yumusak"] .foto-eylem .dugme.ikincil:has(use[href="#i-onay"]):not([disabled]),
+:root[data-kit="yumusak"] .foto-eylem .dugme.ikincil:has(use[href="#i-tamam"]):not([disabled]) {
   background: color-mix(in oklab, var(--basari-acik) 80%, var(--yuzey));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--basari-nokta) 28%, transparent);
   color: var(--basari);
@@ -11437,10 +11550,10 @@ textarea {
   gap: 6px;
   margin: 0 12px 12px;
   padding: 4px;
-  border-radius: var(--kit-kose-tam);
+  /* iz, içindeki düğmenin köşesi (8) + iç payı (4): sayfalama düğmeleri kitin köşesinde */
+  border-radius: calc(var(--kit-kose-1) + 4px);
   background: var(--ray);
 }
-:root[data-kit="yumusak"] .inceleme-gezinti .dugme { border-radius: var(--kit-kose-tam); }
 :root[data-kit="yumusak"] .inceleme-gezinti .sayi {
   padding: 0 10px;
   color: var(--metin-2);
@@ -11448,7 +11561,6 @@ textarea {
   font-size: 12px;
   font-weight: 600;
 }
-:root[data-kit="yumusak"] .inceleme-kararlari .dugme { border-radius: 10px; }
 /* Klavye kısayolu tuşu (Behance/2026: tuş başlığı gibi, alt kenarı kalın) */
 :root[data-kit="yumusak"] .kisayol,
 :root[data-kit="yumusak"] kbd {

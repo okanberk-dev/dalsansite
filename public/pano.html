@@ -658,9 +658,9 @@
               <button id="yeniden-dugmesi" class="dugme noktali" type="button">Yeniden başlat</button>
             </section>
             <!-- Bilgisayarı yeniden başlat (18.11.2026): yalnız yetkisi olana görünür (pano.js) -->
-            <section id="bilgisayar-karti" class="kart islem-karti" aria-labelledby="bilgisayar-baslik" hidden>
+            <section id="bilgisayar-karti" class="kart islem-karti" aria-labelledby="bilgisayar-karti-baslik" hidden>
               <span class="ikon-kutu iri gul"><svg class="simge" aria-hidden="true"><use href="#i-guc"/></svg></span>
-              <div><h2 id="bilgisayar-baslik">Bilgisayarı yeniden başlat</h2><p>Fabrika bilgisayarı yeniden açılır; birkaç dakika kameralar izlenmez ve uyarı çıkmaz. Yalnız program kendiliğinden açılacaksa yapılır.</p></div>
+              <div><h2 id="bilgisayar-karti-baslik">Bilgisayarı yeniden başlat</h2><p>Fabrika bilgisayarı yeniden açılır; birkaç dakika kameralar izlenmez ve uyarı çıkmaz. Yalnız program kendiliğinden açılacaksa yapılır.</p></div>
               <p id="bilgisayar-sebep" class="not" hidden></p>
               <div id="bilgisayar-onayi" class="onay-formu" hidden>
                 <label for="bilgisayar-sifre">Onaylamak için şifreniz</label>
@@ -829,8 +829,8 @@
               </div>
               <p id="yetki-hatasi" class="hata tam-satir" role="alert"></p>
               <div class="form-alti tam-satir">
+                <button id="yetki-geri-al" class="dugme ikincil" type="button">Varsayılana dön</button>
                 <button id="yetki-kaydet" class="dugme birincil" type="submit"><svg class="simge donus bekleme" aria-hidden="true"><use href="#i-yukleniyor"/></svg><span>Kaydet</span></button>
-                <button id="yetki-geri-al" class="dugme" type="button">Varsayılana dön</button>
                 <span id="yetki-kaydedilmedi" class="kaydedilmedi" role="status"></span>
               </div>
             </form>
@@ -863,7 +863,7 @@
     <div id="tespit-listesi" class="tespit-listesi" hidden></div>
     <div id="tespit-hapi" class="tespit-hapi" hidden>
       <button id="tespit-hapi-ac" class="tespit-hapi-ac" type="button" aria-expanded="false" aria-controls="tespit-listesi"><span class="nokta" aria-hidden="true"></span><span id="tespit-hapi-metni" class="tespit-hapi-metni"></span><svg class="simge kucuk" aria-hidden="true"><use href="#i-acilir"/></svg></button>
-      <button id="tespit-hapi-kapat" class="ikon-dugme tespit-hapi-kapat" type="button" aria-label="Yeni ihlal uyarılarını kapat"><svg class="simge kucuk" aria-hidden="true"><use href="#i-kapat"/></svg></button>
+      <button id="tespit-hapi-kapat" class="ikon-dugme tespit-hapi-kapat" type="button" aria-label="Yeni ihlal uyarılarını kapat"><svg class="simge" aria-hidden="true"><use href="#i-kapat"/></svg></button>
     </div>
     <button id="bildirim-fazla" class="bildirim-fazla" type="button" hidden></button>
     <div id="bildirim-listesi" class="bildirim-listesi"></div>

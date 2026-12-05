@@ -793,7 +793,8 @@ function panoyuBaslat() {
     olay.preventDefault();
     $("cihazlar-hatasi").textContent = "";
     const sifre = $("cihazlar-sifre").value;
-    $("cihazlar-sifre").toggleAttribute("aria-invalid", !sifre);
+    if (!sifre) $("cihazlar-sifre").setAttribute("aria-invalid", "true");
+    else $("cihazlar-sifre").removeAttribute("aria-invalid");
     if (!sifre) {
       $("cihazlar-hatasi").textContent = "Onaylamak için şu anki şifrenizi yazın.";
       $("cihazlar-sifre").focus();
@@ -1145,8 +1146,10 @@ function panoyuBaslat() {
     $("hesabim-hatasi").textContent = "";
     const eski = $("eski-sifre").value;
     const yeni = $("yeni-sifre").value;
-    $("eski-sifre").toggleAttribute("aria-invalid", !eski);
-    $("yeni-sifre").toggleAttribute("aria-invalid", !!eski && yeni.length < 10);
+    if (!eski) $("eski-sifre").setAttribute("aria-invalid", "true");
+    else $("eski-sifre").removeAttribute("aria-invalid");
+    if (eski && yeni.length < 10) $("yeni-sifre").setAttribute("aria-invalid", "true");
+    else $("yeni-sifre").removeAttribute("aria-invalid");
     if (!eski || !yeni) {
       $("hesabim-hatasi").textContent = "Şu anki ve yeni şifrenizi yazın.";
       $(!eski ? "eski-sifre" : "yeni-sifre").focus();
@@ -2016,7 +2019,7 @@ function panoyuBaslat() {
       satir.appendChild(ikonKutu(ikon, ton));
       const govde = el("div", "satir-govde");
       govde.appendChild(el("b", "", o.baslik));
-      govde.appendChild(el("span", "kisa", o.yer || "Sistem"));
+      govde.appendChild(el("span", "kisa kucuk", o.yer || "Sistem"));
       satir.appendChild(govde);
       const sag = el("div", "satir-sag");
       sag.appendChild(zamanOgesi(o.zaman));
@@ -2432,7 +2435,7 @@ function panoyuBaslat() {
     kutu.hidden = !simgeBilgisi;
     const yer = $("foto-rozet");
     temizle(yer);
-    if (rozetBilgisi) yer.appendChild(rozet(rozetBilgisi[0], rozetBilgisi[1], true));
+    if (rozetBilgisi) yer.appendChild(rozet(rozetBilgisi[0], rozetBilgisi[1]));
     yer.hidden = !rozetBilgisi;
   }
 
@@ -3419,7 +3422,7 @@ function panoyuBaslat() {
       ["reviewed", "Doğru alarm", "i-onay", "D"],
       ["false_alarm", "Yanlış alarm", "i-kapat", "Y"],
     ]) {
-      const dugme = el("button", "dugme " + (deger === "reviewed" ? "koyu" : "ikincil"));
+      const dugme = el("button", "dugme ikincil");
       dugme.type = "button";
       dugme.dataset.karar = deger;
       dugme.setAttribute("aria-keyshortcuts", tus);
@@ -4330,7 +4333,7 @@ function panoyuBaslat() {
 
     const eylem = el("div", "tespit-eylem");
     if (inceleGosterilsin(o)) {
-      const yanlis = el("button", "dugme noktali kucuk");
+      const yanlis = el("button", "dugme noktali");
       yanlis.type = "button";
       yanlis.appendChild(el("span", "", "Yanlış alarm"));
       yanlis.addEventListener("click", function () {
@@ -4340,7 +4343,7 @@ function panoyuBaslat() {
     } else {
       eylem.classList.add("tek");
     }
-    const incele = el("button", "dugme koyu kucuk");
+    const incele = el("button", "dugme koyu");
     incele.type = "button";
     incele.appendChild(el("span", "", "İncele"));
     incele.addEventListener("click", function () {
@@ -4838,7 +4841,8 @@ function panoyuBaslat() {
     async function gonder() {
       $(hataKimlik).textContent = "";
       const sifre = $(sifreKimlik).value;
-      $(sifreKimlik).toggleAttribute("aria-invalid", !sifre);
+      if (!sifre) $(sifreKimlik).setAttribute("aria-invalid", "true");
+      else $(sifreKimlik).removeAttribute("aria-invalid");
       if (!sifre) {
         $(hataKimlik).textContent = "Onaylamak için şifrenizi yazın.";
         $(sifreKimlik).focus();
@@ -5414,7 +5418,8 @@ function panoyuBaslat() {
     let ilkHatali = null;
     for (const [girdi, kutu, metin] of hatalar) {
       $(kutu).textContent = metin;
-      $(girdi).toggleAttribute("aria-invalid", !!metin);
+      if (metin) $(girdi).setAttribute("aria-invalid", "true");
+      else $(girdi).removeAttribute("aria-invalid");
       if (metin && !ilkHatali) ilkHatali = girdi;
     }
     if (ilkHatali) {
