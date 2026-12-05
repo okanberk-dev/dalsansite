@@ -1,86 +1,89 @@
 ---
-// Tek simge kapısı: Phosphor Icons (regular ağırlık), panoyla aynı kütüphane (public/LISANSLAR.md).
-// Veri dosyaları simgeyi adla ister; yalnız buradaki eşlemedekiler sayfaya girer. Adlar eski (Lucide)
-// adlardır, veri dosyaları değişmesin diye korunur. Forklift Phosphor'da yok: panodaki kendi çizimimiz
-// (24'lük ızgara, çizgi). Bilinmeyen ad parıltı simgesine düşer.
-import arrowUp from '@phosphor-icons/core/regular/arrow-up.svg?raw';
-import bell from '@phosphor-icons/core/regular/bell.svg?raw';
-import camera from '@phosphor-icons/core/regular/camera.svg?raw';
-import caretDown from '@phosphor-icons/core/regular/caret-down.svg?raw';
-import chartLine from '@phosphor-icons/core/regular/chart-line.svg?raw';
-import check from '@phosphor-icons/core/regular/check.svg?raw';
-import database from '@phosphor-icons/core/regular/database.svg?raw';
-import eyeSlash from '@phosphor-icons/core/regular/eye-slash.svg?raw';
-import factory from '@phosphor-icons/core/regular/factory.svg?raw';
-import fileText from '@phosphor-icons/core/regular/file-text.svg?raw';
-import flowArrow from '@phosphor-icons/core/regular/flow-arrow.svg?raw';
-import hardHat from '@phosphor-icons/core/regular/hard-hat.svg?raw';
-import list from '@phosphor-icons/core/regular/list.svg?raw';
-import lock from '@phosphor-icons/core/regular/lock.svg?raw';
-import megaphone from '@phosphor-icons/core/regular/megaphone.svg?raw';
-import monitor from '@phosphor-icons/core/regular/monitor.svg?raw';
-import paperclip from '@phosphor-icons/core/regular/paperclip.svg?raw';
-import plugsConnected from '@phosphor-icons/core/regular/plugs-connected.svg?raw';
-import scan from '@phosphor-icons/core/regular/scan.svg?raw';
-import securityCamera from '@phosphor-icons/core/regular/security-camera.svg?raw';
-import selection from '@phosphor-icons/core/regular/selection.svg?raw';
-import shieldCheck from '@phosphor-icons/core/regular/shield-check.svg?raw';
-import signIn from '@phosphor-icons/core/regular/sign-in.svg?raw';
-import siren from '@phosphor-icons/core/regular/siren.svg?raw';
-import sparkle from '@phosphor-icons/core/regular/sparkle.svg?raw';
-import speakerHifi from '@phosphor-icons/core/regular/speaker-hifi.svg?raw';
-import speakerHigh from '@phosphor-icons/core/regular/speaker-high.svg?raw';
-import squaresFour from '@phosphor-icons/core/regular/squares-four.svg?raw';
-import truck from '@phosphor-icons/core/regular/truck.svg?raw';
-import userMinus from '@phosphor-icons/core/regular/user-minus.svg?raw';
-import videoCameraSlash from '@phosphor-icons/core/regular/video-camera-slash.svg?raw';
-import warehouse from '@phosphor-icons/core/regular/warehouse.svg?raw';
-import x from '@phosphor-icons/core/regular/x.svg?raw';
+// Tek simge kapısı: Tabler Icons (outline, 24'lük ızgara, 2 px çizgi), panoyla aynı
+// kütüphane (public/LISANSLAR.md). Veri dosyaları simgeyi adla ister; yalnız buradaki
+// eşlemedekiler sayfaya girer. Adlar eski adlardır, veri dosyaları değişmesin diye
+// korunur. Bilinmeyen ad parıltı simgesine düşer.
+import arrowUp from '@tabler/icons/outline/arrow-up.svg?raw';
+import bell from '@tabler/icons/outline/bell.svg?raw';
+import buildingFactory2 from '@tabler/icons/outline/building-factory-2.svg?raw';
+import buildingWarehouse from '@tabler/icons/outline/building-warehouse.svg?raw';
+import camera from '@tabler/icons/outline/camera.svg?raw';
+import chartLine from '@tabler/icons/outline/chart-line.svg?raw';
+import check from '@tabler/icons/outline/check.svg?raw';
+import chevronDown from '@tabler/icons/outline/chevron-down.svg?raw';
+import database from '@tabler/icons/outline/database.svg?raw';
+import deviceCctv from '@tabler/icons/outline/device-cctv.svg?raw';
+import deviceDesktop from '@tabler/icons/outline/device-desktop.svg?raw';
+import deviceSpeaker from '@tabler/icons/outline/device-speaker.svg?raw';
+import eyeOff from '@tabler/icons/outline/eye-off.svg?raw';
+import fileText from '@tabler/icons/outline/file-text.svg?raw';
+import forklift from '@tabler/icons/outline/forklift.svg?raw';
+import helmet from '@tabler/icons/outline/helmet.svg?raw';
+import hierarchy3 from '@tabler/icons/outline/hierarchy-3.svg?raw';
+import layoutGrid from '@tabler/icons/outline/layout-grid.svg?raw';
+import lock from '@tabler/icons/outline/lock.svg?raw';
+import login from '@tabler/icons/outline/login.svg?raw';
+import menu2 from '@tabler/icons/outline/menu-2.svg?raw';
+import paperclip from '@tabler/icons/outline/paperclip.svg?raw';
+import plugConnected from '@tabler/icons/outline/plug-connected.svg?raw';
+import scanEye from '@tabler/icons/outline/scan-eye.svg?raw';
+import shieldCheck from '@tabler/icons/outline/shield-check.svg?raw';
+import sparkles from '@tabler/icons/outline/sparkles.svg?raw';
+import speakerphone from '@tabler/icons/outline/speakerphone.svg?raw';
+import squareDashed from '@tabler/icons/outline/square-dashed.svg?raw';
+import truck from '@tabler/icons/outline/truck.svg?raw';
+import urgent from '@tabler/icons/outline/urgent.svg?raw';
+import userX from '@tabler/icons/outline/user-x.svg?raw';
+import videoOff from '@tabler/icons/outline/video-off.svg?raw';
+import volume from '@tabler/icons/outline/volume.svg?raw';
+import x from '@tabler/icons/outline/x.svg?raw';
 
 const ICONS: Record<string, string> = {
   'arrow-up': arrowUp,
   'bell': bell,
-  'cable': plugsConnected,
+  'cable': plugConnected,
   'camera': camera,
-  'cctv': securityCamera,
+  'cctv': deviceCctv,
   'chart-line': chartLine,
   'check': check,
-  'chevron-down': caretDown,
+  'chevron-down': chevronDown,
   'database': database,
-  'eye-off': eyeSlash,
-  'factory': factory,
+  'eye-off': eyeOff,
+  'factory': buildingFactory2,
   'file-text': fileText,
-  'hard-hat': hardHat,
-  'layout-dashboard': squaresFour,
+  'forklift': forklift,
+  'hard-hat': helmet,
+  'layout-dashboard': layoutGrid,
   'lock': lock,
-  'log-in': signIn,
-  'megaphone': megaphone,
-  'menu': list,
-  'monitor': monitor,
+  'log-in': login,
+  'megaphone': speakerphone,
+  'menu': menu2,
+  'monitor': deviceDesktop,
   'paperclip': paperclip,
-  'scan-eye': scan,
+  'scan-eye': scanEye,
   'shield-check': shieldCheck,
-  'siren': siren,
-  'sparkles': sparkle,
-  'speaker': speakerHifi,
-  'square-dashed': selection,
+  'siren': urgent,
+  'sparkles': sparkles,
+  'speaker': deviceSpeaker,
+  'square-dashed': squareDashed,
   'truck': truck,
-  'user-x': userMinus,
-  'video-off': videoCameraSlash,
-  'volume-2': speakerHigh,
-  'warehouse': warehouse,
-  'workflow': flowArrow,
+  'user-x': userX,
+  'video-off': videoOff,
+  'volume-2': volume,
+  'warehouse': buildingWarehouse,
+  'workflow': hierarchy3,
   'x': x,
 };
-const ic = (svg: string) => svg.replace(/^\s*<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+// Gövde: Tabler'ın görünmez çerçeve yolu atılır, çizimin kendisi kalır
+const ic = (svg: string) =>
+  svg
+    .replace(/^[\s\S]*?<svg[^>]*>/, '')
+    .replace(/<\/svg>\s*$/, '')
+    .replace(/<path stroke="none" d="M0 0h24v24H0z" fill="none"\s*\/>/, '')
+    .trim();
 
 interface Props { name: string; size?: number; class?: string; stroke?: number }
-const { name, size = 20, class: cls } = Astro.props;
-const forklift = name === 'forklift';
-const govde = forklift ? '' : ic(ICONS[name] ?? ICONS['sparkles']);
+const { name, size = 20, class: cls, stroke = 2 } = Astro.props;
+const govde = ic(ICONS[name] ?? ICONS['sparkles']);
 ---
-{forklift ? (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true"><path d="M4 17V9.5A1.5 1.5 0 0 1 5.5 8H9l3 6v3" /><path d="M4 12h7" /><path d="M15.5 4v14.5H21" /><circle cx="6" cy="18" r="2" /><circle cx="12" cy="18" r="2" /></svg>
-) : (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width={size} height={size} fill="currentColor" class={cls} aria-hidden="true" set:html={govde} />
-)}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true" set:html={govde} />

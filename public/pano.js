@@ -5198,9 +5198,7 @@ function panoyuBaslat() {
       dugme.setAttribute("aria-label", k.ad + ": işlemler");
       dugme.setAttribute("aria-expanded", String(acik));
       dugme.dataset.odak = "hesap:" + k.ad;
-      const ikon = simge("i-daha");
-      ikon.style.strokeWidth = "2.6";
-      dugme.appendChild(ikon);
+      dugme.appendChild(simge("i-daha"));
       dugme.addEventListener("click", function () {
         acikHesap = acik ? null : k.ad;
         acikIslem = null;

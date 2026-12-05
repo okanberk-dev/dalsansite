@@ -1347,8 +1347,9 @@ Görünüm: panonun 2. tasarımı (Claude Design, Kasım 2026). Bilgisayarda gri
 çubuk ve altta yüzen sekme çubuğu (en az 44 px dokunma alanı, çentik ve alt
 çizgi payı); tablette (768 px ve üstü) kartlar iki sütun. Giriş ekranında solda
 (telefonda üstte) koyu marka paneli. Panodaki ve tanıtım sayfasındaki simgeler
-tek kütüphaneden, Phosphor Icons'tandır (05.12.2026; panoda ince ve seçiliyken dolu,
-yalnız forklift bu proje için çizildi) ve sayfanın içindedir; lisanslar
+tek kütüphaneden, Tabler Icons'tandır (05.12.2026; 24'lük ızgara, 2 px çizgi: kenar
+çubuğu ve telefon sekme çubuğu 24 px'te, simge tam piksele oturur) ve sayfanın
+içindedir; lisanslar
 `public/LISANSLAR.md`. Tanıtım sayfasının başındaki pano önizlemesi resim
 değildir, panonun bileşenleriyle çizilir; verileri örnektir ve altında öyle
 yazar.

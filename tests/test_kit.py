@@ -114,20 +114,42 @@ def test_kenar_ustune_gelince_zemin_belirmez():
 
 
 def test_simgeler_tek_kutuphaneden_iki_katman():
-    """Pano simgeleri Phosphor'dan: her simge ince (regular) ve dolu (fill)
-    katman taşır; katmanı custom property seçer (<use> içine seçici inmez)."""
+    """Pano simgeleri Tabler'dan (24'lük ızgara, çizgi): her simge ince (outline)
+    ve dolu (filled) katman taşır; katmanı custom property seçer (<use> içine
+    seçici inmez). Çizgi kalınlığı .simge'den miras gelir."""
     sprite = PANO_HTML[PANO_HTML.index('<svg class="gorsel-gizli"') :]
     sprite = sprite[: sprite.index("</svg>")]
     semboller = re.findall(r'<symbol id="(i-[a-z-]+)" viewBox="([^"]+)">(.*?)</symbol>', sprite, re.S)
     assert len(semboller) > 50
     for sid, kutu, govde in semboller:
-        if sid == "i-forklift":
-            continue
-        assert kutu == "0 0 256 256", sid
-        assert '<g class="sk-ince">' in govde and '<g class="sk-dolu">' in govde, sid
+        assert kutu == "0 0 24 24", sid
+        assert '<g class="sk-ince" fill="none" stroke="currentColor">' in govde, sid
+        assert '<g class="sk-dolu" ' in govde, sid
+        assert "M0 0h24v24H0z" not in govde, sid
     assert ".sk-ince { visibility: var(--simge-ince, visible); }" in PANO_CSS
     assert ".sk-dolu { visibility: var(--simge-dolu, hidden); }" in PANO_CSS
-    assert "Phosphor" in Path(__file__).resolve().parent.parent.joinpath("public", "LISANSLAR.md").read_text(encoding="utf-8")
+    kok = Path(__file__).resolve().parent.parent
+    assert "Tabler Icons" in kok.joinpath("public", "LISANSLAR.md").read_text(encoding="utf-8")
+    assert kok.joinpath("public", "LISANS-Tabler.txt").exists()
+
+
+def test_kenar_simgeleri_tam_pikselde():
+    """Kenar çubuğu ve telefon sekme çubuğu simgeleri 24 px (Tabler ızgarası:
+    2 birim çizgi tam 2 piksele oturur); geniş menüde de küçülmez. Rayda öğe
+    içi boşluk tam sayı kalsın diye simge ile ad arası 4 px."""
+    assert "--kit-simge-cizgi: 2;" in PANO_CSS
+    for secici in (
+        ':root[data-kit="yumusak"] .menu-ogesi .simge {',
+        ':root[data-kit="yumusak"] .kenar-alt .ikon-dugme .simge {',
+        ':root[data-kit="yumusak"] .sekme .simge {',
+    ):
+        i = PANO_CSS.index(secici)
+        blok = PANO_CSS[i : PANO_CSS.index("}", i)]
+        assert "width: var(--kit-simge-l);" in blok, secici
+    assert '[data-kenar="genis"] .menu-ogesi .simge,' not in PANO_CSS
+    i = PANO_CSS.index(':root[data-kit="yumusak"]:not([data-kenar="genis"]) .kenar-alt .ikon-dugme {')
+    assert "gap: var(--kit-b1);" in PANO_CSS[i : PANO_CSS.index("}", i)]
+    assert 'href="#yonetim" data-gorunum="yonetim" hidden><svg class="simge" aria-hidden="true"><use href="#i-yonetim"/>' in PANO_HTML
 
 
 def test_zaman_seridi_yalniz_bugun_doneminde():

@@ -348,7 +348,7 @@
   --kit-simge-s: 16px;
   --kit-simge-m: 20px;
   --kit-simge-l: 24px;
-  --kit-simge-cizgi: 1.5;
+  --kit-simge-cizgi: 2;
   --kit-kenar-dar: 100px;   /* panonun rayı: değişmez */
   --kit-kenar-genis: 248px; /* isteğe bağlı geniş menü */
 
@@ -780,33 +780,29 @@ a:hover {
   }
 }
 
-/* Simge (Phosphor Icons): sprite her simgeyi iki katmanla taşır, sk-ince
-   (regular) ve sk-dolu (fill); birkaçında sk-kalin (bold) da var. <use> içine
-   seçici inmez ama custom property miras gelir: katmanı --simge-ince /
-   --simge-dolu / --simge-kalin seçer.
-     ince: varsayılan
-     dolu: .simge.dolu, seçili menü, uyarı diski, bildirim ve sonuç kutuları
-   Simgeler dolgu çizimidir (fill currentColor, çizgi yok). Kendi çizimimiz olan
-   forklift 24'lük ızgarada çizgidir ve iki hâlde aynıdır (stroke-width buradan). */
+/* Simge (Tabler Icons): 24'lük ızgarada 2 birim çizgi. 24 px'te çizgi tam
+   2 piksele oturur (kenar çubuğu bu boyda, piksel piksel keskin); kalınlık
+   stroke-width ile değişir, <use> içine miras gelir. Sprite her simgeyi iki
+   katmanla taşır: sk-ince (outline) ve sk-dolu (filled; Tabler'da dolu hâli
+   yoksa çizginin kopyası). <use> içine seçici inmez ama custom property miras
+   gelir: katmanı --simge-ince / --simge-dolu seçer.
+     ince: varsayılan (menü dahil: seçili menüyü zemin, renk ve çubuk anlatır)
+     dolu: .simge.dolu, uyarı diski, bildirim ve sonuç kutuları */
 .simge {
   --simge-ince: visible;
   --simge-dolu: hidden;
-  --simge-kalin: hidden;
   width: 18px;
   height: 18px;
   flex: none;
-  fill: currentColor;
-  stroke: none;
-  stroke-width: 1.5;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .sk-ince { visibility: var(--simge-ince, visible); }
 .sk-dolu { visibility: var(--simge-dolu, hidden); }
-.sk-kalin { visibility: var(--simge-kalin, hidden); }
 .simge.dolu,
-.menu-ogesi[aria-current="page"] > .simge,
-.hesap-bagi[aria-current="page"] > .simge,
 .uyari-diski > .simge,
 .bildirim .ikon-kutu > .simge {
   --simge-ince: hidden;
@@ -7598,9 +7594,8 @@ textarea {
   border-radius: 50%;
   background: var(--ember);
   color: var(--ok-ok);
-  /* Halkanın içinde ince çizgi kaybolur: kalın katman (Phosphor bold) */
-  --simge-ince: hidden;
-  --simge-kalin: visible;
+  /* Halkanın içinde ince çizgi kaybolur: çizgi bir kademe kalın */
+  stroke-width: 2.5;
   transform: rotate(-45deg);
   transition: transform 280ms var(--egri-cikis);
 }
@@ -9631,14 +9626,16 @@ textarea {
    Kenar menüsü (Behance Sidebar, "Close" hali = panonun rayı; ölçüler
    tasarım sisteminden, 04.12.2026):
    - zeminde yüzen kart: köşe 16, gölge (orta), saç teli yok;
-   - satır: simge üstte ad altta (iskelet aynı), köşe 8; simge 24 (Iconsax
-     ızgarası), ad Caption 12/16, normal ağırlık;
-   - üstüne gelince: yumuşak ton zemin, yazı koyulaşır (Behance Hover);
+   - satır: simge üstte ad altta (iskelet aynı), köşe 8; simge 24 (Tabler
+     ızgarası, 2 px çizgi: tam piksele oturur; geniş menüde ve alt bölümde de
+     24, ara boyda çizgi yarım piksele düşer), ad Caption 12/16, normal ağırlık;
+   - üstüne gelince: zemin belirmez, yalnız yazı ve simge koyulaşır;
    - seçili: panonun öbür seçili öğeleri gibi DOLGULU (--panel, hover'dan bir
      kat güçlü), simge vurgu rengini alır, ad yarı kalın (Regular -> Medium),
      kartın sağ kenarında 3 px seçim çubuğu (Behance'in imzası);
    - sayaç: dolu hap; rayda küçük (16), geniş menüde normal (20);
-   - alt bölüm (durum, Yenile, kişi, Çıkış) araçtır: menüden bir kademe küçük. */
+   - alt bölüm (durum, Yenile, kişi, Çıkış) araçtır: menüden bir kademe sakin
+     (ikincil renk), simge yine 24 (keskinlik için tek boy). */
 @media (min-width: 1024px) {
   :root[data-kit="yumusak"] .kenar {
     border: 0;
@@ -9667,13 +9664,13 @@ textarea {
       color var(--kit-gecis) var(--kit-egri);
   }
   :root[data-kit="yumusak"] .menu-ogesi .simge {
-    width: 24px;
-    height: 24px;
+    width: var(--kit-simge-l);
+    height: var(--kit-simge-l);
     stroke-width: var(--kit-simge-cizgi);
   }
   :root[data-kit="yumusak"] .kenar-alt .ikon-dugme .simge {
-    width: var(--kit-simge-m);
-    height: var(--kit-simge-m);
+    width: var(--kit-simge-l);
+    height: var(--kit-simge-l);
     stroke-width: var(--kit-simge-cizgi);
   }
   /* Üstüne gelince zemin belirmez (fare menüde gezerken vurgu öğeden öğeye
@@ -9721,15 +9718,29 @@ textarea {
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"] .sayac {
     box-shadow: 0 0 0 2px var(--panel);
   }
+  /* Rayda simge ile ad arası 4: öğe 56 içinde simge tam piksele oturur
+     (6 + 24 + 4 + 16 + 6). Kişinin adı öteki etiketlerle aynı 12/16 (11,5 px
+     ve 1,2 satır kesirli yükseklik verip alt bölümü yarım piksele kaydırıyordu) */
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu-ogesi,
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .hesap-bagi,
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .kenar-alt .ikon-dugme {
+    gap: var(--kit-b1);
+  }
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .hesap-bagi .hesap-adi {
+    font-size: var(--kit-g3);
+    line-height: 16px;
+  }
   :root[data-kit="yumusak"] .menu-metni,
   :root[data-kit="yumusak"] .ray-etiketi {
     font-size: var(--kit-g3);
     line-height: 16px;
     letter-spacing: 0;
   }
-  /* Rayda küçük rozet (tasarım sistemi Badge Small): simgenin sağ üst köşesi */
+  /* Rayda küçük rozet (tasarım sistemi Badge Small): simgenin sağ üst köşesi.
+     Tabler simgesi 24'lük kutunun içinde 2 px pay bırakır; rozet çizimin
+     köşesine değer ama üstüne binmez (kameranın merceği görünür kalır) */
   :root[data-kit="yumusak"] .menu-ogesi .sayac {
-    right: calc(50% - 22px);
+    right: calc(50% - 25px);
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
@@ -9762,9 +9773,9 @@ textarea {
    simge 20, alt bölüm 40; Çıkış kesilmeden sığar */
 @media (min-width: 1024px) and (max-height: 640px) and (pointer: fine) {
   :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu-ogesi .simge { width: 20px; height: 20px; }
-  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu-ogesi { min-height: 40px; padding-block: 2px; }
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu-ogesi { min-height: 40px; padding-block: 2px; gap: 2px; }
   :root[data-kit="yumusak"]:not([data-kenar="genis"]) .kenar-alt .ikon-dugme,
-  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .hesap-bagi { min-height: 40px; padding-block: 2px; }
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .hesap-bagi { min-height: 40px; padding-block: 2px; gap: 2px; }
   :root[data-kit="yumusak"]:not([data-kenar="genis"]) .ray-durum { min-height: 32px; }
 }
 /* Dokunmatik tablette alçak ekranda da 44 px dokunma alanı korunur */
@@ -9776,6 +9787,13 @@ textarea {
 /* Telefon sekme çubuğu (kenarın telefondaki karşılığı): seçili sekme
    mürekkep dolgulu; içindeki sayaç aynı mürekkebe karışmasın, tersine döner */
 @media (max-width: 1023.98px) {
+  /* Simge kenar çubuğundakiyle aynı 24 (Tabler ızgarası, 2 px çizgi); rozet
+     çizimin köşesine değer, üstüne binmez */
+  :root[data-kit="yumusak"] .sekme .simge {
+    width: var(--kit-simge-l);
+    height: var(--kit-simge-l);
+  }
+  :root[data-kit="yumusak"] .sekme .sayac { left: calc(50% + 9px); }
   :root[data-kit="yumusak"] .sekme[aria-current="page"] .sayac {
     box-shadow: 0 0 0 2px var(--secili-zemin);
   }
@@ -9875,11 +9893,6 @@ textarea {
     padding: 0 var(--kit-b3);
     font-size: var(--kit-g2);
     text-align: left;
-  }
-  :root[data-kit="yumusak"][data-kenar="genis"] .menu-ogesi .simge,
-  :root[data-kit="yumusak"][data-kenar="genis"] .kenar-alt .ikon-dugme .simge {
-    width: var(--kit-simge-m);
-    height: var(--kit-simge-m);
   }
   :root[data-kit="yumusak"][data-kenar="genis"] .menu-metni,
   :root[data-kit="yumusak"][data-kenar="genis"] .ray-etiketi {
@@ -11631,8 +11644,6 @@ textarea {
   border-radius: 50%;
   background: var(--nesne);
   color: var(--kit-dolu-yazi);
-  --simge-ince: hidden;
-  --simge-dolu: visible;
 }
 :root[data-kit="yumusak"] .nesne-cipi[data-nesne="kisi"] { --nesne: var(--ajan-kisi); }
 :root[data-kit="yumusak"] .nesne-cipi[data-nesne="arac"] { --nesne: var(--ajan-arac); }
