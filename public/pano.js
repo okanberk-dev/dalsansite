@@ -2623,7 +2623,7 @@ function panoyuBaslat() {
     if (olay.type === "pointerup" && olay.pointerType !== "mouse") {
       const simdi = Date.now();
       if (sonDokunus && simdi - sonDokunus.zaman < 320 && Math.hypot(ilk.x - sonDokunus.x, ilk.y - sonDokunus.y) < 30) {
-        ciftDokunus(ilk);
+        fotoCiftDokunus(ilk);
         sonDokunus = null;
       } else {
         sonDokunus = { zaman: simdi, x: ilk.x, y: ilk.y };
@@ -2633,13 +2633,15 @@ function panoyuBaslat() {
   $("foto-alani").addEventListener("pointerup", parmakBirak);
   $("foto-alani").addEventListener("pointercancel", parmakBirak);
 
-  function ciftDokunus(nokta) {
+  // Adı onay işlevi ciftDokunus'tan ayrı: aynı kapsamda iki bildirim sonrakini kazandırır
+  // ve onaylı bütün karar düğmelerini bozar (test_sayfalar)
+  function fotoCiftDokunus(nokta) {
     if ($("foto-buyuk").hidden) return;
     if (yakinlik.olcek > 1) yakinlikSifirla();
     else yakinlastir(2.5, nokta);
   }
   $("foto-alani").addEventListener("dblclick", function (olay) {
-    ciftDokunus({ x: olay.clientX, y: olay.clientY });
+    fotoCiftDokunus({ x: olay.clientX, y: olay.clientY });
   });
 
   // Klavye: + / - / 0 ve F (inceleme kısayolları ok tuşları, D ve Y'dir)

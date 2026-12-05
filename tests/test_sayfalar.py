@@ -261,3 +261,12 @@ def test_panoda_sunucu_ayari_ve_sifre_adi_gecmez():
         metin = (PUBLIC / ad).read_text(encoding="utf-8")
         for yasak in ("Coolify", "Redeploy", "SERVICE_PASSWORD", "Environment Variables"):
             assert yasak not in metin, (ad, yasak)
+
+
+def test_betikte_ayni_adla_iki_islev_yok():
+    # Aynı kapsamda iki 'function ad(' bildirimi olursa sonraki öncekini sessizce ezer:
+    # fotoğrafın çift dokunuşu onay işlevini ezmiş, karar düğmeleri onay sormuyor ve
+    # kararı göndermiyordu.
+    adlar = re.findall(r"^\s*(?:async\s+)?function\s+([A-Za-z0-9_$]+)\s*\(", PANO_JS, re.M)
+    ikiler = sorted({a for a in adlar if adlar.count(a) > 1})
+    assert not ikiler, ikiler
