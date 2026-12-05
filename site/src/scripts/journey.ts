@@ -249,7 +249,9 @@ function init(root: HTMLElement) {
     const { pos, fill, exit } = plan.at(progress);
     moveRail(pos, fill, instant);
     scene.style.opacity = String(1 - FADE * exit);
-    ticks.forEach(({ el, at }) => el.toggleAttribute('data-reached', fill >= at));
+    // Aşamanın kaydırma yeri kesirli çıkar (ör. 1065,47); tarayıcı tam piksele yuvarlayınca dolgu aşamanın bir
+    // tık altında kalıp etkin noktayı gri bırakmasın diye küçük bir pay
+    ticks.forEach(({ el, at }) => el.toggleAttribute('data-reached', fill >= at - 1e-3));
     setStage(Math.round(pos));
   };
 
@@ -308,12 +310,23 @@ function init(root: HTMLElement) {
     syncTyping();
   });
 
-  // --- Okuyucu bölümde mi: ekranın orta çizgisi bölümün üstündeyse. Düzen değişince (pencere boyu 760 px'i geçince
-  // ya da genişlik 767 px'i) bölümün boyu binlerce px değişir; okuyucu bölümden atılmasın diye yeri ve aşaması korunur.
+  // --- Okuyucu bölümde mi: ekranın orta çizgisi bölümün üstündeyse. Düzen değişince (pencere boyu 760 px'i geçince,
+  // genişlik 767 px'i ya da hareket tercihi değişince) bölümün boyu binlerce px değişir; okuyucu bölümden atılmasın
+  // diye yeri ve aşaması korunur. Değer kaydırmada kare başına bir kez ölçülür: düzen değiştiğinde elde eski düzene
+  // göre son ölçüm kalır (IntersectionObserver yeni düzeni düzen olayından önce bildirip okuyucuyu "dışarıda"
+  // sayabiliyordu).
   let reading = false;
-  new IntersectionObserver(([entry]) => {
-    reading = entry.isIntersecting;
-  }, { rootMargin: '-50% 0px' }).observe(root);
+  let readFrame = 0;
+  const readNow = () => {
+    readFrame = 0;
+    const rect = root.getBoundingClientRect();
+    const mid = innerHeight / 2;
+    reading = rect.top <= mid && rect.bottom >= mid;
+  };
+  addEventListener('scroll', () => {
+    if (!readFrame) readFrame = requestAnimationFrame(readNow);
+  }, { passive: true });
+  readNow();
   // Aşamanın sayfadaki konumu: kaydırma düzeninde aşamanın başladığı yer; sekme düzeninde etiketler pencerenin 16 px
   // altında (bölümün 64 px'lik üst payı boşa gitmez: kısa pencerede kutu ve "Pano canlı" hapı dock'un üstünde kalır).
   const tags = root.querySelector<HTMLElement>('.jr-tags');

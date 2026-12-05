@@ -135,11 +135,12 @@ const note = T.note;
     gap: var(--space-40) var(--space-64);
   }
   .head { position: relative; }
-  /* Etiket başlığın hemen altında asılı durur; başlığın dikey ortalanmasını bozmaz. */
+  /* Etiket başlığın hemen altında asılı durur; başlığın dikey ortalanmasını bozmaz. Başlık sütununa sığmazsa
+     (tablette, ≤1279 px) satır kırar; yandaki ızgaraya binmez. */
   .note {
-    position: absolute; top: calc(100% + var(--space-24)); left: 0;
+    position: absolute; top: calc(100% + var(--space-24)); left: 0; max-width: 100%;
     padding: 4px var(--space-12); border: 1px solid var(--border-neutral); border-radius: var(--radius-pill);
-    font-family: var(--font-mono); line-height: 1.4; white-space: nowrap;
+    font-family: var(--font-mono); line-height: 1.4;
   }
   .field {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: var(--space-40);
@@ -195,6 +196,10 @@ const note = T.note;
     .brand { max-width: 100%; white-space: normal; }
     .brand-name { line-height: 1.1; }
   }
+  /* 768-1023 px: sütun arası daralır, en uzun adlar (Otomobil, İnceleme) kendi hücresinde kalır */
+  @media (min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+    .field { column-gap: var(--space-24); }
+  }
   @media (min-width: 768px) and (max-width: 1279px) and (prefers-reduced-motion: reduce) {
     .brand { gap: 10px; }
     .brand-mark { width: 34px; height: 34px; }
@@ -206,6 +211,9 @@ const note = T.note;
       .item, .brand-text { min-width: 0; }
       .brand { max-width: 100%; white-space: normal; }
       .brand-name { line-height: 1.1; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .field { column-gap: var(--space-24); }
     }
     @media (min-width: 768px) and (max-width: 1279px) {
       .brand { gap: 10px; }

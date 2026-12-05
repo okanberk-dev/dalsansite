@@ -9943,8 +9943,9 @@ textarea {
   :root[data-kit="yumusak"]:not([data-kenar="genis"]) .hesap-bagi { min-height: 40px; padding-block: 2px; gap: 2px; }
   :root[data-kit="yumusak"]:not([data-kenar="genis"]) .ray-durum { min-height: 32px; }
 }
-/* Dokunmatik tablette alçak ekranda da 44 px dokunma alanı korunur */
-@media (min-width: 1024px) and (max-height: 768px) and (pointer: coarse) {
+/* Dokunmatik tablette ve yatay telefonda (ray 768 px'ten başlar) alçak ekranda
+   da durum satırı ve logo 44 px dokunma alanı korur */
+@media (min-width: 768px) and (max-height: 768px) and (pointer: coarse) {
   :root[data-kit="yumusak"] .ray-durum,
   :root[data-kit="yumusak"] .logo-satiri { min-height: 44px; }
 }

@@ -187,6 +187,23 @@ const showRail = rail.length > 1 && rail.length === Math.min(statements.length, 
     .sign :global(.mark-hero) { --mark-size: 128px; }
   }
 
+  /* Durağan düzende (hareket azaltma, betik yok) kısa pencerede ilk ekran dock menünün üstünde biter: başlığın son
+     satırı dock'un altında kalıyordu (1280x600'de 63, 844x390'da 118 px). Pay ve aralık daralır; yatay telefonda işaret
+     de küçülür, en kısada başlık bir alt basamaktan yazılır (canlı sahnenin kısa pencere kurallarıyla aynı ölçüler). */
+  @media (min-width: 768px) and (max-height: 700px) {
+    .opening[data-mode='static'] .intro, :global(html:not(.js)) .intro {
+      padding-block: var(--space-64) calc(var(--space-64) + var(--space-16)); gap: var(--space-40);
+    }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .opening[data-mode='static'] .intro, :global(html:not(.js)) .intro { padding-block: 56px 80px; gap: var(--space-24); }
+    .opening[data-mode='static'] .sign :global(.mark-hero), :global(html:not(.js)) .sign :global(.mark-hero) { --mark-size: 80px; }
+  }
+  @media (orientation: landscape) and (max-height: 340px) {
+    .opening[data-mode='static'] .title, :global(html:not(.js)) .title { font-size: var(--font-size-h2); }
+    .opening[data-mode='static'] .sign :global(.mark-hero), :global(html:not(.js)) .sign :global(.mark-hero) { --mark-size: 56px; }
+  }
+
   /* ---------- Canlı sahne. Betik `data-mode="static"` yazana kadar bu düzen geçerlidir (yerleşim kaymasın). ---------- */
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .opening:not([data-mode='static']) {
