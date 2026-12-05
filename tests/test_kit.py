@@ -73,7 +73,7 @@ def test_konumlar_satir_ici_stille_verilmez():
     """CSP style-src 'self': data-konum / data-guven / data-kutu CSSOM ile
     değişkene çevrilir (kit.js), HTML'de style="" yoktur."""
     assert 'style.setProperty("--konum"' in KIT_JS
-    assert "panoKit.yaz" in PANO_JS
+    assert 'style="' not in PANO_HTML
 
 
 def test_tespit_karti_kritikte_kendiliginden_kapanmaz():
@@ -165,9 +165,23 @@ def test_menude_sayi_rozeti_yok():
     assert 'id="bekleyen-sayisi" class="sayac uyari"' in PANO_HTML
 
 
-def test_zaman_seridi_yalniz_bugun_doneminde():
-    assert 'id="zaman-seridi"' in PANO_HTML
-    assert "serit.hidden = !bugun || !kitAcik();" in PANO_JS
+def test_gun_boyu_sade():
+    """Genel bakış sadeleştirmesi (5.12.2026): Gün boyu kartında grafiğin bilgisini
+    tekrar eden zaman şeridi (cetvel) ve çubukları örten yüzen değer çipleri yok; bu
+    saatin sayısı özette. Kahramanın alt satırı, Kıyas başlığındaki saat ve En çok
+    ihlal'in Tür seçeneği (koyu kartın tekrarı) kalktı."""
+    for iz in ("zaman-seridi", "zs-isaret", "deger-cipi", "kahraman-alt", "encok-segmenti"):
+        assert iz not in PANO_HTML and iz not in PANO_JS and iz not in PANO_CSS, iz
+    assert '" · bu saat " + sayiMetni(degerler[simdi])' in PANO_JS
+    assert 'kiyasBasligi.append("Kıyas");' in PANO_JS
+
+
+def test_genel_bakista_kamera_bandi_yok():
+    """Kopan kamera Genel bakışta kutuda ve Kameralar kartında yazar; ayrıca turuncu
+    bant çıkmaz. Bağlantı ve sistem sorunu bandı yerinde."""
+    assert "kamera görüntü vermiyor" not in PANO_JS
+    assert "Dikkat gereken bir sorun var" in PANO_JS
+    assert "Program açık ama analiz çalışmıyor" in PANO_JS
 
 
 def test_acilis_yukleyicisi():

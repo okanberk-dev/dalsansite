@@ -21,7 +21,7 @@ const nav = (except: ShotId) => PANO_NAV.filter((s) => s.to !== except);
 const primaryNav = (to: ShotId, label: string): TourSpot => ({ ...PANO_NAV.find((s) => s.to === to)!, label, primary: true });
 
 const PANO: TourStep[] = [
-  { id: 'pano-genel', name: 'Genel bakış', title: 'Fabrika tek bakışta', body: 'Bugünkü ihlaller, son yedi gün, inceleme bekleyenler ve canlı kamera sayısı. Bir kamera görüntü vermezse en üstte söylenir.',
+  { id: 'pano-genel', name: 'Genel bakış', title: 'Fabrika tek bakışta', body: 'Bugünkü ihlaller, son yedi gün, inceleme bekleyenler ve canlı kamera sayısı. Bir kamera görüntü vermezse kutusu kırmızıya döner.',
     spots: [{ box: 'kameralari-gor', to: 'pano-kameralar', label: 'Kameraları görün', primary: true }, ...nav('pano-genel')] },
   { id: 'pano-kameralar', name: 'Kameralar', title: 'Her kamera anlık görüntüyle', body: 'Bu ekran açıkken kameraların küçültülmüş anlık görüntüsü gelir. Bağlanan ve kopan kamera rengiyle ayrılır.',
     spots: [{ box: 'kare-1', to: 'pano-kamera', label: 'Kamerayı büyütün', primary: true }, ...nav('pano-kameralar')] },

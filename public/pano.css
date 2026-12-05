@@ -1491,8 +1491,9 @@ a:hover {
    parıltı, arkada LED nokta ızgarası. Katmanlar üstten alta: yazı için koyu
    geçiş, işaret, ışık sütunu (çekirdek ve hale), parıltılar, nokta ızgarası.
    İşaret yüksekliğin %40'ı, dikeyde %34: göz bebeği %40,4'te, sütun %42'de
-   (noktanın alt kenarı) biter. Sahne çok yavaş yaklaşıp uzaklaşır (derinlik
-   hissi), "hareketi azalt" açıksa durur. */
+   (noktanın alt kenarı) biter. Alçak pencerede (1280x600, 1024x600) işaret
+   yazıya inmesin diye küçülür (background-size). Sahne çok yavaş yaklaşıp
+   uzaklaşır (derinlik hissi), "hareketi azalt" açıksa durur. */
 .sahne {
   position: absolute;
   inset: -3%;
@@ -1506,6 +1507,10 @@ a:hover {
     radial-gradient(55% 40% at 50% 40%, rgba(249, 97, 22, 0.12), transparent 72%),
     radial-gradient(circle, rgba(255, 255, 255, 0.07) 0.75px, transparent 1px) 0 0 / 16px 16px,
     #070707;
+  /* Katman boyları (sıra yukarıdakiyle aynı): işaret en çok sahnenin 470 px
+     eksiği kadar; ışık sütunu noktanın alt kenarında biter (%34 + işaret
+     boyunun beşte biri; işaret %40 iken %42) */
+  background-size: auto, auto min(40%, 100% - 470px), 100% calc(34% + min(40%, 100% - 470px) / 5), 100% calc(34% + min(40%, 100% - 470px) / 5), auto, auto, 16px 16px;
   animation: sahne-derinlik 18s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -1790,6 +1795,8 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  /* Uzun kullanıcı adı kartı genişletmesin: ad ikinci satıra iner */
+  max-width: 100%;
   min-height: 44px;
   margin: -10px 0 -14px -10px;
   padding: 0 12px 0 6px;
@@ -1803,6 +1810,11 @@ a:hover {
 .geri-bag:hover {
   background: var(--panel);
   color: var(--metin);
+}
+#kod-hesap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 .kod-kutulari {
   position: relative;
@@ -2388,12 +2400,11 @@ a:hover {
   font-weight: 500;
   text-wrap: pretty;
 }
-.onizleme-bandi,
-.kurucu-bandi {
+.onizleme-bandi {
   background: var(--mor-acik);
   color: var(--mor);
 }
-/* Bant içindeki eylem bağı satırın içinde akar (kurucu bandı "Kullanıcılar") */
+/* Bant içindeki eylem bağı satırın içinde akar */
 /* Marka Display'de 600 yok (500-600 Medium): başlık Bold'dan */
 .pano-bandi b {
   font-weight: 700;
@@ -2470,6 +2481,20 @@ a:hover {
   }
   .demo-secim .secici {
     width: 100%;
+  }
+}
+/* Telefonda Rol seçicisi içeriği kadar, Bağlantı kalan yerin hepsini alır:
+   "Kesintiden dönüyor" eşit iki sütunda kesiliyordu. Tablette değil: orada
+   açılır liste (base-select) içerik genişliğini küçük ölçer, Rol kesilirdi */
+@media (max-width: 767.98px) {
+  .demo-secimler {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+/* 360 altında yan yana iki seçiciye yer yok: alt alta, ikisi de tam genişlik */
+@media (max-width: 359.98px) {
+  .demo-secimler {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2733,13 +2758,6 @@ a:hover {
     box-shadow: 0 0 0 6px color-mix(in oklab, var(--basari-nokta) 0%, transparent);
   }
 }
-.kahraman-alt {
-  margin-top: 6px;
-  color: var(--metin-3);
-  font-size: 12.5px;
-  line-height: 18px;
-  overflow-wrap: anywhere;
-}
 .kahraman-baslik {
   display: flex;
   align-items: flex-start;
@@ -2893,6 +2911,8 @@ a:hover {
 .karo-deger.dikkat {
   color: var(--tehlike);
 }
+/* Etiket sığmazsa (320 telefon, geniş kenarlı 1280) ikinci satıra iner:
+   "2 kamera kop…" gibi asıl sözcük kesilmesin; satırdaki karolar birlikte uzar */
 .karo-etiket {
   display: block;
   margin-top: 4px;
@@ -2901,7 +2921,7 @@ a:hover {
   font-size: 13px;
   line-height: 20px;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 /* Değişim hapı (AsilPOS Delta / KPill): 22 px hap, yumuşak zemin, koyu yazı;
@@ -3009,13 +3029,21 @@ a:hover {
   font-weight: 500;
 }
 @media (pointer: coarse), (max-width: 1023.98px) {
-  .patron .grup-basligi .segment button,
   .patron .grup-basligi .bag {
     height: auto;
     min-height: var(--dokunma);
   }
+  /* Segment düğmesi görünüşte rayın içinde kalır (28 px; 44 px'lik seçili
+     dilim 34 px'lik raydan taşıp alttaki satıra biniyordu), dokunma alanı
+     görünmez bir uzantıyla 44 px */
   .patron .grup-basligi .segment button {
+    position: relative;
     min-width: var(--dokunma);
+  }
+  .patron .grup-basligi .segment button::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
   }
 }
 .grup-notu {
@@ -3220,8 +3248,12 @@ a:hover {
   stroke: var(--tur-4);
   background: var(--tur-4);
 }
+/* Tek sütun kartın genişliğinde: uzun tür adı (nowrap) sütunu açıp sayıları
+   kartın dışına, sayfayı yana kaydırmasın; ad üç noktayla kısalır, tam adı
+   title'da */
 .ters-liste {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin-top: 8px;
   font-size: 12.5px;
@@ -3335,42 +3367,6 @@ a:hover {
 .ince-cubuklar .sutun-cubuk.secili i {
   background: var(--metin);
   opacity: 1;
-}
-.deger-cipi {
-  position: absolute;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--yuzey);
-  box-shadow: var(--golge-yuzen);
-  text-align: center;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.canlandir .deger-cipi {
-  animation: cip-gel 600ms var(--egri-cikis) 250ms backwards;
-}
-@keyframes cip-gel {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 6px);
-  }
-}
-.deger-cipi b {
-  display: block;
-  color: var(--metin);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 20px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.deger-cipi span {
-  display: block;
-  color: var(--metin-3);
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
 }
 .patron .grafik-etiketleri {
   position: relative;
@@ -3688,6 +3684,12 @@ a:hover {
   color: var(--metin-3);
   font-size: 12px;
   font-weight: 600;
+}
+/* Shift+Tab ile gelinen düğme yapışkan gün başlığının (en çok 40 px) altında
+   kalmasın: odakla kayınca üstte başlık kadar pay kalır (sayfanın üst payına
+   eklenir; düzen ve görünüm değişmez) */
+.olay-grubu > ul :is(a[href], button, [tabindex]) {
+  scroll-margin-top: 48px;
 }
 .olay-grubu > ul {
   padding: 0 16px;
@@ -4649,6 +4651,9 @@ a:hover {
   bottom: 24px;
   z-index: 50;
   display: grid;
+  /* Tek sütun kutunun genişliğinde: uzun hap başlığı (nowrap) sütunu açıp
+     hapı ve kartları ekranın dışına itmesin; başlık üç noktayla kısalır */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   width: 360px;
   pointer-events: none;
@@ -5247,6 +5252,16 @@ a:hover {
     align-self: center;
     margin-top: 8px;
   }
+  /* Yatay telefonda sahne kısa (en az 160 px): altta duran çubuk bunun 60
+     px'ini alıp fotoğrafı 100 px'e sıkıştırıyordu. Burada fotoğrafın yanında
+     geniş boşluk var: çubuk geniş ekrandaki gibi sağ alt köşeye biner. 480
+     px'ten darda (yakınlaştırma) fotoğrafın çoğunu örterdi, altta kalır */
+  @media (orientation: landscape) and (max-height: 500px) and (min-width: 480px) {
+    .foto-yakinlik {
+      position: absolute;
+      margin-top: 0;
+    }
+  }
   .islem-paneli {
     margin-left: 0;
   }
@@ -5298,6 +5313,13 @@ a:hover {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* 360 px'ten dar telefonda sekme 56 px: "Kameralar" iç payı 2 px'e inince
+     kesilmeden sığar (dokunma alanı aynı) */
+  @media (max-width: 359.98px) {
+    .sekme > span {
+      padding: 0 2px;
+    }
   }
   .sekme:active {
     background: var(--press);
@@ -5533,6 +5555,18 @@ a:hover {
   html {
     scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 76px);
     scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 108px);
+  }
+}
+/* Çok alçak telefon ekranında (küçük yatay telefon, %400 yakınlaştırma)
+   yapışkan üst şerit, sekme çubuğu ve hap içeriğe 48 px bırakıyordu: üst şerit
+   yerinde durur ama yapışmaz, sayfayla kayar; gün başlığı en üste yapışır
+   (8. bölüm), üstteki odak payı küçülür */
+@media (max-width: 767.98px) and (max-height: 340px) {
+  .ust-cubuk {
+    position: static;
+  }
+  html {
+    scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   }
 }
 
@@ -6128,7 +6162,7 @@ textarea {
   border-radius: var(--kose-ic);
 }
 .kare-bos {
-  padding: 0 16px 52px;
+  padding: 0 16px 40px;
   background:
     radial-gradient(70% 60% at 50% 40%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0)),
     var(--karanlik);
@@ -6211,38 +6245,63 @@ textarea {
   background: var(--uyari-acik);
   color: var(--uyari);
 }
+/* Şerit tek satır (ad ve bölüm solda, kare hızı ve yaş sağda): iki satırlık
+   59 px'lik şerit görüntünün alt %40'ını örtüyordu, tek satırda 33 px. Bölüm
+   sığmazsa üç noktayla kısalır (tam adı title'da, düğmenin erişilebilir
+   adında ve büyütülmüş görüntünün açıklamasında); ad önce gelir, en son
+   kısalır. Aralıklar 8/4: en dar karoda (300 px) da bölüm sığar. */
 .kare-alti {
   left: 12px;
   right: 12px;
   bottom: 12px;
   z-index: 2;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 6px 8px;
   border-radius: 14px;
   background: var(--kare-cam);
   -webkit-backdrop-filter: saturate(1.6) blur(24px);
   backdrop-filter: saturate(1.6) blur(24px);
   color: var(--kare-cam-metin-2);
 }
+.kare-alti > span:first-child {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
 .kare-alti b {
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--kare-cam-metin);
   font-weight: 500;
 }
 .kare-alti small {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
   color: var(--kare-cam-metin-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kare-sag {
-  display: grid;
+  display: flex;
   flex: none;
-  justify-items: end;
-  gap: 1px;
+  align-items: baseline;
+  gap: 4px;
 }
 .kare-fps,
 .kare-yasi {
   font-family: var(--es-aralikli);
   font-size: 11px;
   white-space: nowrap;
+}
+/* Yaş her saniye değişir: genişliği iki haneli yaşa ("10 sn önce") sabit,
+   "9 sn" ile "10 sn" arasında bölüm adı kısalıp uzamasın (şerit zıplamaz) */
+.kare-yasi {
+  min-width: 5em;
+  text-align: end;
 }
 .kare-fps {
   color: var(--kare-cam-metin);
@@ -6780,7 +6839,10 @@ textarea {
     line-height: 1.15;
     text-align: center;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    /* Ad sığmazsa boşluktan ikinci satıra iner (metin aralığını açan
+       kullanıcıda "Genel bakış" kesilmesin); normal yazıda hiçbiri sarmaz.
+       Geniş menü kendi kuralında tek satır */
+    white-space: normal;
     opacity: 1;
     transform: none;
     transition: none;
@@ -6869,12 +6931,16 @@ textarea {
     line-height: 1.2;
     text-align: center;
   }
+  /* Kullanıcı adı en çok iki satır: noktadan bölünür ("fabrika." / "muduru",
+     pano.js adYaz), iki satıra da sığmazsa üç nokta; tam ad bağın title'ında */
   .hesap-bagi .hesap-adi b {
-    display: block;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     font-weight: inherit;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
   .hesap-bagi .hesap-adi small {
     display: none;
@@ -7235,7 +7301,7 @@ textarea {
   }
 }
 
-/* İnce bantlar (kurucu, şifre, birikim, site uyarısı): büyük rozet */
+/* İnce bantlar (önizleme, şifre, birikim, site uyarısı): büyük rozet */
 .pano-bandi:not(.demo-bandi),
 .site-uyarisi {
   --bant-ton: var(--uyari-nokta);
@@ -7252,7 +7318,6 @@ textarea {
   background: var(--bant-ton);
   vertical-align: 1px;
 }
-.kurucu-bandi,
 .onizleme-bandi {
   --bant-ton: var(--mor-nokta);
 }
@@ -8886,6 +8951,12 @@ textarea {
     top: max(64px, calc(env(safe-area-inset-top) + 56px));
   }
 }
+/* Çok alçak telefon ekranında üst şerit yapışmaz (DENETİM EKLERİ): başlık en üstte */
+@media (max-width: 767.98px) and (max-height: 340px) {
+  .olay-grubu > h2 {
+    top: env(safe-area-inset-top, 0px);
+  }
+}
 /* Kalıcı sakla her genişlikte inceleme düğmeleriyle aynı kenarda */
 .olay-satiri .tek-eylem > .dugme {
   justify-self: stretch;
@@ -8985,15 +9056,42 @@ textarea {
     padding-right: 1px;
     padding-left: 1px;
   }
+  /* Satır yüksekliği tam piksel (13): öğe içindeki boşluk tam sayı kalır,
+     simgeler yarım piksele düşüp bulanıklaşmaz */
   .menu-metni,
   .ray-etiketi,
   .hesap-bagi .hesap-adi {
+    font-size: 11px;
+    line-height: 13px;
+    letter-spacing: -0.01em;
+  }
+  /* Durum satırı öteki etiketlerle aynı 11 px: "Haber yok" 84 px'lik rayda
+     kesilmeden sığar */
+  .ray-durum {
+    gap: 4px;
     font-size: 11px;
     letter-spacing: -0.01em;
   }
   .logo-satiri img {
     width: 36px;
     height: 36px;
+  }
+}
+/* Alçak tablet penceresinde (yatay telefon, 1023x600) ray bir kademe sıkışır:
+   yalnız aralıklar daralır, hedefler 44 px kalır; sığmayan kısım kayar
+   (kaydırma ipucu 14. bölümde) */
+@media (min-width: 768px) and (max-width: 1023.98px) and (max-height: 640px) {
+  .kenar {
+    gap: 4px;
+    padding-block: 6px;
+  }
+  .menu > .grup-basligi,
+  .menu > .grup-basligi + .grup-basligi,
+  .menu > .menu-ogesi + .grup-basligi {
+    margin-block: 4px;
+  }
+  .kenar-alt {
+    padding-top: 4px;
   }
 }
 
@@ -9090,9 +9188,6 @@ textarea {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06),
     0 12px 32px rgba(0, 0, 0, 0.45);
-}
-:root[data-tema="koyu"] .deger-cipi {
-  background: #282828;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-tema="koyu"] .sekme-cubugu {
@@ -9686,21 +9781,26 @@ textarea {
      (sahibinin isteği 05.12.2026; bekleyen iş sayfanın içinde söylenir);
    - alt bölüm (durum, Yenile, kişi, Çıkış) araçtır: menüden bir kademe sakin
      (ikincil renk), simge yine 24 (keskinlik için tek boy). */
-@media (min-width: 1024px) {
+/* Kaydırma ipucu (tablet rayında da: alçak pencerede alt bölüm kayan kısımda
+   kalır): çubuk gizli; yalnız taşma varken üstte ya da altta ince gölge
+   (local katmanlar içerikle kayar, scroll katmanlar sabit kalır) */
+@media (min-width: 768px) {
   :root[data-kit="yumusak"] .kenar {
-    border: 0;
-    border-radius: var(--kit-kose-2);
-    /* Kaydırma ipucu: çubuk gizli; yalnız taşma varken üstte ya da altta ince
-       gölge (local katmanlar içerikle kayar, scroll katmanlar sabit kalır) */
     background:
       linear-gradient(var(--yuzey) 30%, transparent) center top / 100% 24px no-repeat local,
       linear-gradient(transparent, var(--yuzey) 70%) center bottom / 100% 24px no-repeat local,
       radial-gradient(farthest-side at 50% 0, var(--cizgi-guclu), transparent) center top / 100% 8px no-repeat scroll,
       radial-gradient(farthest-side at 50% 100%, var(--cizgi-guclu), transparent) center bottom / 100% 8px no-repeat scroll,
       var(--yuzey);
-    box-shadow: var(--kit-golge-3);
     /* Klavyeyle en alttaki öğeye gelince odak halkası kenara yapışıp kesilmesin */
     scroll-padding-block: var(--kit-b2);
+  }
+}
+@media (min-width: 1024px) {
+  :root[data-kit="yumusak"] .kenar {
+    border: 0;
+    border-radius: var(--kit-kose-2);
+    box-shadow: var(--kit-golge-3);
   }
   :root[data-kit="yumusak"] .logo-satiri { border-radius: var(--kit-kose-1); }
   :root[data-kit="yumusak"] .menu-ogesi,
@@ -9803,6 +9903,36 @@ textarea {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+/* Alçak pencerede (1366x768 dizüstünde tarayıcı çubuklarıyla ~650) fareyle
+   satır 46: simge 24 ve tam pikselde kalır, iç pay ve simge-ad arası 2;
+   Çıkış kesilmeden sığar. 640 ve altı aşağıdaki kademe */
+@media (min-width: 1024px) and (max-height: 700px) and (pointer: fine) {
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu-ogesi,
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .hesap-bagi,
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .kenar-alt .ikon-dugme {
+    min-height: 46px;
+    padding-block: 2px;
+    gap: 2px;
+  }
+}
+/* Dokunmatik alçak ekranda (1024x600 tablet) satır 44 (dokunma alanı) ve
+   aralıklar daralır; sığmayan kısım kayar, ipucu gölgesi görünür */
+@media (min-width: 1024px) and (max-height: 700px) and (pointer: coarse) {
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .kenar {
+    gap: 2px;
+    padding-block: 4px;
+  }
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu-ogesi,
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .hesap-bagi,
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .kenar-alt .ikon-dugme {
+    min-height: 44px;
+    padding-block: 1px;
+    gap: 2px;
+  }
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu { gap: 1px; }
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .menu > .menu-ogesi + .grup-basligi { margin-block: 2px; }
+  :root[data-kit="yumusak"]:not([data-kenar="genis"]) .kenar-alt { gap: 1px; padding-top: 4px; }
 }
 /* Çok alçak pencerede (600 px dolayı) ray bir kademe daha sıkışır: fareyle
    simge 20, alt bölüm 40; Çıkış kesilmeden sığar */
@@ -10008,6 +10138,12 @@ textarea {
   :root[data-kit="yumusak"][data-kenar="genis"] .menu > .grup-basligi:first-child { margin-top: 0; }
   :root[data-kit="yumusak"][data-kenar="genis"] .menu-ogesi,
   :root[data-kit="yumusak"][data-kenar="genis"] .ray-durum { min-height: 36px; }
+}
+/* Dokunmatikte satırlar 44 kalır, yalnız üst boşluklar daralır (1280x600) */
+@media (min-width: 1024px) and (max-height: 700px) and (pointer: coarse) {
+  :root[data-kit="yumusak"][data-kenar="genis"] .kenar { padding-block: var(--kit-b3); }
+  :root[data-kit="yumusak"][data-kenar="genis"] .logo-satiri { margin-bottom: var(--kit-b2); }
+  :root[data-kit="yumusak"][data-kenar="genis"] .menu > .menu-ogesi + .grup-basligi { margin-top: var(--kit-b2); }
 }
 
 /* Segment (iki-üç seçenekli anahtar): ton iz, seçili beyaz başparmak, köşe 8 */
@@ -10344,7 +10480,6 @@ textarea {
 :root[data-kit="yumusak"] .tespit[data-ton="vurgu"],
 :root[data-kit="yumusak"] .siddet[data-ton="vurgu"],
 :root[data-kit="yumusak"] .uyari-bandi.turuncu,
-:root[data-kit="yumusak"] .kurucu-bandi,
 :root[data-kit="yumusak"] .onizleme-bandi,
 :root[data-kit="yumusak"] .inceleme-bandi,
 :root[data-kit="yumusak"] .durum-notu {
@@ -10513,7 +10648,7 @@ textarea {
 }
 
 /* ---------------------------------------------------------------------------
-   7b. İNCE BANTLAR (.pano-bandi: kurucu / şifre / birikim / önizleme,
+   7b. İNCE BANTLAR (.pano-bandi: şifre / birikim / önizleme,
    .site-uyarisi) ve FORM İÇİ (.oturum-bandi, .hata-kutusu).
    Simge (maske) solda, ton çubuğu sol kenarda, yıkama zemini. */
 :root[data-kit="yumusak"] .pano-bandi:not(.demo-bandi),
@@ -10605,6 +10740,12 @@ textarea {
   border: 0;
   border-radius: var(--kit-kose-2);
   box-shadow: var(--kit-golge-1);
+}
+/* Telefonda şeridin seçicisi kendi küçük okuyla (14 px, sağdan 9): kitin 40
+   px'lik sağ payı metne yer bırakmıyordu. Geniş ekranda seçici içeriği kadar,
+   orada pay aynı kalır */
+@media (max-width: 767.98px) {
+  :root[data-kit="yumusak"] .demo-secim .secici { padding-right: 30px; }
 }
 :root[data-kit="yumusak"] .demo-hapi { border-radius: var(--kit-kose-tam); font-weight: 600; }
 
@@ -10985,6 +11126,44 @@ textarea {
 :root[data-kit="yumusak"] .bildirimler .tespit { pointer-events: auto; }
 /* Kartlar kendiliğinden açılmaz: hapa basınca açılır (pano.js tespitAcikAyarla) */
 :root[data-kit="yumusak"] .tespit-listesi[hidden] { display: none; }
+/* Alçak ekranda (yatay telefon, yakınlaştırma) açık liste ekranın üstüne ve
+   yapışkan üst şeride taşmasın: kendi içinde kayar, "Kartı kapat" görünür
+   kalır. Kayan kutu kartın gölgesini kırpar: yalnız kartların sığmadığı
+   boylarda (masaüstünde iki kart, 2 × 166 + 8 = 340: 450 px'ten alçak;
+   tablette tek kart, 170: 300 px'ten alçak; telefonda 480 ve altı).
+   Listenin altında hap, ara ve boş bildirim listesinin arası: masaüstünde
+   24 + 8 + 46 + 8 = 86, telefonda 86 + 8 + 50 + 8 = 152. Masaüstünde üstte 24 pay.
+   Odak halkası (2 + 2 px) kayan kutuda kırpılmasın: 4 px iç pay, aynı kadar
+   negatif dış pay (kartların yeri değişmez, sınıra 8 eklenir). Kart dışı
+   boşluk tıklamayı yutmaz: kutu pointer-events: none kalır, kartın üstünde
+   tekerlek ve dokunma listeyi kaydırır. */
+@media (min-width: 1024px) and (max-height: 449.98px), (max-height: 299.98px), (max-width: 767.98px) and (max-height: 480px) {
+  :root[data-kit="yumusak"] .tespit-listesi:not([hidden]) {
+    max-height: calc(100vh - 102px);
+    max-height: calc(100dvh - 102px);
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 4px;
+  }
+}
+/* Telefon: üstte 64 üst şerit + 8 pay */
+@media (max-width: 767.98px) and (max-height: 480px) {
+  :root[data-kit="yumusak"] .tespit-listesi:not([hidden]) {
+    max-height: max(104px, calc(100vh - 216px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    max-height: max(104px, calc(100dvh - 216px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  }
+}
+/* 340 ve altında üst şerit yapışmaz, sayfayla kayar (DENETİM EKLERİ): liste
+   onun yerini de kullanır, üstte yalnız 8 pay. 568x320'de kart (136) sığar,
+   karar düğmeleri kesilmez; daha alçakta (320x256) liste yine kayar */
+@media (max-width: 767.98px) and (max-height: 340px) {
+  :root[data-kit="yumusak"] .tespit-listesi:not([hidden]) {
+    max-height: max(104px, calc(100vh - 152px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    max-height: max(104px, calc(100dvh - 152px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  }
+}
 /* Yeni ihlal hapı: içeriğin önüne çıkmadan sağ altta tek satır (gece paneli).
    Solda ton noktası (kritik kırmızı, yüksek turuncu), sayı ve en önemlisinin
    adı, açılır oku; sağda hepsini kapatan çarpı. */
@@ -11082,7 +11261,8 @@ textarea {
   color: var(--karanlik-metin);
 }
 :root[data-kit="yumusak"] .tespit > .geri-sayim { grid-column: 1 / -1; }
-@media (max-width: 639.98px) {
+/* Sıkı kart dar telefonda ve alçak telefon ekranında (yatay): kart listeye sığar */
+@media (max-width: 639.98px), (max-width: 767.98px) and (max-height: 480px) {
   :root[data-kit="yumusak"] .tespit {
     grid-template-columns: 56px minmax(0, 1fr);
     gap: 10px 12px;
@@ -11362,7 +11542,7 @@ textarea {
      renkli (İncelendi yeşil, Yanlış alarm nötr), klavye kısayolu tuşları,
      ayrıntı listesi kart gibi;
    - YENİ (isteğe bağlı, HTML örnekleri dedektor.html'de): tespit kutusu
-     katmanı (.tespit-katmani), zaman şeridi (.zaman-seridi), yakalama düğmesi
+     katmanı (.tespit-katmani), yakalama düğmesi
      (.yakala), tarama örtüsü (.yz-tarama), bölge çipi (.bolge-cipi),
      canlı rozeti (.canli-rozet).
    Konumlar (kutu x/y/en/boy, şeritteki yer, güven) satır içi stille değil
@@ -11561,6 +11741,13 @@ textarea {
   font-size: 12px;
   font-weight: 600;
 }
+/* 360 px'ten dar ekranda (320 telefon, %400 yakınlaştırma) Önceki / sayaç /
+   Sonraki iz'e sığsın: Sonraki pencereden taşıyor, pencere yana kayıyordu.
+   Simgeli düğmenin 16/24 px payı (13. bölüm) kimlikle yenilir */
+@media (max-width: 359.98px) {
+  :root[data-kit="yumusak"] #inceleme-gezinti > .dugme { padding-inline: 12px; }
+  :root[data-kit="yumusak"] .inceleme-gezinti .sayi { padding-inline: 4px; }
+}
 /* Klavye kısayolu tuşu (Behance/2026: tuş başlığı gibi, alt kenarı kalın) */
 :root[data-kit="yumusak"] .kisayol,
 :root[data-kit="yumusak"] kbd {
@@ -11757,73 +11944,6 @@ textarea {
 :root[data-kit="yumusak"] .nesne-cipi[data-nesne="arac"] { --nesne: var(--ajan-arac); }
 :root[data-kit="yumusak"] .nesne-cipi[data-nesne="kkd"] { --nesne: var(--ajan-kkd); }
 :root[data-kit="yumusak"] .nesne-cipi[data-nesne="bolge"] { --nesne: var(--ajan-bolge); }
-
-/* ---- 21f. YENİ · ZAMAN ŞERİDİ (.zaman-seridi): günün ihlalleri bir şeritte.
-   <div class="zaman-seridi" role="img" aria-label="Bugün 4 ihlal">
-     <span class="zs-isaret" data-ton="tehlike" data-konum="34.5" title="08:17 Baret yok"></span>
-     <span class="zs-oynatici" data-konum="52"></span>
-     <span class="zs-etiket">00</span><span class="zs-etiket">06</span>…
-   </div> */
-:root[data-kit="yumusak"] .zaman-seridi {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  height: 56px;
-  padding: 0 2px;
-  border-radius: 12px;
-  background:
-    repeating-linear-gradient(90deg, var(--cizgi-guclu) 0 1px, transparent 1px calc(100% / 48)) 0 12px / 100% 14px no-repeat,
-    repeating-linear-gradient(90deg, var(--metin-3) 0 1px, transparent 1px calc(100% / 8)) 0 8px / 100% 22px no-repeat,
-    var(--kuyu);
-  box-shadow: inset 0 0 0 1px var(--cizgi);
-}
-:root[data-kit="yumusak"] .zs-etiket {
-  padding: 0 4px 6px;
-  color: var(--metin-3);
-  font-family: var(--es-aralikli);
-  font-size: 10.5px;
-}
-:root[data-kit="yumusak"] .zs-isaret {
-  --konum: 0;
-  --ton-nokta: var(--uyari-nokta);
-  position: absolute;
-  left: calc(var(--konum) * 1%);
-  top: 6px;
-  width: 4px;
-  height: 26px;
-  margin-left: -2px;
-  border-radius: 2px;
-  background: var(--ton-nokta);
-  box-shadow: 0 0 10px color-mix(in oklab, var(--ton-nokta) 60%, transparent);
-}
-:root[data-kit="yumusak"] .zs-isaret[data-ton="tehlike"] { --ton-nokta: var(--tehlike-nokta); }
-:root[data-kit="yumusak"] .zs-isaret[data-ton="vurgu"] { --ton-nokta: var(--marka-vurgu); }
-:root[data-kit="yumusak"] .zs-isaret[data-ton="bilgi"] { --ton-nokta: var(--bilgi-nokta); }
-:root[data-kit="yumusak"] .zs-isaret[data-durum="yanlis"] { opacity: 0.35; box-shadow: none; }
-/* Panoda: Gün boyu kartında grafiğin altında (pano.js zamanSeridiCiz) */
-:root[data-kit="yumusak"] #grafik-karti .zaman-seridi { margin-top: 12px; }
-:root[data-kit="yumusak"] .zs-oynatici {
-  --konum: 0;
-  position: absolute;
-  left: calc(var(--konum) * 1%);
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--metin);
-}
-:root[data-kit="yumusak"] .zs-oynatici::before {
-  content: "";
-  position: absolute;
-  top: -4px;
-  left: -5px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--metin);
-  box-shadow: 0 0 0 3px var(--yuzey);
-}
 
 /* ---- 21g. YENİ · YAKALAMA DÜĞMESİ (.yakala) ve FLAŞ
    Anlık görüntü alma: yuvarlak düğme, iç halka; basınca hedef görüntüde flaş.

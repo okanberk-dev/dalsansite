@@ -22,7 +22,7 @@ export type Device = 'desktop' | 'phone';
 export interface Shot { src: ImageMetadata; device: Device; label: string; alt: string }
 
 export const SHOTS = {
-  'pano-genel': { src: panoGenel, device: 'desktop', label: 'Genel bakış', alt: 'Uzak izleme panosu, genel bakış: bugünkü ihlal sayısı, son 7 gün, inceleme bekleyen ihlaller ve canlı kamera sayısı; iki kameranın görüntü vermediğini söyleyen uyarı, saatlik ihlal grafiği, günün ihlallerini saatine göre dizen zaman şeridi ve kameraların durumu.' },
+  'pano-genel': { src: panoGenel, device: 'desktop', label: 'Genel bakış', alt: 'Uzak izleme panosu, genel bakış: bugünkü ihlal sayısı, son 7 gün, inceleme bekleyen ihlaller ve canlı kamera sayısı (ikisi kopuk); saatlik ihlal grafiği, son yedi günün kıyası ve ihlal türleri, kameraların durumu.' },
   'pano-kameralar': { src: panoKameralar, device: 'desktop', label: 'Kameralar', alt: 'Panonun kameralar ekranı: altı kameranın anlık görüntüsü, kişilerin üzerinde kutular; biri bağlanıyor, biri bağlantı yok diye işaretli.' },
   'pano-kamera': { src: panoKamera, device: 'desktop', label: 'Kamera', alt: 'Bir kameranın büyük anlık görüntüsü, kameranın adı ve bölümü; altta Yeniden bağla düğmesi.' },
   'pano-olaylar': { src: panoOlaylar, device: 'desktop', label: 'Olaylar', alt: 'Panonun olaylar ekranı: baret yok, yasak bölge, yelek yok gibi ihlaller önem rozetiyle; her birinde kanıt fotoğrafı, Doğru alarm ve Yanlış alarm düğmeleri.' },

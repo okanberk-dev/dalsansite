@@ -204,11 +204,8 @@ function panoyuBaslat() {
   };
 
   // Her ekranda görünen bantların metinleri (docs/19 §3.1, O10).
-  // Kurucu bandı: başlık, açıklama ve "Kullanıcılar" bağı (Yumuşak Kit UYARILAR.md §4)
-  const KURUCU_BANT = [
-    "Kurucu hesabıyla girdiniz.",
-    "Tam yetkilidir ve işlem kaydında adınız görünmez; günlük işler için herkese kendi hesabını açın.",
-  ];
+  // Kurucu hesabıyla girişte her ekranda çıkan bant kaldırıldı (5.12.2026): gezinirken
+  // önüne çıkmasın. Kurucunun hesabı Hesabım'da yine bu metinle anlatılır.
   const KURUCU_HESABIM =
     "Kurucu hesabının şifresi buradan değiştirilmez; değişmesi gerekirse sistem " +
     "yöneticinize başvurun.";
@@ -244,7 +241,6 @@ function panoyuBaslat() {
   let olayTuru = "hepsi";
   let yalnizBekleyen = false;
   let grafikDonemi = "bugun";
-  let encokGrubu = "yer";
   let aktifGorunum = "genel";
   let sonEtkilesim = Date.now();
   let seciliMesaj = null;
@@ -684,15 +680,6 @@ function panoyuBaslat() {
     const onizlemeBant = $("onizleme-bandi");
     onizlemeBant.hidden = !onizleme;
     if (onizleme) yaz(onizlemeBant, ONIZLEME_BANT);
-    const kurucu = !!(oturum && oturum.kurucu);
-    $("kurucu-bandi").hidden = !kurucu;
-    if (kurucu && !$("kurucu-bandi").firstChild) {
-      const bant = $("kurucu-bandi");
-      bant.append(el("b", "", KURUCU_BANT[0]), " " + KURUCU_BANT[1] + " ");
-      const bag = el("a", "bag", "Kullanıcılar");
-      bag.href = "#kullanicilar";
-      bant.appendChild(bag);
-    }
     const degismeli = !!(oturum && oturum.sifre_degismeli);
     $("sifre-bandi").hidden = !degismeli;
     if (degismeli) yaz($("sifre-bandi"), SIFRE_BANT);
@@ -725,7 +712,11 @@ function panoyuBaslat() {
     adYaz($("hesabim-ad"), oturum.ad);
     $("hesabim-rol").textContent = rolAdi;
     $("hesabim-bas").textContent = basHarfler(oturum.ad);
-    $("kenar-ad").textContent = oturum.ad;
+    // Rayda ad en çok iki satır, noktadan bölünür; sığmazsa tam ad üstüne
+    // gelince okunur. İpucu adın kendisinde: bağda olsa ekran okuyucu adı bir
+    // de açıklama diye okurdu (tam ad bağın erişilebilir adında)
+    adYaz($("kenar-ad"), oturum.ad);
+    $("kenar-ad").title = oturum.ad + (rolAdi ? " (" + rolAdi + ")" : "");
     $("kenar-rol").textContent = rolAdi;
     $("kenar-bas").textContent = basHarfler(oturum.ad);
     // Bağ Sistem ekranını açar: ekran okuyucu yalnız kullanıcı adını duymasın
@@ -1317,6 +1308,8 @@ function panoyuBaslat() {
 
   window.addEventListener("hashchange", function () {
     if (!gorunumAdi()) return;
+    // Ekran değişince açık yeni ihlal kartları kapanır, hap yerinde kalır
+    if (tespitAcik) tespitAcikAyarla(false);
     gorunumuUygula();
     window.scrollTo(0, 0);
     // Ekran değişti: odak menüde kalmasın, okuyucu yeni başlığı duysun
@@ -1417,12 +1410,12 @@ function panoyuBaslat() {
     }
     if (aktifGorunum !== "genel" || !rapor) return null;
 
-    // Canlı: Genel bakışta dikkat gereken sorunlar tek uyarıda
+    // Canlı: Genel bakışta dikkat gereken sistem sorunları tek uyarıda. Kopan kamera
+    // burada ayrıca söylenmez (5.12.2026): aynı ekranda "2 kamera kopuk" kutusunda ve
+    // Kameralar kartında adıyla yazıyor; uzun süre kopuk kalan kamera bandı kalıcı
+    // yapıyordu. Sistem şeridindeki aynı kameranın sorunu da bu yüzden atlanır.
     const sistem = rapor.sistem;
-    // Bağlantısı kopan kamera önce, yeniden bağlanan sonra yazılır
-    const kopuklar = rapor.kameralar
-      .filter((k) => k.durum !== "pasif" && k.durum !== "online")
-      .sort((a, b) => (a.durum === "offline" ? 0 : 1) - (b.durum === "offline" ? 0 : 1));
+    const kopuklar = rapor.kameralar.filter((k) => k.durum !== "pasif" && k.durum !== "online");
     const liste = [...sistem.sorunlar];
     if (rapor.sayilar.aktif_kural === 0 && rapor.sayilar.kamera_toplam > 0) {
       liste.push("Aktif kural yok: kural kurulmadan ihlal üretilmez.");
@@ -1437,28 +1430,15 @@ function panoyuBaslat() {
         eylem: kopuklar.length ? "kameralar" : "",
       };
     }
-    if (kopuklar.length) {
-      const parcalar = kopuklar.map(
-        (k) => k.ad + " " + (KAMERA_DURUMLARI[k.durum] || KAMERA_DURUMLARI.offline)[0].toLocaleLowerCase("tr-TR")
-      );
-      return {
-        sinif: "turuncu",
-        ikon: "i-kamera",
-        baslik: kopuklar.length + " kamera görüntü vermiyor",
-        alt: parcalar.join(", ") + ". O alanlar şu an izlenmiyor.",
-        // Aynı kameranın sistem şeridindeki sorunu başlıkta zaten söylendi
-        liste: liste.filter((m) => !kopuklar.some((k) => m.includes(k.ad))),
-        eylem: "kameralar",
-      };
-    }
-    if (liste.length) {
+    const kameraDisi = liste.filter((m) => !kopuklar.some((k) => m.includes(k.ad)));
+    if (kameraDisi.length) {
       return {
         sinif: "turuncu",
         ikon: "i-uyari",
         // Tek sorun: liste yerine açıklamada sorunun kendisi (UYARILAR.md §4)
-        baslik: liste.length === 1 ? "Dikkat gereken bir sorun var" : "Dikkat gereken " + liste.length + " sorun var",
-        alt: liste.length === 1 ? liste[0] : "",
-        liste: liste.length === 1 ? [] : liste,
+        baslik: kameraDisi.length === 1 ? "Dikkat gereken bir sorun var" : "Dikkat gereken " + kameraDisi.length + " sorun var",
+        alt: kameraDisi.length === 1 ? kameraDisi[0] : "",
+        liste: kameraDisi.length === 1 ? [] : kameraDisi,
       };
     }
     return null;
@@ -1500,6 +1480,9 @@ function panoyuBaslat() {
     yaz($("ray-durum-metni"), hap.sinif === "basari" ? hap.metin : "");
     $("ray-durum-metni").hidden = hap.sinif !== "basari";
     rayDurum.setAttribute("aria-label", "Bağlantı: " + hap.metin + (hap.saat ? ", " + hap.saat : "") + "; Genel bakış");
+    // Dar rayda yazı kısalırsa tam durum üstüne gelince okunur. İpucu yazının
+    // kendisinde: bağda olsa ekran okuyucu durumu bir de açıklama diye okurdu
+    $("ray-saat").title = "Bağlantı: " + hap.metin + (hap.saat ? ", " + hap.saat : "");
 
     const uyari = uyariBilgisi(veri);
     const bant = $("durum-bandi");
@@ -1613,11 +1596,11 @@ function panoyuBaslat() {
   }
 
   /* Kahramanın üst satırı (AsilPOS'un "GÜN AÇIK · AZ ÖNCE · 4 Aralık 2026 Cuma"sı):
-     bağlantı noktası, durum ve son raporun saati büyük harfle, tarih soluk; altında
-     son olayın saati ve adı. */
+     bağlantı noktası, durum ve son raporun saati büyük harfle, tarih soluk. Altındaki
+     "Fabrika canlı izleniyor · son ihlal ..." satırı kaldırıldı (5.12.2026): üst satırı
+     ve Son olaylar'ın ilk satırını tekrar ediyordu. */
   function kahramanCiz(veri) {
     const hap = hapBilgisi(veri);
-    const durum = baglantiDurumu(veri);
     $("kahraman-nokta").className = "canli-nokta" + (hap.sinif ? " " + hap.sinif : "");
     const ust = [hap.metin, hap.saat].filter(Boolean).join(" · ");
     yaz($("kahraman-durum"), ust.toLocaleUpperCase("tr-TR"));
@@ -1632,12 +1615,6 @@ function panoyuBaslat() {
         timeZone: eskiRaporGunu() ? "UTC" : SAAT_DILIMI,
       })
     );
-    const rapor = veri.rapor;
-    const son = rapor && rapor.son_olaylar.find((o) => o.tur === "ihlal");
-    let alt = durum === "canli" ? "Fabrika canlı izleniyor" : durum === "kapandi" ? "Program kapalı" : "Fabrikadan haber bekleniyor";
-    if (son) alt += " · son ihlal " + tarihSaatMetni(son.zaman) + ", " + son.baslik + (son.yer ? " (" + son.yer + ")" : "");
-    else if (rapor) alt += " · bugün henüz ihlal yok";
-    yaz($("kahraman-alt"), alt);
   }
 
   /* Kıyas kartı (AsilPOS'un bloklu mini grafiği): bugün turuncu ve üstünde sayı hapı;
@@ -1655,11 +1632,12 @@ function panoyuBaslat() {
       { ad: "G. hafta", uzun: "Geçen hafta bugün", deger: g ? g[6] : null },
       { ad: "Ort.", uzun: "Önceki 7 gün ortalaması", deger: ort },
     ];
-    // Başlık tek satır: "Kıyas" ve soluk zaman damgası (dar kartta bağ alta
-    // düşmesin; En çok ihlal · son 7 gün ile aynı biçim)
+    // Başlık "Kıyas"; rapor eski bir güne aitse soluk gün adı (En çok ihlal · son 7
+    // gün ile aynı biçim). Şimdiki saat yazılmaz: menüde ve üst satırda zaten var.
     const kiyasBasligi = $("kiyas-baslik");
     temizle(kiyasBasligi);
-    kiyasBasligi.append("Kıyas ", el("span", "grup-soluk", "· " + (eskiGun ? raporGunuEtiketi(eskiGun) : saatMetni(new Date(simdiMs()).toISOString()))));
+    kiyasBasligi.append("Kıyas");
+    if (eskiGun) kiyasBasligi.append(" ", el("span", "grup-soluk", "· " + raporGunuEtiketi(eskiGun)));
     const enCok = Math.max(1, ...kalemler.map((k) => k.deger || 0));
     const kutu = $("kiyas-grafigi");
     kutu.classList.toggle("canlandir", !kutu.dataset.cizildi);
@@ -1747,7 +1725,10 @@ function panoyuBaslat() {
       const satir = el("li");
       const sol = el("span", "ters-ad");
       sol.appendChild(el("i", g.renk));
-      sol.appendChild(el("span", "", g.ad));
+      // Uzun tür adı satırda üç noktayla kısalır: tam adı üstüne gelince
+      const ad = el("span", "", g.ad);
+      ad.title = g.ad;
+      sol.appendChild(ad);
       satir.appendChild(sol);
       const sag = el("span", "ters-sayi");
       sag.appendChild(el("b", "", sayiMetni(g.sayi)));
@@ -1831,10 +1812,11 @@ function panoyuBaslat() {
   });
 
   /* İnce çubuklu grafik (AsilPOS'un "Gün boyu" grafiği, KeelPanel ThinBars): her
-     dilim (saat ya da gün) altı ince çubuk; geçmiş gri, vurgulu aralık turuncu (bugün
-     son iki saat, 14 günde bugün; rapor eskiyse en yoğun dilim), gelecek soluk.
-     En yoğun dilim ve şimdi yüzen değer çipinde; eksen hap. Dilime dokununca değeri
-     altında yazılır. */
+     dilim (saat ya da gün) altı ince çubuk; geçmiş gri, şimdiki dilim turuncu (bu saat,
+     14 günde bugün; rapor eskiyse en yoğun dilim), gelecek soluk. Eksende de aynı dilim
+     turuncu. Toplam, en yoğun dilim ve bu saatin sayısı başlığın altındaki özette yazar;
+     çubukların üstünde yüzen çip yok (5.12.2026: çubukları örtüyor, özeti tekrar
+     ediyordu). Dilime dokununca değeri altında yazılır. */
   const SERIT = 6;
   function grafigiCiz(rapor) {
     const gunlukVar = !!rapor.gunluk;
@@ -1862,8 +1844,7 @@ function panoyuBaslat() {
     const tabanMs = eskiGun ? eskiGun.getTime() : simdiMs();
     $("grafik-segmenti").querySelector('[data-grafik="bugun"]').textContent = raporGunuEtiketi(eskiGun);
     const tepe = degerler.indexOf(enCok);
-    const vurguBas = simdi >= 0 ? (bugun ? Math.max(0, simdi - 1) : simdi) : tepe;
-    const vurguSon = simdi >= 0 ? simdi : tepe;
+    const vurgu = simdi >= 0 ? simdi : tepe;
     const adi = function (i) {
       if (bugun) return String(i).padStart(2, "0") + ":00";
       const gun = new Date(tabanMs - (n - 1 - i) * 86400000);
@@ -1871,7 +1852,7 @@ function panoyuBaslat() {
     };
     const cubuklar = el("div", "ince-cubuklar");
     degerler.forEach(function (deger, i) {
-      const vurgulu = enCok > 0 && i >= vurguBas && i <= vurguSon;
+      const vurgulu = enCok > 0 && i === vurgu;
       const gelecek = simdi >= 0 && i > simdi;
       const sutun = el("div", "sutun-cubuk" + (vurgulu ? " vurgu" : "") + (gelecek ? " gelecek" : "") + (i === simdi ? " simdi" : ""));
       sutun.title = adi(i) + " · " + deger + " ihlal";
@@ -1889,31 +1870,12 @@ function panoyuBaslat() {
       cubuklar.appendChild(sutun);
     });
     kutu.appendChild(cubuklar);
-    // Yüzen değer çipleri: en yoğun dilim ve şimdi (değeri varsa). İkisi yan
-    // yanaysa (eksenin beşte birinden yakın) çipler üst üste binmesin: yalnız şimdi.
-    if (enCok > 0) {
-      let cipler = [tepe];
-      if (simdi >= 0 && simdi !== tepe && degerler[simdi] > 0) {
-        cipler = Math.abs(simdi - tepe) / n < 0.2 ? [simdi] : [tepe, simdi];
-      }
-      for (const i of cipler) {
-        const cip = el("div", "deger-cipi");
-        cip.setAttribute("aria-hidden", "true");
-        cip.appendChild(el("b", "", sayiMetni(degerler[i]) + " ihlal"));
-        const kisa = bugun ? adi(i) : new Date(tabanMs - (n - 1 - i) * 86400000).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: SAAT_DILIMI });
-        const not = i === simdi ? (i === tepe ? kisa + " · " + (bugun ? "bu saat" : "bugün") + ", en yoğun" : kisa + " · " + (bugun ? "bu saat" : "bugün")) : kisa + " · en yoğun";
-        cip.appendChild(el("span", "", not));
-        cip.style.left = Math.min(88, Math.max(12, ((i + 0.5) / n) * 100)) + "%";
-        cip.style.bottom = "calc(" + Math.min(74, (degerler[i] / enCok) * 100) * 1.5 + "px + 8px)";
-        kutu.appendChild(cip);
-      }
-    }
     // Hap eksen: 24 saatte üç saatte bir, 14 günde iki günde bir
     const adim = n > 14 ? 3 : 2;
     degerler.forEach(function (deger, i) {
       if ((n - 1 - i) % adim !== 0 && bugun === false) return;
       if (bugun && i % adim !== 0) return;
-      const vurgulu = enCok > 0 && i >= vurguBas && i <= vurguSon;
+      const vurgulu = enCok > 0 && i === vurgu;
       const gelecek = simdi >= 0 && i > simdi;
       const metin = bugun
         ? String(i).padStart(2, "0")
@@ -1931,7 +1893,9 @@ function panoyuBaslat() {
       const toplam = toplamAl(degerler);
       ozet = eskiGun ? gunAdi + " ihlal yoktu" : "Bugün henüz ihlal yok";
       if (toplam) {
-        ozet = gunAdi + " " + sayiMetni(toplam) + " ihlal · en yoğun saat " + String(tepe).padStart(2, "0") + ":00 (" + enCok + ")";
+        ozet = gunAdi + " " + sayiMetni(toplam) + " ihlal · en yoğun saat " + String(tepe).padStart(2, "0") + ":00 (" + sayiMetni(enCok) + ")";
+        // Turuncu çubuk bu saat: sayısı da özette (yüzen çipin yerine)
+        if (simdi >= 0) ozet += " · bu saat " + sayiMetni(degerler[simdi]);
       }
     } else {
       const bu = toplamAl(degerler.slice(7));
@@ -1940,63 +1904,6 @@ function panoyuBaslat() {
     }
     $("grafik-ozet").textContent = ozet;
     kutu.setAttribute("aria-label", (bugun ? gunAdi + " saat saat ihlal. " : "Son 14 gün günlük ihlal. ") + ozet);
-    zamanSeridiCiz(rapor, bugun, eskiGun, gunAdi);
-  }
-
-  // Türkiye'de gün ("2026-12-04") ve günün dakikası
-  const TURKIYE_SAATI = new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: SAAT_DILIMI,
-  });
-  function turkiyeAni(ms) {
-    const p = {};
-    for (const x of TURKIYE_SAATI.formatToParts(new Date(ms))) p[x.type] = x.value;
-    return { gun: p.year + "-" + p.month + "-" + p.day, dakika: Number(p.hour) * 60 + Number(p.minute) };
-  }
-
-  /* Zaman şeridi (Yumuşak Kit, pano.css 21f): yalnız "Bugün" döneminde, raporun
-     gününün son olaylardaki ihlalleri 24 saate dizilir; rapor bugünse şimdi
-     çizgisi. Renk önemden (kritik kırmızı, yüksek turuncu, orta sarı, düşük
-     mavi); yanlış alarm solgun. Son olaylar en çok 50 olaydır: çok yoğun günde
-     şerit günün tamamını değil son 50 olayı gösterir (günün sayısı grafikte). */
-  const SERIT_TONU = { critical: "tehlike", high: "vurgu", low: "bilgi" };
-  function zamanSeridiCiz(rapor, bugun, eskiGun, gunAdi) {
-    const serit = $("zaman-seridi");
-    serit.hidden = !bugun || !kitAcik();
-    if (serit.hidden) return;
-    temizle(serit);
-    const gun = eskiGun ? eskiGun.toISOString().slice(0, 10) : turkiyeAni(simdiMs()).gun;
-    let sayi = 0;
-    for (const o of rapor.son_olaylar) {
-      if (o.tur !== "ihlal" || !o.zaman) continue;
-      const an = turkiyeAni(Date.parse(o.zaman));
-      if (an.gun !== gun) continue;
-      sayi += 1;
-      const isaret = el("span", "zs-isaret");
-      if (SERIT_TONU[o.onem]) isaret.dataset.ton = SERIT_TONU[o.onem];
-      if (o.durum === "false_alarm") isaret.dataset.durum = "yanlis";
-      isaret.dataset.konum = ((an.dakika / 1440) * 100).toFixed(2);
-      isaret.title = saatMetni(o.zaman) + " " + o.baslik + (o.yer ? " · " + o.yer : "");
-      serit.appendChild(isaret);
-    }
-    if (!eskiGun) {
-      const oynatici = el("span", "zs-oynatici");
-      oynatici.dataset.konum = ((turkiyeAni(simdiMs()).dakika / 1440) * 100).toFixed(2);
-      serit.appendChild(oynatici);
-    }
-    for (const saat of ["00", "06", "12", "18", "24"]) serit.appendChild(el("span", "zs-etiket", saat));
-    // CSSOM ile hemen (kit.js de izler; çizim beklemesin)
-    if (window.panoKit) for (const oge of serit.querySelectorAll("[data-konum]")) window.panoKit.yaz(oge);
-    serit.setAttribute(
-      "aria-label",
-      gunAdi + " zaman şeridi: " + (sayi ? sayiMetni(sayi) + " ihlal saatine göre dizili" : "ihlal yok") +
-        (eskiGun ? "" : ", şimdi " + saatMetni(new Date(simdiMs()).toISOString()))
-    );
   }
 
   function olayDurumBilgisi(o) {
@@ -2070,19 +1977,12 @@ function panoyuBaslat() {
     }
   }
 
-  for (const dugme of document.querySelectorAll("#encok-segmenti button")) {
-    dugme.addEventListener("click", function () {
-      encokGrubu = this.dataset.encok;
-      for (const d of document.querySelectorAll("#encok-segmenti button")) secimiIsaretle(d, d === this);
-      if (sonVeri && sonVeri.rapor) encokCiz(sonVeri.rapor);
-    });
-  }
-
-  /* En çok ihlal: son 7 gün, kamera (yer) ya da tür başına; en büyüğe göre çubuk. */
+  /* En çok ihlal: son 7 gün, kamera (yer) başına; en büyüğe göre çubuk. Tür seçeneği
+     kaldırıldı (5.12.2026): türler yanındaki koyu kartta aynı sayılarla yazıyor. Yer
+     verisi olmayan eski raporda tür başına. */
   function encokCiz(rapor) {
     const yerVar = !!(rapor.yerler && rapor.yerler.length);
-    $("encok-segmenti").hidden = !yerVar;
-    const grup = yerVar ? encokGrubu : "tur";
+    const grup = yerVar ? "yer" : "tur";
     const ogeler = (grup === "yer" ? rapor.yerler : rapor.ogeler).filter((o) => o.sayi > 0).slice(0, 5);
     const liste = $("encok");
     temizle(liste);
@@ -2158,7 +2058,7 @@ function panoyuBaslat() {
     if (!Object.keys(kareler).length) {
       return "Fabrika bir sonraki raporunda (en çok " + veri.rapor.aralik_sn + " saniye) göndermeye başlar.";
     }
-    return "Görüntüye dokunun: büyür, kare hızları görünür. Akıcı canlı görüntü fabrikadaki ekrandadır.";
+    return "Görüntüye dokunun, büyür. Akıcı canlı görüntü fabrikadaki ekrandadır.";
   }
 
   function kameraAnahtari(k) {
@@ -2296,6 +2196,8 @@ function panoyuBaslat() {
     kutu.kamera = k;
     kutu.ad.textContent = k.ad;
     kutu.bolum.textContent = k.bolum || "";
+    // Tek satırlık şeritte uzun bölüm adı kısalır: tam adı üstüne gelince
+    kutu.bolum.title = k.bolum || "";
     const [durumAdi, durumSinifi] = KAMERA_DURUMLARI[k.durum] || KAMERA_DURUMLARI.offline;
     kutu.durum.className = "kare-durum" + (durumSinifi ? " " + durumSinifi : "");
     kutu.durumMetni.textContent = durumAdi;
@@ -2321,9 +2223,10 @@ function panoyuBaslat() {
     const bayat = yas !== null && yas !== undefined && yas > KARE_BAYAT_SN;
     kutu.dugme.classList.toggle("bayat", bayat && !!kutu.zaman);
     kutu.yas.textContent = yas === null || yas === undefined ? "" : yasMetni(yas);
+    // Bölüm şeritte kısalabilir: tam adı ekran okuyucu da duyar
     kutu.dugme.setAttribute(
       "aria-label",
-      k.ad + ", " + durumAdi + (kutu.zaman ? ", büyütmek için dokunun" : ", " + bosMetin)
+      k.ad + (k.bolum ? ", " + k.bolum : "") + ", " + durumAdi + (kutu.zaman ? ", büyütmek için dokunun" : ", " + bosMetin)
     );
     if (acikKare === kameraAnahtari(k) && $("foto-penceresi").open) {
       $("foto-alt").textContent = kareAciklamasi(kutu);
@@ -4111,9 +4014,11 @@ function panoyuBaslat() {
      TESPIT_TAZE_MS), kritik ya da yüksek önemli, bekleyen ihlal içeriğin önüne
      çıkmaz: sağ altta küçük bir hap ("2 yeni ihlal · Yasak bölge") belirir.
      Hapa basınca kanıt kareli kartlar hapın üstünde açılır (masaüstünde en çok
-     2, telefonda 1; önce kritik, sonra yeni); yeniden basınca ya da Esc ile
-     kapanır, İncele de kapatır. Hapın çarpısı o an bekleyenlerin hepsini
-     kapatır. Kritik uyarı kapatılana, incelenene ya da rapordan düşene dek
+     2, telefonda 1; önce kritik, sonra yeni); yeniden basınca, Esc ile (odak
+     içerikte de olsa) ya da ekran değişince kapanır, İncele de kapatır; hap
+     yerinde kalır. Alçak ekranda liste kendi içinde kayar (pano.css 7f).
+     Hapın çarpısı o an bekleyenlerin hepsini kapatır. Kritik uyarı
+     kapatılana, incelenene ya da rapordan düşene dek
      kalır; yüksek önemli TESPIT_KAPANIS_MS sonra kendiliğinden kapanır (kart
      açıkken üstündeyken ya da odaktayken beklenir). Kapatılan uyarı bu sekmede
      (sessionStorage) yeniden açılmaz, sayfa yenilense de. Bağlantı canlı
@@ -4208,6 +4113,8 @@ function panoyuBaslat() {
     const yazi = $("tespit-hapi-metni");
     if (yazi.textContent !== metin) {
       yazi.textContent = metin;
+      // Uzun başlık hapta üç noktayla kısalır: tam metin üstüne gelince okunur
+      $("tespit-hapi-ac").title = metin;
       hap.classList.remove("yeni");
       void hap.offsetWidth;
       hap.classList.add("yeni");
@@ -4266,6 +4173,25 @@ function panoyuBaslat() {
     olay.preventDefault();
     tespitAcikAyarla(false);
     $("tespit-hapi-ac").focus();
+  });
+  /* Odak içerikteyken de Esc açık kartları kapatır (odak kartın altında
+     kalmasın); odak yerinde kalır. Önce açık onay kutusu ve hesap menüsü
+     kapanır (onlar Esc'yi alırsa defaultPrevented), kanıt penceresi Esc'yi
+     kendisi işler. Açık açılır liste (base-select) Esc'yi önce kendisi alır
+     ama defaultPrevented demez: o basış yalnız listeyi kapatır. */
+  function acikSecimde(hedef) {
+    const secim = hedef && hedef.closest ? hedef.closest("select") : null;
+    if (!secim) return false;
+    try {
+      return secim.matches(":open");
+    } catch (hata) {
+      return false; // :open bilinmiyorsa liste de yerel: Esc sayfaya gelmez
+    }
+  }
+  document.addEventListener("keydown", function (olay) {
+    if (olay.key !== "Escape" || olay.defaultPrevented || !tespitAcik) return;
+    if ($("foto-penceresi").open || acikSecimde(olay.target)) return;
+    tespitAcikAyarla(false);
   });
 
   function tespitZamanla(t, kimlik, ms) {
@@ -5873,7 +5799,8 @@ function panoyuBaslat() {
     $("giris-sifre-adimi").hidden = goster;
     $("giris-notu").hidden = goster;
     $("kod-notu").hidden = !goster;
-    $("kod-hesap").textContent = $("ad").value.trim();
+    // Uzun ad noktadan bölünür (kart dar ekranda taşmasın)
+    adYaz($("kod-hesap"), $("ad").value.trim());
     girisDugmesi(goster ? "Doğrula ve gir" : "Giriş yap", false);
     if (!goster) $("giris-kod").value = "";
     kodKutulariniCiz();

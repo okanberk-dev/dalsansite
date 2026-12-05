@@ -2,10 +2,11 @@
 // Referans davranışı: kaydırma ilerlemesi dört aşamaya bölünür; üstteki ray yaylarla sola kayar, aktif aşamanın
 // etiketi tutulurken sağa esner, sahne katmanları aşamaya göre açılıp kapanır, son aşamada sayılar artar.
 // Tek requestAnimationFrame döngüsü yayları, yazma efektini ve sayaçları birlikte yürütür; bölüm görünürken çalışır
-// (IntersectionObserver). Dar ekranda kaydırma yerine etiketlere dokunulur. Hareket azaltılmışsa betik hiçbir şey
-// oynatmaz: CSS dört aşamayı alt alta, durağan gösterir.
+// (IntersectionObserver). Dar ekranda ve kısa pencerede kaydırma yerine etiketlere dokunulur. Hareket azaltılmışsa
+// betik hiçbir şey oynatmaz: CSS dört aşamayı alt alta, durağan gösterir.
 
-const NARROW = '(max-width: 767px)';
+// Sekme düzeni: dar ekran ya da kısa pencere (Journey.astro'daki sekme kurallarıyla aynı sorgu).
+const NARROW = '(max-width: 767px), (max-height: 760px)';
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
 type Mode = 'stack' | 'tabs' | 'scroll';
@@ -238,9 +239,14 @@ function init(root: HTMLElement) {
   };
 
   // --- Kaydırma ölçümü ---
+  // Son ölçülen ilerleme (bölümdeyken 0-1) ve bölüm boyu: pencere boyu değişince okuyucu aynı ilerlemeye geri konur.
+  let progress = -1;
+  let measured = 0;
   const measure = (instant: boolean) => {
     const rect = root.getBoundingClientRect();
-    const { pos, fill, exit } = plan.at(-rect.top / (rect.height - innerHeight));
+    progress = -rect.top / (rect.height - innerHeight);
+    measured = rect.height;
+    const { pos, fill, exit } = plan.at(progress);
     moveRail(pos, fill, instant);
     scene.style.opacity = String(1 - FADE * exit);
     ticks.forEach(({ el, at }) => el.toggleAttribute('data-reached', fill >= at));
@@ -266,8 +272,14 @@ function init(root: HTMLElement) {
     dirty = true;
     request();
   };
+  // Pencere boyu sürüklenince bölüm (6,7 ekran) kısalıp uzar, kaydırma yeri yerinde kalır: okuyucu bölümün altından
+  // kayıp gider, aşaması da kayardı; kısa pencerede sekme düzenine geçerken bölümün binlerce px dışında kalırdı. Bölüm
+  // boyu değiştiyse okuyucu aynı ilerlemeye geri konur. Adres çubuğu açılıp kapanınca (svh değişmez) dokunulmaz.
   const onResize = () => {
     readGap();
+    if (!narrow.matches && !reduce.matches && progress >= 0 && progress <= 1 && root.offsetHeight !== measured) {
+      scrollTo({ top: root.getBoundingClientRect().top + scrollY + progress * (root.offsetHeight - innerHeight), behavior: 'instant' });
+    }
     onScroll();
   };
   const listen = (wanted: boolean) => {
@@ -296,17 +308,36 @@ function init(root: HTMLElement) {
     syncTyping();
   });
 
+  // --- Okuyucu bölümde mi: ekranın orta çizgisi bölümün üstündeyse. Düzen değişince (pencere boyu 760 px'i geçince
+  // ya da genişlik 767 px'i) bölümün boyu binlerce px değişir; okuyucu bölümden atılmasın diye yeri ve aşaması korunur.
+  let reading = false;
+  new IntersectionObserver(([entry]) => {
+    reading = entry.isIntersecting;
+  }, { rootMargin: '-50% 0px' }).observe(root);
+  // Aşamanın sayfadaki konumu: kaydırma düzeninde aşamanın başladığı yer; sekme düzeninde etiketler pencerenin 16 px
+  // altında (bölümün 64 px'lik üst payı boşa gitmez: kısa pencerede kutu ve "Pano canlı" hapı dock'un üstünde kalır).
+  const tags = root.querySelector<HTMLElement>('.jr-tags');
+  const stageTop = (index: number) =>
+    mode === 'scroll'
+      ? root.getBoundingClientRect().top + scrollY + plan.holdStart(index) * (root.offsetHeight - innerHeight)
+      : (tags ?? root).getBoundingClientRect().top + scrollY - (tags ? 16 : 0);
+  const returnTo = (index: number) => {
+    if (mode === 'stack') titles[index]?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else scrollTo({ top: stageTop(index), behavior: 'instant' });
+  };
+
   // --- Düzen seçimi: ekran genişliği ya da hareket tercihi değişince yeniden kurulur ---
   const pick = (index: number) => {
     if (mode === 'tabs') return setStage(index);
-    if (mode !== 'scroll') return;
-    const top = root.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + plan.holdStart(index) * (root.offsetHeight - innerHeight), behavior: 'smooth' });
+    if (mode === 'scroll') scrollTo({ top: stageTop(index), behavior: 'smooth' });
   };
   const arrange = () => {
     const next: Mode = reduce.matches ? 'stack' : narrow.matches ? 'tabs' : 'scroll';
     if (next === mode) return;
+    // Yığında aşama izlenmez: oradan gelen okuyucu bölümün başına döner.
+    const keep = reading && mode !== 'stack' ? stage : 0;
     mode = next;
+    progress = -1;
     listen(false);
     observer.disconnect();
     cancelAnimationFrame(frame);
@@ -316,9 +347,10 @@ function init(root: HTMLElement) {
     visible = false;
     box.removeAttribute('data-visible');
     scene.style.opacity = '';
-    moveRail(0, 0, true);
-    ticks.forEach(({ el, at }) => el.toggleAttribute('data-reached', at <= 0));
-    setStage(0, true);
+    moveRail(keep, keep, true);
+    ticks.forEach(({ el, at }) => el.toggleAttribute('data-reached', at <= keep));
+    setStage(keep, true);
+    if (reading) returnTo(keep);
     if (mode !== 'stack') observer.observe(root);
   };
 

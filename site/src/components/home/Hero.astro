@@ -309,6 +309,18 @@ const showRail = rail.length > 1 && rail.length === Math.min(statements.length, 
       :global(.js) .opening[data-mode='live'] .sound:not([hidden]) { right: var(--space-16); width: 44px; padding: 0; justify-content: center; }
       .sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     }
+    /* Yatay telefon ve kısa pencere: işaret, boşluk ve başlık sahneye sığmıyordu; ortalanan içerik iki yana taşıyor,
+       başlığın son satırı alttan kesilip dock menünün altında kalıyordu. Üst pay üst çubuğu, alt pay dock'u geçer;
+       işaret küçülür (tuval onu ölçüp çizer). */
+    @media (orientation: landscape) and (max-height: 560px) {
+      :global(.js) .opening:not([data-mode='static']) .intro { padding-block: 56px 80px; gap: var(--space-24); }
+      :global(.js) .opening:not([data-mode='static']) .sign :global(.mark-hero) { --mark-size: 80px; }
+    }
+    /* En kısa yatay telefonda (568 x 320) başlık dört satıra iniyor, son satırı dock'un altında kalıyordu: başlık bir
+       alt basamaktan yazılır ve üç satıra sığar. */
+    @media (orientation: landscape) and (max-height: 340px) {
+      :global(.js) .opening:not([data-mode='static']) .title { font-size: var(--font-size-h2); }
+    }
 
     /* Sonda sahnenin döndüğü sis beyazı kâğıt: sayfa zeminiyle aynı renk ve nokta ızgarası. */
     :global(.js) .opening:not([data-mode='static']) .paper {

@@ -312,7 +312,7 @@
       "",
       "",
       "",
-      "Kameraya ağ üzerinden ulaşılamıyor ((adres)). Program 30 saniyede bir yeniden deniyor.",
+      "Kameraya ağ üzerinden ulaşılamıyor (adres). Program 30 saniyede bir yeniden deniyor.",
     ],
     [210, "ihlal", "Yasak bölge", "Kazan Dairesi", "critical", "reviewed", "40 sn"],
     [260, "ihlal", "Baret yok", "Üretim Hattı 1", "high", "reviewed", "7 sn"],
@@ -399,7 +399,7 @@
       "Disk: 182,4 GB boş / 476,9 GB",
       "Son günlük satırları:",
       iso(simdi - 18 * DK) + " WARNING kamera: Yükleme Rampası yeniden bağlanıyor",
-      iso(simdi - 175 * DK) + " WARNING kamera: Kameraya ağ üzerinden ulaşılamıyor ((adres))",
+      iso(simdi - 175 * DK) + " WARNING kamera: Kameraya ağ üzerinden ulaşılamıyor (adres)",
     ].join("\n");
   }
 

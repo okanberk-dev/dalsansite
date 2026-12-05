@@ -210,7 +210,7 @@ def test_tek_secimli_dilimler_radyo_ya_da_sekme():
     radyo grubu ya da sekme listesidir; seçili olan Tab ile odaklanır, oklar
     seçimi kaydırır. aria-pressed yalnız aç/kapa düğmelerinde kalır."""
     html = (PUBLIC / "pano.html").read_text(encoding="utf-8")
-    radyolar = ("grafik-segmenti", "encok-segmenti", "olay-segmenti", "arsiv-donemi")
+    radyolar = ("grafik-segmenti", "olay-segmenti", "arsiv-donemi")
     radyolar += ("tema-secimi", "kamera-cipleri", "kanal-cipleri")
     for kimlik in radyolar:
         assert re.search(rf'id="{kimlik}"[^>]*role="radiogroup"', html), kimlik

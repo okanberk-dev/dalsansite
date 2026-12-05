@@ -170,13 +170,13 @@
 
       <main id="icerik" class="icerik" tabindex="-1">
         <p id="onizleme-bandi" class="pano-bandi onizleme-bandi" role="status" hidden></p>
-        <p id="kurucu-bandi" class="pano-bandi kurucu-bandi" role="status" hidden></p>
         <p id="sifre-bandi" class="pano-bandi sifre-bandi" role="status" hidden></p>
         <p id="birikim-bandi" class="pano-bandi birikim-bandi" role="status" hidden></p>
         <p id="site-uyarisi" class="site-uyarisi" role="alert" hidden></p>
 
         <!-- Tek uyarı: bağlantı yoksa (kırmızı), program bilerek kapatıldıysa
-             (nötr), Genel bakışta da kamera ya da sistem sorunu varsa (turuncu).
+             (nötr), Genel bakışta da sistem sorunu varsa (turuncu). Kopan kamera
+             Genel bakışta kutuda ve Kameralar kartında yazar, ayrıca bant olmaz.
              Her şey yolundaysa hiç çıkmaz; üst çubuktaki hap yeter. -->
         <section id="durum-bandi" class="uyari-bandi" hidden aria-labelledby="durum-baslik">
           <span class="uyari-diski"><svg class="simge" aria-hidden="true"><use id="durum-simgesi" href="#i-kopuk"/></svg></span>
@@ -199,7 +199,6 @@
             <div class="patron-sutun" data-sutun="a">
               <section id="kahraman" class="kahraman" aria-label="Bugünün ihlali">
                 <p class="kahraman-ust"><span id="kahraman-nokta" class="canli-nokta" aria-hidden="true"></span><span id="kahraman-durum"></span><span class="ayrac-nokta" aria-hidden="true">·</span><span id="kahraman-tarih" class="kahraman-tarih"></span></p>
-                <p id="kahraman-alt" class="kahraman-alt"></p>
                 <div class="kahraman-baslik">
                   <h2 id="kahraman-etiket">Bugün ihlal</h2>
                   <a class="yuvarlak-ok" href="#olaylar" aria-label="Olaylara git"><svg class="simge" aria-hidden="true"><use href="#i-ok-sag-ust"/></svg></a>
@@ -245,7 +244,6 @@
                   <div id="grafik-etiketleri" class="grafik-etiketleri" aria-hidden="true"></div>
                 </div>
                 <p id="grafik-secili" class="grafik-secili" aria-live="polite" hidden></p>
-                <div id="zaman-seridi" class="zaman-seridi" role="img" hidden></div>
               </section>
             </div>
 
@@ -290,10 +288,6 @@
               <section class="grup" aria-labelledby="encok-baslik">
                 <header class="grup-basligi">
                   <h2 id="encok-baslik">En çok ihlal <span class="grup-soluk">· son 7 gün</span></h2>
-                  <div id="encok-segmenti" class="segment" role="radiogroup" aria-label="Gruplama">
-                    <button type="button" data-encok="yer" role="radio" aria-checked="true" tabindex="0">Yer</button>
-                    <button type="button" data-encok="tur" role="radio" aria-checked="false" tabindex="-1">Tür</button>
-                  </div>
                 </header>
                 <ul id="encok" class="cubuk-listesi"></ul>
               </section>

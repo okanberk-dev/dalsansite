@@ -8,7 +8,7 @@
 // Playwright gerekir; sitenin bağımlılığı değildir (bir kez: npm i -g playwright && npx playwright install chromium,
 // sonra NODE_PATH="$(npm root -g)" ile çalıştırın). Saat bugünün 14.12'sine sabitlenir (Türkiye): örnek olaylar
 // gündüze düşer, "son rapor" sayacı çekim boyunca kıpırdamaz. Açık tema, dar kenar menüsü, Yönetici rolü. Yeni ihlal
-// kartları (tespit kartı) kapatılır: tur noktalarının üstüne binmesin. Örnek panonun üst şeridi (Demo, Rol, Bağlantı)
+// hapı kapatılır: tur noktalarının üstüne binmesin. Örnek panonun üst şeridi (Demo, Rol, Bağlantı)
 // gizlenir: tanıtımda örnek pano anılmaz (verinin örnek olduğunu bölüm metni söyler). Görüntüler WebP'ye sharp ile çevrilir.
 import { createRequire } from 'node:module';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -37,7 +37,7 @@ const MENU = ['genel', 'kameralar', 'olaylar', 'mudahale', 'yonetim', 'kullanici
 const SEKMELER = ['genel', 'kameralar', 'olaylar', 'mudahale', 'sistem'].map((g) => [`tab:${g}`, `.sekme[data-gorunum="${g}"]`]);
 
 const CEKIMLER = [
-  { ad: 'pano-genel', ekran: 'genel', boyut: MASAUSTU, kutular: [...MENU, ['kameralari-gor', '#durum-eylemi']] },
+  { ad: 'pano-genel', ekran: 'genel', boyut: MASAUSTU, kutular: [...MENU, ['kameralari-gor', '#kpi-kamera']] },
   { ad: 'pano-kameralar', ekran: 'kameralar', boyut: MASAUSTU, kutular: [...MENU, ['kare-1', '#kare-izgarasi .kare']] },
   {
     ad: 'pano-kamera',
@@ -69,7 +69,7 @@ const CEKIMLER = [
   },
   { ad: 'pano-mudahale', ekran: 'mudahale', boyut: MASAUSTU, kutular: MENU },
   { ad: 'pano-tesisler', ekran: 'tesisler', boyut: MASAUSTU, kutular: MENU },
-  { ad: 'tel-genel', ekran: 'genel', boyut: TELEFON, kutular: [...SEKMELER, ['kameralari-gor', '#durum-eylemi']] },
+  { ad: 'tel-genel', ekran: 'genel', boyut: TELEFON, kutular: [...SEKMELER, ['kameralari-gor', '#kpi-kamera']] },
   { ad: 'tel-kameralar', ekran: 'kameralar', boyut: TELEFON, kutular: [...SEKMELER, ['kare-1', '#kare-izgarasi .kare']] },
   { ad: 'tel-olaylar', ekran: 'olaylar', boyut: TELEFON, kutular: [...SEKMELER, ['inceleme-ac', '#inceleme-ac']] },
   { ad: 'tel-mudahale', ekran: 'mudahale', boyut: TELEFON, kutular: SEKMELER },
@@ -98,10 +98,11 @@ try {
     // Örnek pano şeridi görüntüye girmez (CSSOM; CSP satır içi stil etiketine izin vermez)
     await s.evaluate(() => document.querySelectorAll('.demo-bandi').forEach((e) => e.style.setProperty('display', 'none', 'important')));
     await s.waitForTimeout(100);
-    // Kapatılan kartın yerine sıradaki gelir: liste boşalana dek ilk kart kapatılır
-    for (let i = 0; i < 10 && (await s.locator('#tespit-listesi .tespit').count()); i++) {
-      await s.locator('#tespit-listesi .tespit-kapat').first().click();
-      await s.waitForTimeout(150);
+    // Yeni ihlal kartları yalnız haptan açılır; hap çarpıyla kapatılır, görüntüye girmez
+    const hapKapat = s.locator('#tespit-hapi-kapat');
+    if ((await hapKapat.count()) && (await hapKapat.isVisible())) {
+      await hapKapat.click();
+      await s.waitForTimeout(200);
     }
     if (c.once) await c.once(s);
     const kutular = {};

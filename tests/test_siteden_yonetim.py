@@ -83,7 +83,6 @@ def test_hesabim_ve_bantlar():
         "hesabim-ad",
         "hesabim-rol",
         "onizleme-bandi",
-        "kurucu-bandi",
         "sifre-bandi",
         "fabrika-yonetim-karti",
     ):
@@ -105,9 +104,16 @@ def test_o10_onay_metinleri():
 
 
 def test_o10_kurucu_metinleri():
-    # Kurucu bandı (docs/19 §3.1) ve Hesabım kurucu metni (O10)
-    assert "Kurucu hesabıyla girdiniz" in PANO_JS
+    # Hesabım kurucu metni (O10)
     assert "Kurucu hesabının şifresi buradan değiştirilmez" in PANO_JS
+
+
+def test_kurucu_bandi_yok():
+    # Kurucu hesabıyla girişte her ekranda çıkan bant kaldırıldı (5.12.2026):
+    # gezinirken önüne çıkmasın, geri gelmesin.
+    assert "kurucu-bandi" not in PANO_HTML
+    assert "kurucu-bandi" not in PANO_JS
+    assert "Kurucu hesabıyla girdiniz" not in PANO_JS
 
 
 def test_o10_per_tur_durum_etiketleri():

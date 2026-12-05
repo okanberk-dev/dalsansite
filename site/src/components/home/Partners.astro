@@ -187,6 +187,33 @@ const note = T.note;
     .brand-name { line-height: 1.1; overflow-wrap: anywhere; }
     .logo { height: 48px; }
   }
+  /* Durağan ızgara, ≥768 px (hareket azaltılmış ya da kayan duvarı desteklemeyen tarayıcı): üç sütun dardır, adlar
+     yandaki sütuna biniyor ve sağda kesiliyordu. Ad hücresinde kalır, sığmazsa satır kırar; sütun 200 px'ten dar
+     kaldığı sürece (≤1279 px) telefondaki ölçüler. Kayan duvar aşağıda ayrıca ayarlanır. */
+  @media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+    .item, .brand-text { min-width: 0; }
+    .brand { max-width: 100%; white-space: normal; }
+    .brand-name { line-height: 1.1; }
+  }
+  @media (min-width: 768px) and (max-width: 1279px) and (prefers-reduced-motion: reduce) {
+    .brand { gap: 10px; }
+    .brand-mark { width: 34px; height: 34px; }
+    .brand-name, .brand-light .brand-name { font-size: 19px; }
+    .brand-sector { font-size: 11px; }
+  }
+  @supports not (animation-timeline: view()) {
+    @media (min-width: 768px) {
+      .item, .brand-text { min-width: 0; }
+      .brand { max-width: 100%; white-space: normal; }
+      .brand-name { line-height: 1.1; }
+    }
+    @media (min-width: 768px) and (max-width: 1279px) {
+      .brand { gap: 10px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .brand-name, .brand-light .brand-name { font-size: 19px; }
+      .brand-sector { font-size: 11px; }
+    }
+  }
 
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
@@ -198,13 +225,21 @@ const note = T.note;
         -webkit-mask-image: linear-gradient(to bottom, transparent, var(--mask-solid) 14%, var(--mask-solid) 86%, transparent);
         mask-image: linear-gradient(to bottom, transparent, var(--mask-solid) 14%, var(--mask-solid) 86%, transparent);
       }
+      /* Öğe kendi sütununda kalır ve alanın sağ kenarını aşmaz (alan taşanı gizler): ad sığmazsa iki satıra iner. */
       .item {
-        position: absolute; top: 0; left: var(--drift-x); max-width: 46%; will-change: translate;
+        position: absolute; top: 0; left: var(--drift-x); max-width: min(46%, 100% - var(--drift-x)); will-change: translate;
         animation: partners-drift linear both;
       }
+      .brand { white-space: normal; }
+      .brand-text { min-width: 0; }
       /* Zaman çizelgesi ayrı kuralda: aynı kuralda kalırsa CSS küçültücü onu `animation` kısaltmasına katıyor,
          Chrome kısaltmadaki zaman çizelgesini geçersiz sayıp animasyonu hiç başlatmıyordu. */
       .field .item { animation-timeline: --partners; animation-range: contain; }
+    }
+    /* Dar tablette ve yatay telefonda sağ sütun dardır: düz adlar küçülür (öbür yazı biçimleri zaten küçük). */
+    @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 1100px) {
+      .brand-name { font-size: 24px; }
+      .brand-light .brand-name { font-size: 26px; }
     }
   }
   @keyframes partners-drift {

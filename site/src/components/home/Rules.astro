@@ -128,6 +128,9 @@ const RULES = [
   .scene svg { display: block; width: 100%; height: 100%; color: var(--text-title); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .scene text { fill: currentColor; stroke: none; font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
   .scene .lab { fill: var(--text-body); text-anchor: start; font-size: 10px; }
+  /* Hız sahnesinin etiketi sağ kenara yaslıdır (x = 226 bitiş noktası). CSS, SVG'deki text-anchor özniteliğini ezer;
+     bu kural olmazsa etiket 226'dan sağa yazılır ve sahnenin dışında kalır. */
+  .card-hiz .lab { text-anchor: end; }
   .floor { stroke: color-mix(in srgb, var(--color-ink) 18%, transparent); stroke-width: 1.5; }
   .zone { stroke-dasharray: 6 5; fill: color-mix(in srgb, var(--color-ink) 4%, transparent); stroke-width: 1.6; }
   .zone-hot { fill: color-mix(in srgb, var(--color-orange) 22%, transparent); stroke: var(--color-orange); stroke-width: 2; opacity: 0; }

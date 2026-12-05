@@ -143,11 +143,14 @@ const text = label === false ? undefined : (label ?? SITE.name).toLocaleUpperCas
     text-overflow: ellipsis;
     color: var(--led-label-ink);
   }
-  /* Fiş çıkış yuvası: ince koyu yarık. Dar gövdede kısalır. */
+  /* Fiş çıkış yuvası: ince koyu yarık. Önce 24 px yer alır, etiket sığdıktan sonra kalan yerle 48 px'e kadar
+     uzar. Gövde genişliği (fit-content) yuvayı 24 px sayar; yuva 48 px isteseydi aradaki fark etiketten
+     kısılır, etiket üç noktayla kesilirdi. */
   .led-slot {
     position: relative;
-    flex: 0 1 48px;
+    flex: 1 0 24px;
     min-width: 24px;
+    max-width: 48px;
     height: 4px;
     margin-left: auto;
     border-radius: var(--radius-pill);
@@ -188,6 +191,19 @@ const text = label === false ? undefined : (label ?? SITE.name).toLocaleUpperCas
     .led-panel {
       --led-live: inset 0 0 0 1px color-mix(in srgb, var(--background-accent) 32%, transparent);
       --led-drop: 0 8px 16px -8px color-mix(in srgb, var(--background-stage) 64%, transparent);
+    }
+  }
+  /* Dar telefonda uzun etiket kesilmez, iki satıra iner; şerit yine en az 48 px. Tek satırlık etiket aynı kalır. */
+  @media (max-width: 479px) {
+    .led-label {
+      white-space: normal;
+      text-overflow: clip;
+      line-height: 1.4;
+    }
+    .led-strip {
+      height: auto;
+      min-height: var(--led-chin);
+      padding-block: 8px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

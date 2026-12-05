@@ -2,8 +2,10 @@
 // Yolculuk: ana sayfanın ikinci bölümü. Referans bloğu: "timeline" (aEC5sW) + sahnesi (Oww-ka), y≈2132-8162.
 // Yapışkan sahne dört aşamayı kaydırmayla oynatır: kurulum mesajı → iskelet ızgara → kutucuklar → canlı pano.
 // Üç düzen vardır ve hangisinin geçerli olduğuna CSS karar verir (yerleşim kaymasın diye):
-//   - kaydırma (≥768 px, JS var, hareket serbest): 6,7 ekran yüksekliğinde yapışkan sahne, üstte kayan ray;
-//   - sekme (≤767 px): sahne durağan, ray yerine dört etiket; dokununca aşama değişir;
+//   - kaydırma (≥768 px geniş ve yeterince yüksek pencere, JS var, hareket serbest): 6,7 ekran yüksekliğinde
+//     yapışkan sahne, üstte kayan ray;
+//   - sekme (≤767 px ya da ≤760 px yüksek pencere): sahne durağan, ray yerine dört etiket; dokununca aşama değişir
+//     (kısa pencerede yapışkan sahne pano maketine yer bırakmıyor, kartlar kırpılıyordu);
 //   - yığın (JS yok ya da hareket azaltılmış): dört aşama alt alta, her biri kendi durağan görseliyle.
 // Mantık: src/scripts/journey.ts. Ekrandaki rakamların hepsi temsilidir; pano çerçevesi bunu etiketle söyler.
 import Icon from '@/components/Icon.astro';
@@ -461,7 +463,7 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
   .jr-box[data-static]:not([data-static="0"]) { height: 550px; }
   .jr-box[data-static] .jr-pop { opacity: 1; }
   @media (max-width: 767px) {
-    .jr-box[data-static]:not([data-static="0"]) { height: 400px; grid-template-rows: minmax(0, 1fr) auto; }
+    .jr-box[data-static]:not([data-static="0"]) { height: 400px; }
   }
 
   /* ---------- Sahne kutusu (referans: Oww-ka_root) ---------- */
@@ -471,10 +473,12 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
     --cycle: calc(var(--duration-slow) * 2); --grow: calc(var(--duration-slow) * 3);
     --app-scale: 0.76;
     --shift: translateY(16px) scale(var(--scale-press));
-    display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: start center;
+    display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); place-items: start center;
     padding: 0 var(--section-horizontal) var(--space-64); pointer-events: none;
   }
   .jr-box > * { grid-area: 1 / 1; }
+  /* "Pano canlı" hapı kartların altında kendi satırındadır: kartlarla aynı hücrede İnceleme kartının cümlesini örtüyordu. */
+  .jr-box > .jr-shipped { grid-area: 2 / 1; margin: var(--space-16) 0 0; }
   @media (max-width: 991px) {
     .jr-box { --app-scale: 0.72; }
   }
@@ -565,9 +569,6 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
   }
   .jr-notice.jr-over { margin-bottom: calc(var(--space-16) + 32px); }
   .jr-pop { opacity: 0; }
-  @media (max-width: 767px) {
-    .jr-box > .jr-shipped { grid-area: 2 / 1; margin: var(--space-16) 0 0; }
-  }
 
   /* ---------- Zaman çizgisi (referans: rail, track, tick, stage) ---------- */
   .jr-rail {
@@ -643,6 +644,15 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
     :global(.js) .jr-rail { display: block; }
     :global(.js) .jr-box[data-static], :global(.js) .jr-step { display: none; }
     :global(.js) .jr-box[data-jr-box] { display: grid; flex: 1; min-height: 0; max-height: 640px; }
+    /* Geniş ekranda dock (alttan 24 px + 46 px) kutunun alt payından yüksek: "Pano canlı" hapı dock'a değmesin.
+       800 px'ten kısa pencerede bu pay kartlardan çalınmaz: ray, başlık ve kutu arasındaki boşluklar daralır
+       (yoksa kartlar kırpılırdı). */
+    @media (min-width: 992px) and (min-height: 761px) {
+      :global(.js) .jr-box[data-jr-box] { padding-bottom: calc(var(--space-64) + var(--space-16)); }
+    }
+    @media (min-width: 992px) and (min-height: 761px) and (max-height: 799px) {
+      :global(.js) .jr-scene { gap: var(--space-16); }
+    }
     :global(.js) .jr-titles { display: grid; align-items: start; padding-inline: var(--section-horizontal); }
     :global(.js) .jr-title {
       grid-area: 1 / 1; display: block; max-width: var(--max-width-title); margin: 0 auto; padding: 0;
@@ -669,12 +679,23 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
     }
     .jr-show[data-on]:has(+ .jr-show:not([data-on])) .jr-shimmer::after { animation: jr-shimmer var(--cycle) linear infinite; }
   }
-  @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  /* Sekme düzeni: dar ekran ya da kısa pencere (journey.ts'deki NARROW sorgusuyla aynı). */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 767px), (prefers-reduced-motion: no-preference) and (max-height: 760px) {
     :global(.js) .jr { height: auto; }
     :global(.js) .jr-scene { position: static; height: auto; }
     :global(.js) .jr-rail { display: none; }
     :global(.js) .jr-tags { display: block; }
-    :global(.js) .jr-box[data-jr-box] { flex: none; height: 400px; max-height: none; grid-template-rows: minmax(0, 1fr) auto; }
+    :global(.js) .jr-box[data-jr-box] { flex: none; height: 400px; max-height: none; }
+  }
+  /* Kısa ama geniş pencerede (kartlar dört sütun) kutu biraz yüksek: pano maketi kırpılmasın. Etiketler, başlık ve
+     "Pano canlı" hapı dahil kutu 700 px'lik pencerede dock'un üstüne birlikte sığar. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 992px) and (max-height: 760px) {
+    :global(.js) .jr-box[data-jr-box] { height: 416px; }
+  }
+  /* 768-991 px'te kartlar iki sütun, üç satırdır: 900 px'ten kısa pencerede (sekme ya da kaydırma) telefondaki gibi
+     ilk dördü görünür, yoksa kartlar kırpılır. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 991px) and (max-height: 900px) {
+    :global(.js) .jr-box[data-jr-box] .jr-card:nth-child(n + 5) { display: none; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .jr-cards[data-on] > *, .jr-app[data-on] { pointer-events: auto; }
