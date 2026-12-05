@@ -90,6 +90,46 @@ def test_tespit_karti_kritikte_kendiliginden_kapanmaz():
     assert "if (inceleGosterilsin(o)) {" in PANO_JS
 
 
+def test_yeni_ihlal_icerigin_onune_cikmaz():
+    """Yeni ihlal kendiliğinden kart açmaz: sağ altta küçük hap belirir, kartlar
+    hapa basınca açılır (Esc ve İncele kapatır). Kapatılan uyarı bu sekmede
+    sayfa yenilense de geri gelmez (sessionStorage)."""
+    assert '<div id="tespit-listesi" class="tespit-listesi" hidden>' in PANO_HTML
+    assert 'id="tespit-hapi-ac"' in PANO_HTML
+    assert 'aria-controls="tespit-listesi"' in PANO_HTML
+    assert 'id="tespit-hapi-kapat"' in PANO_HTML
+    assert "let tespitAcik = false;" in PANO_JS
+    assert "sessionStorage.setItem(TESPIT_KAPANAN_ANAHTARI" in PANO_JS
+    assert ':root[data-kit="yumusak"] .tespit-listesi[hidden] { display: none; }' in PANO_CSS
+    assert ':root[data-kit="yumusak"] .tespit-hapi[hidden] { display: none; }' in PANO_CSS
+
+
+def test_kenar_ustune_gelince_zemin_belirmez():
+    """Fare kenar menüsünde gezerken vurgu öğeden öğeye zıplamasın: üstüne
+    gelince yalnız renk değişir, basınca küçülmez."""
+    kural = PANO_CSS.index(":root[data-kit=\"yumusak\"] .kenar-alt .ikon-dugme:hover {")
+    blok = PANO_CSS[kural : PANO_CSS.index("}", kural)]
+    assert "background: transparent;" in blok
+    assert ':root[data-kit="yumusak"] .kenar-alt .ikon-dugme:active { transform: none; }' in PANO_CSS
+
+
+def test_simgeler_tek_kutuphaneden_iki_katman():
+    """Pano simgeleri Phosphor'dan: her simge ince (regular) ve dolu (fill)
+    katman taşır; katmanı custom property seçer (<use> içine seçici inmez)."""
+    sprite = PANO_HTML[PANO_HTML.index('<svg class="gorsel-gizli"') :]
+    sprite = sprite[: sprite.index("</svg>")]
+    semboller = re.findall(r'<symbol id="(i-[a-z-]+)" viewBox="([^"]+)">(.*?)</symbol>', sprite, re.S)
+    assert len(semboller) > 50
+    for sid, kutu, govde in semboller:
+        if sid == "i-forklift":
+            continue
+        assert kutu == "0 0 256 256", sid
+        assert '<g class="sk-ince">' in govde and '<g class="sk-dolu">' in govde, sid
+    assert ".sk-ince { visibility: var(--simge-ince, visible); }" in PANO_CSS
+    assert ".sk-dolu { visibility: var(--simge-dolu, hidden); }" in PANO_CSS
+    assert "Phosphor" in Path(__file__).resolve().parent.parent.joinpath("public", "LISANSLAR.md").read_text(encoding="utf-8")
+
+
 def test_zaman_seridi_yalniz_bugun_doneminde():
     assert 'id="zaman-seridi"' in PANO_HTML
     assert "serit.hidden = !bugun || !kitAcik();" in PANO_JS

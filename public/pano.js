@@ -4125,19 +4125,44 @@ function panoyuBaslat() {
 
   // ------------------------------------------------------------ tespit kartı
 
-  /* Yeni ihlal kartı (Yumuşak Kit, pano.css 7f): son rapordaki taze (son
-     TESPIT_TAZE_MS), kritik ya da yüksek önemli, bekleyen ihlal sağ altta
-     kanıt karesiyle yüzer. Kritik kart kapatılana, incelenene ya da rapordan
-     düşene dek kalır; yüksek önemli TESPIT_KAPANIS_MS sonra kendiliğinden
-     kapanır (üstündeyken ya da odaktayken beklenir). Önce kritik, sonra yeni:
-     masaüstünde en çok 2, telefonda 1 kart; sıra boşalınca bekleyen gelir.
-     Kapatılan kart aynı oturumda yeniden açılmaz. Bağlantı canlı değilken yeni
-     kart açılmaz. Kit kapalıysa (data-kit="kapali") kart yoktur. Güven, nesne
-     ve tespit kutusu sözleşmede yok (SONRA-YAPILACAKLAR.md): kartta yazmaz. */
+  /* Yeni ihlal (Yumuşak Kit, pano.css 7f): son rapordaki taze (son
+     TESPIT_TAZE_MS), kritik ya da yüksek önemli, bekleyen ihlal içeriğin önüne
+     çıkmaz: sağ altta küçük bir hap ("2 yeni ihlal · Yasak bölge") belirir.
+     Hapa basınca kanıt kareli kartlar hapın üstünde açılır (masaüstünde en çok
+     2, telefonda 1; önce kritik, sonra yeni); yeniden basınca ya da Esc ile
+     kapanır, İncele de kapatır. Hapın çarpısı o an bekleyenlerin hepsini
+     kapatır. Kritik uyarı kapatılana, incelenene ya da rapordan düşene dek
+     kalır; yüksek önemli TESPIT_KAPANIS_MS sonra kendiliğinden kapanır (kart
+     açıkken üstündeyken ya da odaktayken beklenir). Kapatılan uyarı bu sekmede
+     (sessionStorage) yeniden açılmaz, sayfa yenilense de. Bağlantı canlı
+     değilken yeni uyarı açılmaz. Kit kapalıysa (data-kit="kapali") hap da kart
+     da yoktur. Güven, nesne ve tespit kutusu sözleşmede yok
+     (SONRA-YAPILACAKLAR.md): kartta yazmaz. */
   const TESPIT_TAZE_MS = 15 * 60 * 1000;
   const TESPIT_KAPANIS_MS = 20000;
+  const TESPIT_KAPANAN_ANAHTARI = "tespitKapanan";
   const tespitler = new Map(); // olay kimliği -> { kart, olay, uzerinde, zaman }
-  const tespitKapanan = new Set(); // kapatılan ya da süresi biten olay kimlikleri
+  const tespitKapanan = new Set(tespitKapananOku()); // kapatılan ya da süresi biten olay kimlikleri
+  let tespitAcik = false; // kartlar hapın üstünde açık mı
+  let tespitRaporu = null; // son çizilen rapor (elle kapatınca yeniden çizmek için)
+  let tespitBekleyen = []; // hapın saydığı olay kimlikleri
+
+  function tespitKapananOku() {
+    try {
+      const liste = JSON.parse(sessionStorage.getItem(TESPIT_KAPANAN_ANAHTARI) || "[]");
+      return Array.isArray(liste) ? liste.map(String) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function tespitKapananYaz() {
+    try {
+      sessionStorage.setItem(TESPIT_KAPANAN_ANAHTARI, JSON.stringify([...tespitKapanan].slice(-200)));
+    } catch (e) {
+      /* gizli pencere ya da dolu depo: yalnız bu sayfada hatırlanır */
+    }
+  }
 
   function kitAcik() {
     return document.documentElement.getAttribute("data-kit") === "yumusak";
@@ -4158,14 +4183,59 @@ function panoyuBaslat() {
 
   function tespitKapat(kimlik, kalici) {
     const t = tespitler.get(kimlik);
+    if (kalici && !tespitKapanan.has(kimlik)) {
+      tespitKapanan.add(kimlik);
+      tespitKapananYaz();
+    }
     if (!t) return;
     clearTimeout(t.zaman);
     t.kart.remove();
     tespitler.delete(kimlik);
-    if (kalici) tespitKapanan.add(kimlik);
+  }
+
+  /* Elle kapatınca: yeniden çiz, odak kaybolmasın (hap ya da sayfa başlığı) */
+  function tespitElleKapat(kimlikler) {
+    const odaktaydi = $("bildirimler").contains(document.activeElement);
+    for (const kimlik of kimlikler) tespitKapat(kimlik, true);
+    tespitleriCiz(tespitRaporu);
+    if (odaktaydi) {
+      const hedef = $("tespit-hapi").hidden ? $("gorunum-basligi") : $("tespit-hapi-ac");
+      hedef.focus({ preventScroll: true });
+    }
+  }
+
+  function tespitAcikAyarla(acik) {
+    tespitAcik = acik && tespitler.size > 0;
+    $("tespit-listesi").hidden = !tespitAcik;
+    $("tespit-hapi-ac").setAttribute("aria-expanded", String(tespitAcik));
+  }
+
+  /* Hap: bekleyen sayısı ve en önemlisinin adı; yeni bir uyarı gelince nokta
+     bir kez atar (içeriğin önüne çıkmadan dikkat çeker) */
+  function tespitHapiCiz(adaylar) {
+    const hap = $("tespit-hapi");
+    tespitBekleyen = adaylar.map((o) => String(o.id));
+    if (!adaylar.length) {
+      hap.hidden = true;
+      tespitAcikAyarla(false);
+      return;
+    }
+    const ilk = adaylar[0];
+    hap.dataset.ton = ilk.onem === "critical" ? "tehlike" : "vurgu";
+    const metin = (adaylar.length > 1 ? adaylar.length + " yeni ihlal" : "Yeni ihlal") + " · " + ilk.baslik;
+    const yazi = $("tespit-hapi-metni");
+    if (yazi.textContent !== metin) {
+      yazi.textContent = metin;
+      hap.classList.remove("yeni");
+      void hap.offsetWidth;
+      hap.classList.add("yeni");
+    }
+    hap.hidden = false;
+    tespitAcikAyarla(tespitAcik);
   }
 
   function tespitleriCiz(rapor) {
+    tespitRaporu = rapor;
     const olaylar = rapor && kitAcik() ? rapor.son_olaylar : [];
     const bulunan = new Map(olaylar.map((o) => [String(o.id), o]));
     for (const [kimlik, t] of tespitler) {
@@ -4199,7 +4269,22 @@ function panoyuBaslat() {
       if (t.kart !== yer) liste.insertBefore(t.kart, yer);
       onceki = t.kart;
     }
+    tespitHapiCiz(adaylar);
   }
+
+  $("tespit-hapi-ac").addEventListener("click", function () {
+    tespitAcikAyarla(!tespitAcik);
+  });
+  $("tespit-hapi-kapat").addEventListener("click", function () {
+    tespitElleKapat([...new Set([...tespitler.keys(), ...tespitBekleyen])]);
+  });
+  $("bildirimler").addEventListener("keydown", function (olay) {
+    if (olay.key !== "Escape" || !tespitAcik) return;
+    if (!$("tespit-listesi").contains(olay.target) && !$("tespit-hapi").contains(olay.target)) return;
+    olay.preventDefault();
+    tespitAcikAyarla(false);
+    $("tespit-hapi-ac").focus();
+  });
 
   function tespitZamanla(t, kimlik, ms) {
     clearTimeout(t.zaman);
@@ -4262,7 +4347,7 @@ function panoyuBaslat() {
     kapat.type = "button";
     kapat.setAttribute("aria-label", "Kartı kapat");
     kapat.appendChild(simge("i-kapat"));
-    kapat.addEventListener("click", () => tespitKapat(kimlik, true));
+    kapat.addEventListener("click", () => tespitElleKapat([kimlik]));
 
     const eylem = el("div", "tespit-eylem");
     if (inceleGosterilsin(o)) {
@@ -4279,7 +4364,12 @@ function panoyuBaslat() {
     const incele = el("button", "dugme koyu kucuk");
     incele.type = "button";
     incele.appendChild(el("span", "", "İncele"));
-    incele.addEventListener("click", () => fotoAc(t.olay));
+    incele.addEventListener("click", function () {
+      // Pencere kapanınca odak gizlenen karta değil hapa dönsün
+      $("tespit-hapi-ac").focus({ preventScroll: true });
+      tespitAcikAyarla(false);
+      fotoAc(t.olay);
+    });
     eylem.appendChild(incele);
 
     kart.append(kare, govde, kapat, eylem);

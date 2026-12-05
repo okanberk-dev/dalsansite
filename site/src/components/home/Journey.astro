@@ -6,10 +6,7 @@
 //   - sekme (≤767 px): sahne durağan, ray yerine dört etiket; dokununca aşama değişir;
 //   - yığın (JS yok ya da hareket azaltılmış): dört aşama alt alta, her biri kendi durağan görseliyle.
 // Mantık: src/scripts/journey.ts. Ekrandaki rakamların hepsi temsilidir; pano çerçevesi bunu etiketle söyler.
-import Paperclip from '@lucide/astro/icons/paperclip';
-import ArrowUp from '@lucide/astro/icons/arrow-up';
-import Check from '@lucide/astro/icons/check';
-import Receipt from '@lucide/astro/icons/cctv';
+import Icon from '@/components/Icon.astro';
 
 export interface JourneyStep {
   /** Zaman çizgisindeki ve etiketlerdeki kısa ad. */
@@ -271,7 +268,7 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
                           </span>
                           <span class="flex items-center gap-2 text-label">
                             <span class="jr-show flex items-center gap-2 text-link" {...on(view, 3)} style={delay(1, 'stagger', true)}>
-                              <Receipt class="icon-xs" />
+                              <Icon name="cctv" size={16} class="icon-xs" />
                               <span {...count(1)}>{stat.change}</span>
                             </span>
                             <span class="jr-muted">{stat.note}</span>
@@ -360,7 +357,7 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
                           {list.map((row, n) => (
                             <span class="flex items-center justify-between gap-2">
                               <span class="flex items-center gap-2">
-                                <Check class="icon-xs text-link" />
+                                <Icon name="check" size={16} class="icon-xs text-link" />
                                 {row.name}
                               </span>
                               <span class="jr-show text-link" {...on(view, 3)} style={delay(n, 'row', true)}>
@@ -388,11 +385,11 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
               </p>
               <span class="flex items-center justify-between gap-s12">
                 <span class="jr-muted flex items-center gap-2 overflow-hidden rounded-pill border border-line p-s12 text-label whitespace-nowrap">
-                  <Paperclip class="icon-xs flex-none" />
+                  <Icon name="paperclip" size={16} class="icon-xs flex-none" />
                   {message.file}
                 </span>
                 <span class="icon-l flex flex-none items-center justify-center rounded-pill bg-accent text-on-accent">
-                  <ArrowUp class="icon-xs" />
+                  <Icon name="arrow-up" size={16} class="icon-xs" />
                 </span>
               </span>
             </div>
@@ -401,7 +398,7 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
           {has(view, 1, 1) && (
             <div class="jr-notice jr-pop jr-over jr-shadow" data-jr-pop={view.live ? '' : undefined} style="--delay:0s;--span:var(--notice)" aria-hidden="true">
               <span class="icon-m flex flex-none items-center justify-center rounded-pill bg-accent">
-                <Check class="icon-xs" />
+                <Icon name="check" size={16} class="icon-xs" />
               </span>
               <b class="font-medium whitespace-nowrap">{sent}</b>
             </div>
@@ -410,7 +407,7 @@ const count = (n: number, pace: Pace = 'stagger') => ({ 'data-count': '', 'data-
           {has(view, 3) && (
             <div class="jr-notice jr-shipped jr-show jr-shadow" {...on(view, 3)} style={delay(0, 'stagger', true)} aria-hidden="true">
               <span class="icon-m flex flex-none items-center justify-center rounded-pill bg-accent">
-                <Check class="icon-xs" />
+                <Icon name="check" size={16} class="icon-xs" />
               </span>
               <b class="font-medium whitespace-nowrap">{shipped.title}</b>
             </div>

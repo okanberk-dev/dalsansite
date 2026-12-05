@@ -454,7 +454,6 @@
   .icon-xs { width: var(--space-16); height: var(--space-16); }
   .icon-m { width: var(--space-24); height: var(--space-24); }
   .icon-l { width: var(--space-40); height: var(--space-40); }
-  .lucide { stroke-width: var(--icon-stroke-width); }
   .sticky-top { position: sticky; top: var(--space-128); }
 
   /* Atlama bağlantısı: yalnız klavyeyle odaklanınca görünür. */

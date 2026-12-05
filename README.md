@@ -1346,9 +1346,9 @@ Görünüm: panonun 2. tasarımı (Claude Design, Kasım 2026). Bilgisayarda gri
 üstünde kenar çubuğu ve sayfa kartı, telefonda beyaz sayfa, yapışkan cam üst
 çubuk ve altta yüzen sekme çubuğu (en az 44 px dokunma alanı, çentik ve alt
 çizgi payı); tablette (768 px ve üstü) kartlar iki sütun. Giriş ekranında solda
-(telefonda üstte) koyu marka paneli. Panodaki simgeler Iconsax'tandır (04.12.2026;
-sekizi aynı çizgi dilinde bu proje için çizildi) ve sayfanın içindedir; tanıtım
-sayfasındakiler Lucide'dendir, lisanslar
+(telefonda üstte) koyu marka paneli. Panodaki ve tanıtım sayfasındaki simgeler
+tek kütüphaneden, Phosphor Icons'tandır (05.12.2026; panoda ince ve seçiliyken dolu,
+yalnız forklift bu proje için çizildi) ve sayfanın içindedir; lisanslar
 `public/LISANSLAR.md`. Tanıtım sayfasının başındaki pano önizlemesi resim
 değildir, panonun bileşenleriyle çizilir; verileri örnektir ve altında öyle
 yazar.

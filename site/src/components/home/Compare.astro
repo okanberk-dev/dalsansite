@@ -4,7 +4,7 @@
 // varınca durur, ışığı yanar, etiketinin yanında onay işareti belirir; soldaki saymayı sürdürür.
 // Sayılar uydurma değildir: pano bağlantısının iki gerçek süresi.
 // Referans bloğu: iki sayaçlı karşılaştırma (Counters), y≈24130-25002.
-import Check from '@lucide/astro/icons/check';
+import Icon from '@/components/Icon.astro';
 import LedCounter from '@/components/led/LedCounter.astro';
 import SectionHead from '@/components/SectionHead.astro';
 
@@ -52,7 +52,7 @@ const ceiling = Math.max(plain.value, live.value);
       </div>
       <div class="item">
         <LedCounter value={live.value} until={ceiling} density={2} ease="linear" status="auto" caption={false} reflect={false} lean="full" label={live.unit} />
-        <p class="live">{live.label}<Check class="icon-xs check" aria-hidden="true" /></p>
+        <p class="live">{live.label}<Icon name="check" size={16} class="icon-xs check" /></p>
       </div>
     </div>
   </div>

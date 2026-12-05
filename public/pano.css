@@ -780,29 +780,37 @@ a:hover {
   }
 }
 
-/* Simge (Iconsax, Yumuşak Kit): sprite her simgeyi iki katmanla taşır, ince
-   (Linear) ve dolu (Bold). Hangisinin görüneceğini fill / stroke seçer:
-     ince: fill none, stroke currentColor   (varsayılan, 1,5 çizgi)
-     dolu: fill currentColor, stroke none    (.simge.dolu, seçili menü, uyarı diski)
-   Kendi çizimimiz olan birkaç simge (onay, kapat, yükleniyor...) iki hâlde de
-   çizgidir. */
+/* Simge (Phosphor Icons): sprite her simgeyi iki katmanla taşır, sk-ince
+   (regular) ve sk-dolu (fill); birkaçında sk-kalin (bold) da var. <use> içine
+   seçici inmez ama custom property miras gelir: katmanı --simge-ince /
+   --simge-dolu / --simge-kalin seçer.
+     ince: varsayılan
+     dolu: .simge.dolu, seçili menü, uyarı diski, bildirim ve sonuç kutuları
+   Simgeler dolgu çizimidir (fill currentColor, çizgi yok). Kendi çizimimiz olan
+   forklift 24'lük ızgarada çizgidir ve iki hâlde aynıdır (stroke-width buradan). */
 .simge {
+  --simge-ince: visible;
+  --simge-dolu: hidden;
+  --simge-kalin: hidden;
   width: 18px;
   height: 18px;
   flex: none;
-  fill: none;
-  stroke: currentColor;
+  fill: currentColor;
+  stroke: none;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.sk-ince { visibility: var(--simge-ince, visible); }
+.sk-dolu { visibility: var(--simge-dolu, hidden); }
+.sk-kalin { visibility: var(--simge-kalin, hidden); }
 .simge.dolu,
 .menu-ogesi[aria-current="page"] > .simge,
 .hesap-bagi[aria-current="page"] > .simge,
 .uyari-diski > .simge,
 .bildirim .ikon-kutu > .simge {
-  fill: currentColor;
-  stroke: none;
+  --simge-ince: hidden;
+  --simge-dolu: visible;
 }
 .simge.kucuk { width: 16px; height: 16px; }
 .simge.orta { width: 20px; height: 20px; }
@@ -7590,7 +7598,9 @@ textarea {
   border-radius: 50%;
   background: var(--ember);
   color: var(--ok-ok);
-  stroke-width: 2.25;
+  /* Halkanın içinde ince çizgi kaybolur: kalın katman (Phosphor bold) */
+  --simge-ince: hidden;
+  --simge-kalin: visible;
   transform: rotate(-45deg);
   transition: transform 280ms var(--egri-cikis);
 }
@@ -9236,7 +9246,6 @@ textarea {
   width: var(--kit-simge-m);
   height: var(--kit-simge-m);
   padding: 3px;
-  stroke-width: 2;
 }
 
 /* Secondary: ikincil ve gri (yumuşak ton, kenarsız; panonun bento yüzeyi yerine) */
@@ -9667,16 +9676,23 @@ textarea {
     height: var(--kit-simge-m);
     stroke-width: var(--kit-simge-cizgi);
   }
-  /* Üstüne gelme zemini yalnız fare gibi hover'ı olan aygıtta (dokunuşta
-     takılı kalmasın); seçili kuraldan önce kalır */
+  /* Üstüne gelince zemin belirmez (fare menüde gezerken vurgu öğeden öğeye
+     zıplamasın): yalnız yazı ve simge koyulaşır. Basınca küçülme de yok.
+     Seçili kuraldan önce kalır. */
+  :root[data-kit="yumusak"] .menu-ogesi,
+  :root[data-kit="yumusak"] .hesap-bagi,
+  :root[data-kit="yumusak"] .kenar-alt .ikon-dugme {
+    transition: color var(--kit-gecis) var(--kit-egri);
+  }
   @media (hover: hover) {
     :root[data-kit="yumusak"] .menu-ogesi:hover,
     :root[data-kit="yumusak"] .hesap-bagi:hover,
     :root[data-kit="yumusak"] .kenar-alt .ikon-dugme:hover {
-      background: var(--hover);
+      background: transparent;
       color: var(--metin);
     }
   }
+  :root[data-kit="yumusak"] .kenar-alt .ikon-dugme:active { transform: none; }
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"],
   :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"]:hover,
   :root[data-kit="yumusak"] .hesap-bagi[aria-current="page"],
@@ -10491,8 +10507,8 @@ textarea {
   height: var(--kit-simge-m);
   flex: none;
   color: var(--ton-nokta);
-  fill: currentColor;
-  stroke: none;
+  --simge-ince: hidden;
+  --simge-dolu: visible;
 }
 :root[data-kit="yumusak"] .hata-kutusu { color: var(--ton-yazi); font-weight: 600; }
 
@@ -10522,8 +10538,8 @@ textarea {
 :root[data-kit="yumusak"] .cakisma-kutusu .simge,
 :root[data-kit="yumusak"] .sonuc-kutusu .simge {
   color: var(--ton-nokta);
-  fill: currentColor;
-  stroke: none;
+  --simge-ince: hidden;
+  --simge-dolu: visible;
 }
 :root[data-kit="yumusak"] .islem-karti p.dikkat-notu::before {
   width: var(--kit-simge-s);
@@ -10621,8 +10637,8 @@ textarea {
   background: color-mix(in oklab, var(--ton-nokta) 14%, var(--yuzey));
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--ton-nokta) 8%, transparent);
   color: var(--ton-nokta);
-  fill: currentColor;
-  stroke: none;
+  --simge-ince: hidden;
+  --simge-dolu: visible;
 }
 :root[data-kit="yumusak"] .mesaj[data-ton="tehlike"] > .simge { animation: kit-nabiz 2.4s var(--kit-egri) infinite; }
 :root[data-kit="yumusak"] .mesaj-govde { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
@@ -10868,6 +10884,84 @@ textarea {
   display: none;
 }
 :root[data-kit="yumusak"] .bildirimler .tespit { pointer-events: auto; }
+/* Kartlar kendiliğinden açılmaz: hapa basınca açılır (pano.js tespitAcikAyarla) */
+:root[data-kit="yumusak"] .tespit-listesi[hidden] { display: none; }
+/* Yeni ihlal hapı: içeriğin önüne çıkmadan sağ altta tek satır (gece paneli).
+   Solda ton noktası (kritik kırmızı, yüksek turuncu), sayı ve en önemlisinin
+   adı, açılır oku; sağda hepsini kapatan çarpı. */
+:root[data-kit="yumusak"] .tespit-hapi {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--karanlik-2);
+  border-radius: var(--kit-kose-tam);
+  background: var(--karanlik);
+  box-shadow: var(--kit-gece-golge);
+  color: var(--kit-dolu-yazi);
+  pointer-events: auto;
+  animation: kit-gel 360ms var(--kit-egri) backwards;
+}
+:root[data-kit="yumusak"] .tespit-hapi[hidden] { display: none; }
+:root[data-kit="yumusak"] .tespit-hapi-ac {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kit-b2);
+  min-width: 0;
+  min-height: var(--dokunma);
+  padding: 0 var(--kit-b3) 0 14px;
+  border: 0;
+  border-radius: var(--kit-kose-tam);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+:root[data-kit="yumusak"] .tespit-hapi .nokta {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marka-vurgu);
+}
+:root[data-kit="yumusak"] .tespit-hapi[data-ton="tehlike"] .nokta { background: var(--tehlike-nokta); }
+:root[data-kit="yumusak"] .tespit-hapi-metni {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-kit="yumusak"] .tespit-hapi-ac .simge {
+  color: var(--karanlik-metin);
+  transition: transform var(--kit-gecis) var(--kit-egri);
+}
+:root[data-kit="yumusak"] .tespit-hapi-ac[aria-expanded="true"] .simge { transform: rotate(180deg); }
+:root[data-kit="yumusak"] .tespit-hapi .tespit-hapi-kapat {
+  width: var(--dokunma);
+  height: var(--dokunma);
+  border-radius: var(--kit-kose-tam);
+  color: var(--karanlik-metin);
+}
+@media (hover: hover) {
+  :root[data-kit="yumusak"] .tespit-hapi-ac:hover,
+  :root[data-kit="yumusak"] .tespit-hapi .tespit-hapi-kapat:hover { background: var(--karanlik-2); color: var(--kit-dolu-yazi); }
+}
+:root[data-kit="yumusak"] .tespit-hapi-ac:focus-visible,
+:root[data-kit="yumusak"] .tespit-hapi .tespit-hapi-kapat:focus-visible {
+  outline: 2px solid var(--kit-dolu-yazi);
+  outline-offset: -2px;
+}
+/* Yeni uyarı gelince nokta iki kez atar; hareket azaltılmışsa atmaz */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-kit="yumusak"] .tespit-hapi.yeni .nokta { animation: kit-nabiz 1.2s var(--kit-egri) 2; }
+}
+/* Hap görünürken sayfanın sonu hapın altında kalmasın */
+:root[data-kit="yumusak"]:has(.tespit-hapi:not([hidden])) .icerik { padding-bottom: 88px; }
 :root[data-kit="yumusak"] .tespit-govde { padding-right: 32px; }
 :root[data-kit="yumusak"] .tespit .tespit-kapat {
   position: absolute;
@@ -10897,6 +10991,11 @@ textarea {
   }
   :root[data-kit="yumusak"] .tespit-kare { border-radius: 10px; }
   :root[data-kit="yumusak"] .tespit-govde > b { font-size: 14px; line-height: 18px; }
+}
+@media (max-width: 1023.98px) {
+  :root[data-kit="yumusak"]:has(.tespit-hapi:not([hidden])) .icerik {
+    padding-bottom: calc(16px + 76px + 56px + env(safe-area-inset-bottom));
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -11532,8 +11631,8 @@ textarea {
   border-radius: 50%;
   background: var(--nesne);
   color: var(--kit-dolu-yazi);
-  fill: currentColor;
-  stroke: none;
+  --simge-ince: hidden;
+  --simge-dolu: visible;
 }
 :root[data-kit="yumusak"] .nesne-cipi[data-nesne="kisi"] { --nesne: var(--ajan-kisi); }
 :root[data-kit="yumusak"] .nesne-cipi[data-nesne="arac"] { --nesne: var(--ajan-arac); }
