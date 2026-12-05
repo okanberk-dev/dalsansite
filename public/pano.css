@@ -240,7 +240,6 @@
   --cam-parilti: rgba(255, 255, 255, 0.6);
   --cam-secili: rgba(255, 255, 255, 0.72);
   --sekme-golge: 0 16px 40px -18px rgba(7, 7, 7, 0.28);
-  --sekme-halka: #ffffff;
   --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(249, 97, 22, 0) 0%, rgba(249, 97, 22, 0) 70%);
   --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(62, 224, 138, 0) 0%, rgba(62, 224, 138, 0) 70%);
 
@@ -531,7 +530,6 @@
   --cam-parilti: rgba(255, 255, 255, 0.14);
   --cam-secili: rgba(255, 255, 255, 0.1);
   --sekme-golge: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --sekme-halka: #282828;
   --isima-seftali: radial-gradient(60% 50% at 100% 100%, rgba(249, 97, 22, 0) 0%, rgba(249, 97, 22, 0) 70%);
   --isima-lime: radial-gradient(50% 45% at 0% 100%, rgba(62, 224, 138, 0) 0%, rgba(62, 224, 138, 0) 70%);
   --menekse: #c9b8ff;
@@ -2041,9 +2039,6 @@ a:hover {
   font-weight: 650;
   /* Bulunulan ekran renkten başka bir işaretle de belli olsun */
   box-shadow: inset 3px 0 0 var(--birincil);
-}
-.menu-ogesi .sayac {
-  margin-left: auto;
 }
 .kenar-alt {
   display: flex;
@@ -5266,7 +5261,7 @@ a:hover {
       color 150ms var(--egri-cikis),
       transform 150ms var(--egri-cikis);
   }
-  .sekme > span:not(.sayac) {
+  .sekme > span {
     max-width: 100%;
     padding: 0 4px;
     overflow: hidden;
@@ -5288,23 +5283,6 @@ a:hover {
   .sekme .simge {
     width: 22px;
     height: 22px;
-  }
-  .sekme .sayac {
-    position: absolute;
-    top: 3px;
-    left: calc(50% + 5px);
-    min-width: 17px;
-    height: 17px;
-    padding: 0 5px;
-    background: var(--uyari-dolu);
-    color: #ffffff;
-    font-size: 10px;
-    font-weight: 700;
-    box-shadow: 0 0 0 2px var(--sekme-halka);
-  }
-  .sekme .sayac.dikkat {
-    background: var(--tehlike-dolu);
-    color: #ffffff;
   }
 }
 /* Tablet (640-1023 px): telefonun tek sütunu yerine sayılar dörtlü, kamera
@@ -6502,17 +6480,6 @@ textarea {
     opacity: 1;
     transform: translate(0, -50%);
   }
-  .menu-ogesi .sayac {
-    position: absolute;
-    top: 0;
-    right: -2px;
-    min-width: 16px;
-    height: 16px;
-    margin: 0;
-    padding: 0 4px;
-    font-size: 10px;
-    box-shadow: 0 0 0 2px var(--zemin);
-  }
   .kenar-alt {
     flex-direction: column;
     gap: 8px;
@@ -6628,9 +6595,6 @@ textarea {
   }
   .kare-izgarasi {
     gap: 16px;
-  }
-  .sekme .sayac {
-    background: var(--mor-dolu);
   }
   .icerik {
     gap: 16px;
@@ -6796,11 +6760,6 @@ textarea {
   .menu-ogesi:hover .menu-metni,
   .menu-ogesi:focus-visible .menu-metni {
     transform: none;
-  }
-  .menu-ogesi .sayac {
-    top: 4px;
-    right: calc(50% - 24px);
-    box-shadow: 0 0 0 2px var(--yuzey);
   }
   .kenar-alt {
     align-items: stretch;
@@ -9633,7 +9592,8 @@ textarea {
    - seçili: panonun öbür seçili öğeleri gibi DOLGULU (--panel, hover'dan bir
      kat güçlü), simge vurgu rengini alır, ad yarı kalın (Regular -> Medium),
      kartın sağ kenarında 3 px seçim çubuğu (Behance'in imzası);
-   - sayaç: dolu hap; rayda küçük (16), geniş menüde normal (20);
+   - sayı rozeti yok: Olaylar ve Kameralar'da da menü yalnız simge ve ad
+     (sahibinin isteği 05.12.2026; bekleyen iş sayfanın içinde söylenir);
    - alt bölüm (durum, Yenile, kişi, Çıkış) araçtır: menüden bir kademe sakin
      (ikincil renk), simge yine 24 (keskinlik için tek boy). */
 @media (min-width: 1024px) {
@@ -9714,10 +9674,6 @@ textarea {
     background: var(--marka-vurgu);
     transform: translateY(-50%);
   }
-  /* Dolgulu satırda rozetin halkası dolgunun tonunda (beyaz hale kalmasın) */
-  :root[data-kit="yumusak"] .menu-ogesi[aria-current="page"] .sayac {
-    box-shadow: 0 0 0 2px var(--panel);
-  }
   /* Rayda simge ile ad arası 4: öğe 56 içinde simge tam piksele oturur
      (6 + 24 + 4 + 16 + 6). Kişinin adı öteki etiketlerle aynı 12/16 (11,5 px
      ve 1,2 satır kesirli yükseklik verip alt bölümü yarım piksele kaydırıyordu) */
@@ -9735,17 +9691,6 @@ textarea {
     font-size: var(--kit-g3);
     line-height: 16px;
     letter-spacing: 0;
-  }
-  /* Rayda küçük rozet (tasarım sistemi Badge Small): simgenin sağ üst köşesi.
-     Tabler simgesi 24'lük kutunun içinde 2 px pay bırakır; rozet çizimin
-     köşesine değer ama üstüne binmez (kameranın merceği görünür kalır) */
-  :root[data-kit="yumusak"] .menu-ogesi .sayac {
-    right: calc(50% - 25px);
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    font-size: var(--kit-g4);
-    line-height: 16px;
   }
   :root[data-kit="yumusak"] .kenar-alt { border-top-color: var(--cizgi); }
   :root[data-kit="yumusak"] .ray-durum { border-radius: var(--kit-kose-1); font-weight: 500; }
@@ -9787,19 +9732,11 @@ textarea {
 /* Telefon sekme çubuğu (kenarın telefondaki karşılığı): seçili sekme
    mürekkep dolgulu; içindeki sayaç aynı mürekkebe karışmasın, tersine döner */
 @media (max-width: 1023.98px) {
-  /* Simge kenar çubuğundakiyle aynı 24 (Tabler ızgarası, 2 px çizgi); rozet
-     çizimin köşesine değer, üstüne binmez */
+  /* Simge kenar çubuğundakiyle aynı 24 (Tabler ızgarası, 2 px çizgi). Sekmede
+     sayı rozeti yok (kenar çubuğundaki gibi; sahibinin isteği 05.12.2026) */
   :root[data-kit="yumusak"] .sekme .simge {
     width: var(--kit-simge-l);
     height: var(--kit-simge-l);
-  }
-  :root[data-kit="yumusak"] .sekme .sayac { left: calc(50% + 9px); }
-  :root[data-kit="yumusak"] .sekme[aria-current="page"] .sayac {
-    box-shadow: 0 0 0 2px var(--secili-zemin);
-  }
-  :root[data-kit="yumusak"] .sekme[aria-current="page"] .sayac:not(.dikkat) {
-    background: var(--secili-yazi);
-    color: var(--secili-zemin);
   }
 }
 
@@ -9902,17 +9839,6 @@ textarea {
     white-space: nowrap;
   }
   :root[data-kit="yumusak"][data-kenar="genis"] .menu-ogesi[aria-current="page"]::after { right: calc(-1 * var(--kit-b3)); }
-  /* Satırın sonunda normal rozet (Badge 20, Caption 12) */
-  :root[data-kit="yumusak"][data-kenar="genis"] .menu-ogesi .sayac {
-    position: static;
-    min-width: 20px;
-    height: 20px;
-    margin-left: auto;
-    padding: 0 6px;
-    font-size: var(--kit-g3);
-    line-height: 20px;
-    box-shadow: none;
-  }
   /* Alt bölüm iki satır: durum | Yenile, kişi | Çıkış (ızgara DOM sırasını
      izler, sekme sırası değişmez). Yenile ve Çıkış yalnız simge: adları
      aria-label ve title'da. */

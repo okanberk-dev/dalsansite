@@ -1786,31 +1786,6 @@ function panoyuBaslat() {
     return rapor.son_olaylar.filter((o) => o.tur === "ihlal" && o.durum === "new");
   }
 
-  /* Kenar çubuğu ve sekme çubuğundaki sayaçlar: yalnız iş bekleyen yerde. */
-  function sayaclariCiz(rapor) {
-    const kopuk = rapor ? kopukKameraSayisi(rapor) : 0;
-    const bekleyen = rapor ? rapor.sayilar.bekleyen : 0;
-    for (const sayac of document.querySelectorAll("[data-sayac]")) {
-      const n = sayac.dataset.sayac === "kamera" ? kopuk : bekleyen;
-      sayac.hidden = n === 0;
-      // Görünen yalnız sayı; ekran okuyucu ne sayıldığını duyar ("Kameralar,
-      // 2 kopuk kamera"), çıplak "Kameralar 2" değil
-      const metin = n > 99 ? "99+" : String(n);
-      const anlam = sayac.dataset.sayac === "kamera" ? " kopuk kamera" : " ihlal inceleme bekliyor";
-      if (sayac.dataset.yazili !== metin) {
-        sayac.dataset.yazili = metin;
-        const gorunen = document.createElement("span");
-        gorunen.setAttribute("aria-hidden", "true");
-        gorunen.textContent = metin;
-        const okunan = document.createElement("span");
-        okunan.className = "gorsel-gizli";
-        okunan.textContent = ", " + metin + anlam;
-        sayac.replaceChildren(gorunen, okunan);
-      }
-      sayac.classList.toggle("dikkat", sayac.dataset.sayac === "kamera" && n > 0);
-    }
-  }
-
   // --------------------------------------------------- grafik ve listeler
 
   function toplamAl(dizi) {
@@ -5607,7 +5582,6 @@ function panoyuBaslat() {
     hesabimCiz();
     gorunumuUygula();
     const rapor = veri.rapor;
-    sayaclariCiz(rapor);
     for (const kutu of document.querySelectorAll(".veri")) kutu.hidden = !rapor;
     // Haber yokken / program kapalıyken sayılar ve grafik son raporun: solgun çizilir
     const bayat = veri.baglanti === "yok" || veri.baglanti === "kapandi";

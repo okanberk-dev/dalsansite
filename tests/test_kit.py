@@ -152,6 +152,19 @@ def test_kenar_simgeleri_tam_pikselde():
     assert 'href="#yonetim" data-gorunum="yonetim" hidden><svg class="simge" aria-hidden="true"><use href="#i-yonetim"/>' in PANO_HTML
 
 
+def test_menude_sayi_rozeti_yok():
+    """Kenar çubuğunda ve telefon sekme çubuğunda Olaylar ve Kameralar'ın yanında
+    sayı yazmaz (sahibinin isteği); bekleyen iş sayfanın içinde söylenir."""
+    menu = PANO_HTML[PANO_HTML.index('<nav class="menu"') : PANO_HTML.index("</nav>", PANO_HTML.index('<nav class="menu"'))]
+    sekmeler = PANO_HTML[PANO_HTML.index('<nav class="sekme-cubugu"') : PANO_HTML.index("</nav>", PANO_HTML.index('<nav class="sekme-cubugu"'))]
+    for blok in (menu, sekmeler):
+        assert "sayac" not in blok
+    assert "data-sayac" not in PANO_JS
+    assert ".menu-ogesi .sayac" not in PANO_CSS and ".sekme .sayac" not in PANO_CSS
+    # Olaylar'daki "Bekleyenler" çipinin sayacı yerinde
+    assert 'id="bekleyen-sayisi" class="sayac uyari"' in PANO_HTML
+
+
 def test_zaman_seridi_yalniz_bugun_doneminde():
     assert 'id="zaman-seridi"' in PANO_HTML
     assert "serit.hidden = !bugun || !kitAcik();" in PANO_JS
