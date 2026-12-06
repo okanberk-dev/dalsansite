@@ -9238,6 +9238,40 @@ textarea {
   }
 }
 
+/* ------------------------------------------------ kaydırarak yükleme (06.12.2026)
+   Olaylar'da son 20'nin, Arşiv'de ilk sayfanın altına eski olaylar kendiliğinden
+   eklenir (pano.js eskiYukle, arsiviYukle). Ekran dışındaki satırlar çizilmez:
+   yüzlerce satırlık listede kaydırma akıcı kalır. */
+.olay-grubu li.olay-satiri {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+.liste-devam {
+  display: flex;
+  min-height: 1px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--metin-3);
+  font-size: 13px;
+}
+.liste-devam:empty {
+  padding: 0;
+}
+.liste-devam:not(:empty) {
+  padding: 14px 0;
+}
+.liste-devam .simge {
+  width: 16px;
+  height: 16px;
+}
+.mobil-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* ====================================================== 13-21. YUMUŞAK KİT (04.12.2026)
    Sahibinin Yumuşak Kit'i (Behance "Design System | Style Guide", Forecast): her
    bileşenin biçimi; köşe 8 / 16 / 24, 4 kademe gölge, 48 / 40 / 32 px düğme,

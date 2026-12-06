@@ -271,7 +271,9 @@ function panoyuBaslat() {
   const saklaKutulari = new Map(); // olay kimliği -> kalıcı saklama denetimi (tazelemede onay silinmez)
   const saklaDurum = new Map(); // olay kimliği -> kalıcı saklamaya gönderildiği an (ms)
   let arsivAcik = false; // Olaylar > Arşiv (son 90 gün; sunucudan sayfa sayfa)
-  let arsivVerisi = null; // GET /api/durum?arsiv=1 cevabının "arsiv" bloğu
+  let arsivVerisi = null; // GET /api/durum?arsiv=1 cevabının "arsiv" bloğu (ilk sayfa)
+  // Kaydırarak yükleme: sonraki sayfanın imleci, gösterilen olaylar, gün sayıları
+  const arsivDevam = { imlec: null, bitti: false, yukleniyor: false, hata: "", anahtarlar: new Set(), gunler: {} };
   let arsivSirasi = 0; // eski cevap yenisinin üstüne yazılmasın
   let arsivZamanlayici = null; // aramada yazarken bekleme
   // hafta: e-postadaki bağlantının haftası ("YYYY-AA-GG", o günden 7 gün); dönemin yerine
@@ -2681,9 +2683,9 @@ function panoyuBaslat() {
     fotoEylemiCiz(o);
   }
 
-  /* `arsiv`: Arşiv satırı. İnceleme düğmesi yoktur (inceleme son raporun
-     olaylarında yapılır) ve kanıtın küçüğü yerine "Fotoğraf" düğmesi durur:
-     telefonda 25 satırlık bir sayfa 25 fotoğraf indirmesin. */
+  /* `arsiv`: arşivden gelen satır (Arşiv ve Olaylar'da son 20'nin altı). Kanıtın
+     küçüğü yerine "Fotoğraf" düğmesi durur: kaydırdıkça yüzlerce fotoğraf inmesin.
+     Bekleyen ihlalde karar düğmeleri burada da çıkar (sunucu olayı arşivde bulur). */
   function olaySatiri(o, arsiv) {
     const satir = el("li", "olay-satiri");
     const sistem = o.tur === "sistem";
@@ -2722,6 +2724,14 @@ function panoyuBaslat() {
         alti.appendChild(dugme);
         satir.appendChild(alti);
       }
+      const incele = inceleGosterilsin(o);
+      const sakla = saklaGosterilsin(o);
+      if (incele || sakla) {
+        const alti = satir.querySelector(".olay-alti") || satir.appendChild(el("div", "olay-alti"));
+        if (incele) alti.appendChild(inceleKontrolu(o));
+        if (sakla) alti.appendChild(saklaKontrolu(o));
+      }
+      eskiSatirlari.set(olayAnahtari(o), { satir: satir, o: o });
       return satir;
     }
     // Kanıt fotoğrafının küçüğü: masaüstünde sağda, telefonda satırın başında
@@ -2842,10 +2852,11 @@ function panoyuBaslat() {
     if (hata) hata.textContent = "";
     for (const d of kutu.querySelectorAll("button")) d.disabled = true;
     try {
-      await mudahaleGonder({ tur: "olay_incele", olay_id: o.id, karar: karar });
+      const komut = await mudahaleGonder({ tur: "olay_incele", olay_id: o.id, olay_zaman: o.zaman, karar: karar });
       inceleDurum.set(String(o.id), simdiMs());
       inceleGecti.delete(String(o.id));
       inceleKutulari.delete(String(o.id));
+      eskiKarariIzle(o, komut, karar);
       // Fotoğraf penceresinden gönderildiyse pencere kapanır: satır artık
       // "Fabrikaya gönderildi" der, ilerleyiş bildirimde izlenir
       if (kutu.closest("#foto-penceresi")) $("foto-penceresi").close();
@@ -2924,9 +2935,10 @@ function panoyuBaslat() {
       etiket: "Kalıcı sakla",
       ipucu: SAKLA_IPUCU,
       gonder: async function () {
-        await mudahaleGonder({ tur: "olay_dondur", olay_id: o.id });
+        await mudahaleGonder({ tur: "olay_dondur", olay_id: o.id, olay_zaman: o.zaman });
         saklaDurum.set(String(o.id), simdiMs());
         saklaKutulari.delete(String(o.id));
+        eskiSatiriYenile(o);
         // Penceredeki kopya yerinde "gönderildi" der; satır aşağıda yeniden kurulur
         if (kutu.closest("#foto-penceresi")) kutu.replaceWith(gonderildiDurumu("Kalıcı saklamaya gönderildi"));
         if (sonVeri && sonVeri.rapor) olaylariCiz(sonVeri.rapor);
@@ -2994,14 +3006,17 @@ function panoyuBaslat() {
         fotoHatasiTaze(o.id), fotoKucukleri.has(o.id), saklaGosterilsin(o), saklaGonderildi(o),
       ]),
     ]);
+    eskiyiEsle(rapor);
+    eskiKararlariniIsle();
     if (kap.dataset.imza === imza) return;
     kap.dataset.imza = imza;
     odagiKoru(kap, function () {
       olayGruplariniKur(kap, gorunen);
     });
-    $("olay-bos").hidden = gorunen.length > 0;
+    eskiBasliklari();
+    $("olay-bos").hidden = gorunen.length > 0 || eski.olaylar.length > 0;
     $("olay-bos-baslik").textContent = yalnizBekleyen ? "İnceleme bekleyen ihlal yok" : "Bu türde olay yok";
-    $("olay-bos-metni").textContent = yalnizBekleyen ? "Hepsi işaretlendi." : "Son 20 olayın içinde.";
+    $("olay-bos-metni").textContent = yalnizBekleyen ? "Hepsi işaretlendi." : "Son 90 günde.";
     // Listeden düşen ya da artık "new" olmayan olayın önbelleği unutulur
     for (const [anahtar, dugme] of fotoKucukleri) {
       if (!dugme.isConnected) fotoKucukleri.delete(anahtar);
@@ -3013,39 +3028,258 @@ function panoyuBaslat() {
       if (!kutu.isConnected) saklaKutulari.delete(anahtar);
     }
     incelemeDugmesiniCiz();
+    requestAnimationFrame(devamDenetle); // kısa listede dip görünüyorsa eskiler gelsin
     if (inceleme) incelemeyiCiz(false);
   }
 
-  /* Arşiv sayfası 25 olaydır: bölünen günün başlığı sunucunun bütün gün
-     sayısını gösterir (arsiv.gunler, Türkiye günü "YYYY-AA-GG"). */
-  function grupSayisi(grup, arsiv) {
-    const gunler = arsiv && arsivVerisi && arsivVerisi.gunler;
-    const o = grup.olaylar[0];
-    const anahtar = o.zaman ? gunMetni(o.zaman).split(".").reverse().join("-") : "";
-    return (gunler && gunler[anahtar]) || grup.olaylar.length;
+  // "YYYY-AA-GG": sunucunun gün sayılarının anahtarı (arsiv.gunler)
+  function gunAnahtari(o) {
+    return o.zaman ? gunMetni(o.zaman).split(".").reverse().join("-") : "";
   }
 
-  function olayGruplariniKur(kap, gorunen, arsiv) {
-    temizle(kap);
-    // Olaylar güne göre gruplanır: Bugün, Dün, 21.10.2026 ...
-    const gruplar = [];
+  function olayAnahtari(o) {
+    return o.id + "|" + o.zaman;
+  }
+
+  function olayGrubuKur(o) {
+    const bolum = el("section", "olay-grubu");
+    const gun = olayGunu(o);
+    bolum.dataset.gun = gun;
+    bolum.dataset.anahtar = gunAnahtari(o);
+    bolum.setAttribute("aria-label", gun);
+    bolum.append(el("h2"), el("ul"));
+    return bolum;
+  }
+
+  // Başlık: "Dün · 43 olay"; sayı sunucunun bütün gün sayısıdır (biliniyorsa)
+  function grupBasligi(bolum, gunler, ek) {
+    const satir = bolum.lastElementChild.childElementCount + (ek || 0);
+    const sayi = Math.max(satir, (gunler && gunler[bolum.dataset.anahtar]) || 0);
+    yaz(bolum.firstElementChild, bolum.dataset.gun + " · " + sayi + " olay");
+  }
+
+  /* Olaylar güne göre gruplanır (Bugün, Dün, 21.10.2026 ...). `ekle`: liste
+     silinmez, sona eklenir (kaydırarak yükleme; var olan satıra dokunulmaz). */
+  function olayGruplariniKur(kap, gorunen, arsiv, ekle, gunler) {
+    if (!ekle) temizle(kap);
+    const degisen = new Set();
+    let bolum = kap.lastElementChild;
     for (const o of gorunen) {
-      const gun = olayGunu(o);
-      let grup = gruplar[gruplar.length - 1];
-      if (!grup || grup.gun !== gun) {
-        grup = { gun: gun, olaylar: [] };
-        gruplar.push(grup);
+      if (!bolum || bolum.dataset.gun !== olayGunu(o)) {
+        bolum = olayGrubuKur(o);
+        kap.appendChild(bolum);
       }
-      grup.olaylar.push(o);
+      bolum.lastElementChild.appendChild(olaySatiri(o, arsiv));
+      degisen.add(bolum);
     }
-    for (const grup of gruplar) {
-      const bolum = el("section", "olay-grubu");
-      bolum.setAttribute("aria-label", grup.gun);
-      bolum.appendChild(el("h2", "", grup.gun + " · " + grupSayisi(grup, arsiv) + " olay"));
-      const liste = el("ul");
-      for (const o of grup.olaylar) liste.appendChild(olaySatiri(o, arsiv));
-      bolum.appendChild(liste);
-      kap.appendChild(bolum);
+    for (const b of degisen) grupBasligi(b, gunler);
+  }
+
+  // ------------------------------------------------- kaydırarak yükleme
+
+  /* Olaylar'da rapor son 20 olayı taşır; altı arşivden imleçle, sayfa sayfa
+     eklenir (GET /api/durum?arsiv=1&imlec=...). Liste yeniden kurulmaz: yalnız
+     eklenir. Yeni olay gelip son 20'den düşen olay eskilerin başına geçer. */
+  const eski = {
+    olaylar: [],
+    anahtarlar: new Set(),
+    gunler: {},
+    imlec: null,
+    basladi: false,
+    bitti: false,
+    yukleniyor: false,
+    hata: "",
+    suzgec: "",
+    sira: 0,
+    canli: [],
+  };
+  const eskiSatirlari = new Map(); // olay anahtarı -> { satir, o } (arşivden gelen satırlar)
+  const eskiKararlar = new Map(); // komut kimliği -> { o, karar }
+
+  function eskiSuzgeci() {
+    return olayTuru + "|" + yalnizBekleyen;
+  }
+
+  function eskiUyar(o) {
+    return (olayTuru === "hepsi" || o.tur === olayTuru) && (!yalnizBekleyen || (o.tur === "ihlal" && o.durum === "new"));
+  }
+
+  function eskiSifirla() {
+    Object.assign(eski, { olaylar: [], anahtarlar: new Set(), gunler: {}, imlec: null, basladi: false, bitti: false, hata: "" });
+    eski.sira++;
+    eski.suzgec = eskiSuzgeci();
+    temizle($("olay-eski"));
+    devamCiz($("olay-devam"), eski, false);
+    eskiSatirlariniTemizle();
+  }
+
+  function eskiSatirlariniTemizle() {
+    for (const [anahtar, kayit] of eskiSatirlari) if (!kayit.satir.isConnected) eskiSatirlari.delete(anahtar);
+  }
+
+  /* Her tazelemede: süzgeç değiştiyse eskiler sıfırlanır; son 20'den düşen olay
+     (yeni olay geldi) eskilerin başına alınır, arada boşluk kalmaz. */
+  function eskiyiEsle(rapor) {
+    if (eski.suzgec !== eskiSuzgeci()) eskiSifirla();
+    const simdiki = new Set(rapor.son_olaylar.map(olayAnahtari));
+    if (eski.basladi) {
+      const dusen = eski.canli.filter((o) => !simdiki.has(olayAnahtari(o)) && !eski.anahtarlar.has(olayAnahtari(o)) && eskiUyar(o));
+      if (dusen.length) {
+        for (const o of dusen) eski.anahtarlar.add(olayAnahtari(o));
+        eski.olaylar = dusen.concat(eski.olaylar);
+        odagiKoru($("olay-eski"), function () {
+          olayGruplariniKur($("olay-eski"), eski.olaylar, true, false, eski.gunler);
+        });
+      }
+    }
+    eski.canli = rapor.son_olaylar.slice();
+  }
+
+  async function eskiYukle() {
+    const rapor = sonVeri && sonVeri.rapor;
+    if (!rapor || eski.yukleniyor || eski.bitti || eski.hata || arsivAcik || aktifGorunum !== "olaylar") return;
+    if (eski.suzgec !== eskiSuzgeci()) eskiSifirla();
+    if (!eski.basladi) {
+      // Son 20'nin en eskisinin saniyesinden (dahil; aynı olay ikilenmez)
+      const son = rapor.son_olaylar[rapor.son_olaylar.length - 1];
+      const an = son && Date.parse(son.zaman);
+      eski.imlec = Math.floor((an || Date.now() + 60000) / 1000) + ":0";
+      eski.basladi = true;
+      eski.canli = rapor.son_olaylar.slice();
+    }
+    const sira = eski.sira;
+    const p = new URLSearchParams({ arsiv: "1", donem: "90", imlec: eski.imlec });
+    if (yalnizBekleyen) {
+      p.set("tur", "ihlal");
+      p.set("durum", "new");
+    } else if (olayTuru !== "hepsi") p.set("tur", olayTuru);
+    eski.yukleniyor = true;
+    devamCiz($("olay-devam"), eski, false);
+    try {
+      const a = await arsivIste(p);
+      if (sira !== eski.sira) return;
+      const canli = new Set(rapor.son_olaylar.map(olayAnahtari));
+      const yeni = a.olaylar.filter((o) => !canli.has(olayAnahtari(o)) && !eski.anahtarlar.has(olayAnahtari(o)));
+      for (const o of yeni) eski.anahtarlar.add(olayAnahtari(o));
+      Object.assign(eski.gunler, a.gunler || {});
+      eski.olaylar = eski.olaylar.concat(yeni);
+      eski.imlec = a.imlec;
+      eski.bitti = !a.imlec;
+      olayGruplariniKur($("olay-eski"), yeni, true, true, eski.gunler);
+      eskiBasliklari();
+      $("olay-bos").hidden = !!$("olay-gruplari").childElementCount || eski.olaylar.length > 0;
+      incelemeDugmesiniCiz();
+    } catch (hata) {
+      if (sira === eski.sira) eski.hata = hata.message;
+    } finally {
+      if (sira === eski.sira) {
+        eski.yukleniyor = false;
+        devamCiz($("olay-devam"), eski, false);
+        devamDenetle();
+      }
+    }
+  }
+
+  /* Eskilerin ilk günü son 20'nin son günüyle aynıysa ayrı başlık çıkmaz; üstteki
+     başlık bütün günü sayar. */
+  function eskiBasliklari() {
+    const ust = $("olay-gruplari").lastElementChild;
+    const alt = $("olay-eski").firstElementChild;
+    const ayni = !!ust && !!alt && ust.dataset.gun === alt.dataset.gun;
+    if (alt) alt.firstElementChild.hidden = ayni;
+    if (ust) grupBasligi(ust, ayni ? eski.gunler : null, ayni ? alt.lastElementChild.childElementCount : 0);
+  }
+
+  async function arsivIste(p) {
+    const yanit = await fetch("/api/durum?" + p, { credentials: "same-origin", cache: "no-store" });
+    const veri = await yanit.json().catch(() => ({}));
+    if (yanit.status === 401) {
+      oturumuKapat();
+      throw new Error("Oturumun süresi doldu.");
+    }
+    if (!yanit.ok || !veri.arsiv) throw new Error(veri.mesaj || "Eski olaylar yüklenemedi (HTTP " + yanit.status + ").");
+    return veri.arsiv;
+  }
+
+  // Listenin dibi: yükleniyor, hata (Yeniden dene), bitti ya da boş
+  function devamCiz(kap, durum, arsiv) {
+    const imza = [durum.yukleniyor, durum.hata, durum.bitti && durum.basladi !== false].join("|");
+    if (kap.dataset.imza === imza) return;
+    kap.dataset.imza = imza;
+    temizle(kap);
+    if (durum.yukleniyor) {
+      kap.append(simge("i-yukleniyor"), el("span", "", "Eski olaylar yükleniyor…"));
+      kap.firstChild.classList.add("donus");
+    } else if (durum.hata) {
+      kap.appendChild(el("span", "", durum.hata));
+      const dugme = el("button", "dugme ikincil kucuk", "Yeniden dene");
+      dugme.type = "button";
+      dugme.addEventListener("click", function () {
+        durum.hata = "";
+        if (arsiv) arsiviYukle(true);
+        else eskiYukle();
+      });
+      kap.appendChild(dugme);
+    } else if (durum.bitti && durum.basladi !== false && !arsiv) {
+      kap.appendChild(el("span", "", "Son 90 günün olaylarının hepsi bu kadar."));
+    }
+  }
+
+  // Dibe 600 px kala yüklenir; yükleme bitince dip hâlâ yakınsa bir sayfa daha
+  function dipYakinMi(kap) {
+    if (!kap.offsetParent) return false;
+    return kap.getBoundingClientRect().top < window.innerHeight + 600;
+  }
+
+  function devamDenetle() {
+    if (dipYakinMi($("olay-devam"))) eskiYukle();
+    if (dipYakinMi($("arsiv-devam"))) arsiviYukle(true);
+  }
+
+  const dipGozcusu =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          function (girdiler) {
+            for (const g of girdiler) if (g.isIntersecting) devamDenetle();
+          },
+          { rootMargin: "0px 0px 600px 0px" }
+        )
+      : null;
+  if (dipGozcusu) {
+    dipGozcusu.observe($("olay-devam"));
+    dipGozcusu.observe($("arsiv-devam"));
+  } else {
+    window.addEventListener("scroll", devamDenetle, { passive: true });
+  }
+
+  function eskiSatiriYenile(o) {
+    const kayit = eskiSatirlari.get(olayAnahtari(o));
+    if (!kayit || !kayit.satir.isConnected) return;
+    kayit.satir.replaceWith(olaySatiri(kayit.o, true));
+  }
+
+  // Arşivden gelen ihlale verilen karar: komut bitince satırın durumu yazılır
+  function eskiKarariIzle(o, komut, karar) {
+    if (!komut || !eskiSatirlari.has(olayAnahtari(o))) return;
+    eskiKararlar.set(komut.id, { o: eskiSatirlari.get(olayAnahtari(o)).o, karar: karar });
+    eskiSatiriYenile(o);
+  }
+
+  function eskiKararlariniIsle() {
+    if (!eskiKararlar.size) return;
+    const komutlar = tumKomutlar();
+    for (const [kimlik, { o, karar }] of eskiKararlar) {
+      const k = komutlar.find((x) => x.id === kimlik);
+      if (k && komutSuruyor(k)) continue;
+      eskiKararlar.delete(kimlik);
+      if (!k) continue;
+      if (k.durum === "yapildi") {
+        o.durum = karar;
+        o.durum_adi = "";
+      }
+      inceleDurum.delete(String(o.id));
+      inceleKutulari.delete(String(o.id));
+      eskiSatiriYenile(o);
     }
   }
 
@@ -3054,13 +3288,13 @@ function panoyuBaslat() {
   /* Olaylar > Arşiv: sitenin biriktirdiği son 90 günün olayları (api/_pano.py
      arsiv_getir). Süzgeç ve sayfa sunucuda uygulanır; Tümü / İhlal / Sistem
      dilimi de süzer. CSV aynı süzgeçle aynı adresten iner (bicim=csv). */
-  function arsivSorgusu(csv) {
+  function arsivSorgusu(csv, imlec) {
     const p = new URLSearchParams({ arsiv: "1", donem: arsivSuzgeci.donem });
     if (arsivSuzgeci.hafta) p.set("hafta", arsivSuzgeci.hafta);
     if (olayTuru !== "hepsi") p.set("tur", olayTuru);
     for (const ad of ["tip", "yer", "durum", "ara"]) if (arsivSuzgeci[ad]) p.set(ad, arsivSuzgeci[ad]);
     if (csv) p.set("bicim", "csv");
-    else if (arsivSuzgeci.sayfa > 1) p.set("sayfa", String(arsivSuzgeci.sayfa));
+    else if (imlec) p.set("imlec", imlec);
     return p;
   }
 
@@ -3129,20 +3363,6 @@ function panoyuBaslat() {
     clearTimeout(arsivZamanlayici);
     arsivSuzgeciniDegistir({ ara: $("arsiv-ara").value.trim() });
   });
-  $("arsiv-onceki").addEventListener("click", function () {
-    arsivSayfasi(-1);
-  });
-  $("arsiv-sonraki").addEventListener("click", function () {
-    arsivSayfasi(1);
-  });
-
-  function arsivSayfasi(adim) {
-    if (!arsivVerisi) return;
-    const sayfa = Math.min(arsivVerisi.sayfa_sayisi, Math.max(1, arsivVerisi.sayfa + adim));
-    if (sayfa === arsivVerisi.sayfa) return;
-    arsivSuzgeci.sayfa = sayfa;
-    arsiviYukle(true);
-  }
 
   // Demoda istek sunucuya gitmez: dosya tarayıcıda kurulur (demo.js arsivCsv)
   $("arsiv-csv").addEventListener("click", function (olay) {
@@ -3161,35 +3381,33 @@ function panoyuBaslat() {
     }, 1000);
   });
 
-  async function arsiviYukle(sayfaDegisti) {
-    const sira = ++arsivSirasi;
+  /* İlk sayfa süzgeçle baştan (toplam, seçenekler); `devam`: imleçten sonraki
+     sayfa listenin sonuna eklenir (dibe yaklaşınca kendiliğinden). */
+  async function arsiviYukle(devam) {
+    if (devam && (!arsivAcik || !arsivDevam.imlec || arsivDevam.yukleniyor || arsivDevam.hata)) return;
+    const sira = devam ? arsivSirasi : ++arsivSirasi;
     $("arsiv-listesi").setAttribute("aria-busy", "true");
     if (!arsivVerisi) yaz($("arsiv-sonuc"), "Arşiv okunuyor…");
+    arsivDevam.yukleniyor = devam;
+    devamCiz($("arsiv-devam"), arsivDevam, true);
     try {
-      const yanit = await fetch("/api/durum?" + arsivSorgusu(false), { credentials: "same-origin", cache: "no-store" });
-      const veri = await yanit.json().catch(() => ({}));
+      const a = await arsivIste(arsivSorgusu(false, devam ? arsivDevam.imlec : ""));
       if (sira !== arsivSirasi) return;
-      if (yanit.status === 401) {
-        oturumuKapat();
-        return;
-      }
-      if (!yanit.ok || !veri.arsiv) {
-        $("arsiv-hatasi").textContent = veri.mesaj || "Arşiv yüklenemedi (HTTP " + yanit.status + ").";
-        if (!arsivVerisi) yaz($("arsiv-sonuc"), ""); // "okunuyor" kalmasın
-        return;
-      }
-      arsivVerisi = veri.arsiv;
-      arsivSuzgeci.sayfa = arsivVerisi.sayfa;
+      if (!devam) arsivVerisi = a;
       $("arsiv-hatasi").textContent = "";
-      arsiviCiz();
-      // Sayfa değişince liste başına dönülür (telefonda düğme listenin altında)
-      if (sayfaDegisti) $("arsiv-paneli").scrollIntoView({ block: "start" });
+      arsiviCiz(a, devam);
     } catch (hata) {
       if (sira !== arsivSirasi) return;
-      $("arsiv-hatasi").textContent = "Siteye ulaşılamıyor.";
-      if (!arsivVerisi) yaz($("arsiv-sonuc"), "");
+      if (devam) arsivDevam.hata = hata.message;
+      else $("arsiv-hatasi").textContent = hata.message === "Failed to fetch" ? "Siteye ulaşılamıyor." : hata.message;
+      if (!arsivVerisi) yaz($("arsiv-sonuc"), ""); // "okunuyor" kalmasın
     } finally {
-      if (sira === arsivSirasi) $("arsiv-listesi").setAttribute("aria-busy", "false");
+      if (sira === arsivSirasi) {
+        $("arsiv-listesi").setAttribute("aria-busy", "false");
+        arsivDevam.yukleniyor = false;
+        devamCiz($("arsiv-devam"), arsivDevam, true);
+        if (!arsivDevam.hata) requestAnimationFrame(devamDenetle);
+      }
     }
   }
 
@@ -3208,31 +3426,35 @@ function panoyuBaslat() {
     secici.value = secili;
   }
 
-  function arsiviCiz() {
-    const a = arsivVerisi;
-    if (!a) return;
-    arsivSecenekleri("arsiv-tip", a.tipler, arsivSuzgeci.tip);
-    arsivSecenekleri("arsiv-yer", a.yerler, arsivSuzgeci.yer);
-    $("arsiv-durum").value = arsivSuzgeci.durum;
-    const ilk = (a.sayfa - 1) * a.boyut + 1;
-    const son = ilk + a.olaylar.length - 1;
-    const donem = a.hafta ? haftaMetni(a.hafta) : { bugun: "Bugün", 7: "Son 7 gün", 30: "Son 30 gün", 90: "Son 90 gün" }[a.donem] || "";
-    yaz(
-      $("arsiv-sonuc"),
-      a.toplam
-        ? donem + ": " + sayiMetni(a.toplam) + " olay" + (a.toplam > a.boyut ? " · " + ilk + "-" + son + " gösteriliyor" : "")
-        : donem + ": süzgece uyan olay yok"
-    );
-    $("arsiv-csv").href = "/api/durum?" + arsivSorgusu(true);
-    $("arsiv-csv").hidden = !a.toplam;
+  function arsiviCiz(a, devam) {
     const kap = $("arsiv-listesi");
-    olayGruplariniKur(kap, a.olaylar, true);
-    $("arsiv-bos").hidden = a.olaylar.length > 0;
-    const sayfalar = $("arsiv-sayfa").parentNode;
-    sayfalar.hidden = a.sayfa_sayisi < 2;
-    $("arsiv-sayfa").textContent = "Sayfa " + a.sayfa + " / " + a.sayfa_sayisi;
-    $("arsiv-onceki").disabled = a.sayfa <= 1;
-    $("arsiv-sonraki").disabled = a.sayfa >= a.sayfa_sayisi;
+    if (devam) {
+      const yeni = a.olaylar.filter((o) => !arsivDevam.anahtarlar.has(olayAnahtari(o)));
+      for (const o of yeni) arsivDevam.anahtarlar.add(olayAnahtari(o));
+      Object.assign(arsivDevam.gunler, a.gunler || {});
+      olayGruplariniKur(kap, yeni, true, true, arsivDevam.gunler);
+    } else {
+      arsivSecenekleri("arsiv-tip", a.tipler, arsivSuzgeci.tip);
+      arsivSecenekleri("arsiv-yer", a.yerler, arsivSuzgeci.yer);
+      $("arsiv-durum").value = arsivSuzgeci.durum;
+      const donem = a.hafta ? haftaMetni(a.hafta) : { bugun: "Bugün", 7: "Son 7 gün", 30: "Son 30 gün", 90: "Son 90 gün" }[a.donem] || "";
+      yaz(
+        $("arsiv-sonuc"),
+        a.toplam
+          ? donem + ": " + sayiMetni(a.toplam) + " olay" + (a.imlec ? " · aşağı kaydırdıkça yüklenir" : "")
+          : donem + ": süzgece uyan olay yok"
+      );
+      $("arsiv-csv").href = "/api/durum?" + arsivSorgusu(true);
+      $("arsiv-csv").hidden = !a.toplam;
+      arsivDevam.anahtarlar = new Set(a.olaylar.map(olayAnahtari));
+      arsivDevam.gunler = Object.assign({}, a.gunler || {});
+      olayGruplariniKur(kap, a.olaylar, true, false, arsivDevam.gunler);
+      eskiSatirlariniTemizle();
+      $("arsiv-bos").hidden = a.olaylar.length > 0;
+    }
+    arsivDevam.imlec = a.imlec || null;
+    arsivDevam.bitti = !a.imlec;
+    arsivDevam.hata = "";
   }
 
   // ----------------------------------------------------- inceleme modu
@@ -3244,7 +3466,10 @@ function panoyuBaslat() {
      Pencerede tek dokunuş yeter: mod açıkça seçildi, düğmeler büyük ve ayrık. */
   function incelemeDugmesiniCiz() {
     const rapor = sonVeri && sonVeri.rapor;
-    const bekleyen = rapor ? bekleyenOlaylar(rapor).filter((o) => o.id && !inceleDurum.has(String(o.id))) : [];
+    const canli = rapor ? bekleyenOlaylar(rapor) : [];
+    const bekleyen = canli
+      .concat(eski.olaylar.filter((o) => o.tur === "ihlal" && o.durum === "new"))
+      .filter((o) => o.id && !inceleDurum.has(String(o.id)));
     const goster = inceleyebilir() && canliMi() && !arsivAcik && bekleyen.length > 0;
     $("inceleme-bandi").hidden = !goster;
     yaz($("inceleme-bandi-sayi"), sayiMetni(bekleyen.length));
@@ -3366,8 +3591,9 @@ function panoyuBaslat() {
     if (!dugmeler.length || dugmeler[0].disabled) return; // karar verildi ya da gidiyor
     for (const d of dugmeler) d.disabled = true;
     const hata = kap.querySelector(".incele-hatasi");
+    let komut;
     try {
-      await mudahaleGonder({ tur: "olay_incele", olay_id: o.id, karar: karar });
+      komut = await mudahaleGonder({ tur: "olay_incele", olay_id: o.id, olay_zaman: o.zaman, karar: karar });
     } catch (e) {
       for (const d of dugmeler) d.disabled = false;
       if (hata) hata.textContent = e.message;
@@ -3377,6 +3603,7 @@ function panoyuBaslat() {
     inceleDurum.set(String(o.id), simdiMs());
     inceleGecti.delete(String(o.id));
     inceleKutulari.delete(String(o.id));
+    eskiKarariIzle(o, komut, karar);
     if (!inceleme) return; // pencere bu arada kapandı
     inceleme.kararlar.set(o.id, karar);
     incelemeyiCiz(false);

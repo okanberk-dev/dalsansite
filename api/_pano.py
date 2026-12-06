@@ -536,6 +536,8 @@ ARSIV_GUN = 90
 ARSIV_EN_COK = 5000
 ARSIV_SAKLAMA_SN = ARSIV_GUN * 86400
 ARSIV_SAYFA = 25  # telefonda rahat okunan sayfa
+ARSIV_PARCA = 200  # kaydırarak yüklemede tek okumanın üye sayısı (LIMIT)
+ARSIV_AKIS_TUR = 5  # bir istekte en çok bu kadar parça okunur (seyrek süzgeçte)
 ARSIV_DONEMLERI = {"bugun": 1, "7": 7, "30": 30, "90": 90}  # gün sayısı (bugün dahil)
 ARSIV_ARA_EN_COK = 80
 # Kesintide biriken olaylar (sahibinin kararı 29.11.2026: "online olunca veri akışı
@@ -1461,13 +1463,17 @@ class BellekDepo(_OrtakDepo):
             self._kume_yaz(arg[0], kume)
             return len(silinen)
         if ad == "ZREVRANGEBYSCORE":
-            # ZREVRANGEBYSCORE key en_cok en_az: büyük puandan küçüğe (LIMIT yok)
+            # ZREVRANGEBYSCORE key en_cok en_az [LIMIT ofset adet]: büyükten küçüğe
             kume = self._kume(arg[0])
-            return [
+            secilen = [
                 u
                 for u in reversed(self._sirali(kume))
                 if self._puan_icinde(kume[u], arg[2], arg[1])
             ]
+            if len(arg) == 6 and arg[3].upper() == "LIMIT":
+                ofset, adet = int(arg[4]), int(arg[5])
+                secilen = secilen[ofset:] if adet < 0 else secilen[ofset : ofset + adet]
+            return secilen
         raise DepoHatasi(f"ERR unknown command '{ad}'")
 
 
@@ -4356,8 +4362,26 @@ def _mudahale_kapisi(rapor: dict, tur: str) -> None:
         )
 
 
-def _rapordaki_ihlal(rapor: dict, olay_id_ham: object) -> dict:
-    """Sitenin son raporunda bu kimlikli ihlal; yoksa (ya da ihlal değilse) 400 olay."""
+def _arsivdeki_olay(depo: object, olay_id: int, zaman_ham: object) -> dict | None:
+    """Son 20'den çıkmış olay: arşivde kimliği ve zamanıyla (panonun gönderdiği
+    zaman yalnız aramak içindir; komuta arşivdeki zaman gider). Tek komut."""
+    if depo is None or not isinstance(zaman_ham, str) or len(zaman_ham) > 40:
+        return None
+    ani = _arsiv_ani({"zaman": zaman_ham})
+    if ani is None:
+        return None
+    for olay in arsiv_coz(depo.komut("ZREVRANGEBYSCORE", ARSIV_ANAHTARI, str(ani), str(ani))):
+        if olay["id"] == olay_id and _arsiv_ani(olay) == ani:
+            return olay
+    return None
+
+
+def _rapordaki_ihlal(
+    rapor: dict, olay_id_ham: object, depo: object = None, zaman: object = None
+) -> dict:
+    """Sitenin son raporunda bu kimlikli ihlal; raporda yoksa olay arşivinde
+    (kaydırarak yüklenen eski ihlal; fabrika olayı kendi kaydında kimlik ve
+    zamanla arar). Bulunmazsa (ya da ihlal değilse) 400 olay."""
     olay_id = _kimlik(olay_id_ham)
     olaylar = {
         o["id"]: o
@@ -4365,6 +4389,8 @@ def _rapordaki_ihlal(rapor: dict, olay_id_ham: object) -> dict:
         if isinstance(o, dict) and o.get("id")
     }
     olay = olaylar.get(olay_id) if olay_id else None
+    if olay is None and olay_id:
+        olay = _arsivdeki_olay(depo, olay_id, zaman)
     if olay is None or olay.get("tur") != "ihlal":
         raise PanoHatasi(
             400,
@@ -4374,10 +4400,11 @@ def _rapordaki_ihlal(rapor: dict, olay_id_ham: object) -> dict:
     return olay
 
 
-def _incele_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
-    """olay_incele: olay son raporda, ihlal ve durumu 'new' olmalı (docs/19 §3.5)."""
+def _incele_komutu(rapor: dict, istek: dict, depo: object = None) -> tuple[dict, str]:
+    """olay_incele: olay son raporda (ya da arşivde), ihlal ve durumu 'new' olmalı
+    (docs/19 §3.5)."""
     _mudahale_kapisi(rapor, "olay_incele")
-    olay = _rapordaki_ihlal(rapor, istek.get("olay_id"))
+    olay = _rapordaki_ihlal(rapor, istek.get("olay_id"), depo, istek.get("olay_zaman"))
     olay_id = olay["id"]
     if olay.get("durum") != "new":
         raise PanoHatasi(
@@ -4410,13 +4437,13 @@ def _yonetim_kapisi(rapor: dict, tur: str) -> dict:
     return yonetim
 
 
-def _dondur_komutu(rapor: dict, istek: dict) -> tuple[dict, str]:
+def _dondur_komutu(rapor: dict, istek: dict, depo: object = None) -> tuple[dict, str]:
     """olay_dondur (G70): müdahale açık, iş destekli; olay son raporun
     son_olaylar'ında ve ihlal (durumu serbest: incelenmiş ihlal de saklanır).
     Fabrikaya olay kimliği ve sitenin son raporundaki zamanı gider (program
     olayın gerçek zamanıyla karşılaştırır); panonun gönderdiği zaman okunmaz."""
     _mudahale_kapisi(rapor, "olay_dondur")
-    olay = _rapordaki_ihlal(rapor, istek.get("olay_id"))
+    olay = _rapordaki_ihlal(rapor, istek.get("olay_id"), depo, istek.get("olay_zaman"))
     yer = olay.get("yer") or ""
     ozet = f"Kalıcı saklama: “{olay.get('baslik') or 'Olay'}” · {yer}"
     return {"olay_id": olay["id"], "olay_zaman": olay.get("zaman") or ""}, ozet
@@ -4606,9 +4633,9 @@ def komut_olustur(
     if tur in ("anons", "ses_dene"):
         yuk, ozet = _ses_komutu(rapor, tur, istek)
     elif tur == "olay_incele":
-        yuk, ozet = _incele_komutu(rapor, istek)
+        yuk, ozet = _incele_komutu(rapor, istek, depo)
     elif tur == "olay_dondur":
-        yuk, ozet = _dondur_komutu(rapor, istek)
+        yuk, ozet = _dondur_komutu(rapor, istek, depo)
     elif tur == "kamera_yeniden_bagla":
         yuk, ozet = _kamera_komutu(rapor, istek)
     elif tur in UZAK_MASAUSTU_TURLERI:
@@ -6267,6 +6294,107 @@ def _arsiv_gunu(olay: dict) -> str:
         return ""
 
 
+def _arsiv_ani(olay: dict) -> int | None:
+    """Olayın arşivdeki puanı (zamanın epoch saniyesi; _arsiv_kaydi)."""
+    try:
+        return int(datetime.fromisoformat(olay["zaman"]).timestamp())
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _imlec_coz(ham: str) -> tuple[int, int] | None:
+    """Kaydırarak yükleme imleci "<puan>:<atla>": o saniyeden (dahil) okumaya
+    başlanır, süzgece uyan ilk `atla` olay zaten gösterilmiştir."""
+    eslesme = re.fullmatch(r"(\d{1,12}):(\d{1,6})", ham or "")
+    return (int(eslesme[1]), int(eslesme[2])) if eslesme else None
+
+
+def _imlec(olaylar: list[dict], adet: int) -> str | None:
+    """Tam okunan listede ilk `adet` olaydan sonrası için imleç; kalan yoksa None."""
+    if adet >= len(olaylar) or adet <= 0:
+        return None
+    ani = _arsiv_ani(olaylar[adet - 1])
+    if ani is None:
+        return None
+    return f"{ani}:{sum(1 for o in olaylar[:adet] if _arsiv_ani(o) == ani)}"
+
+
+def arsiv_akisi(
+    depo: UpstashDepo | RedisDepo | BellekDepo,
+    imlec: tuple[int, int],
+    alt: int,
+    ust_haric: int | None,
+    suzgec: ArsivSuzgeci,
+) -> tuple[list[dict], str | None]:
+    """İmleçten sonraki ARSIV_SAYFA olay ve sonraki imleç (bitti: None). Dönem
+    bütünüyle okunmaz: ARSIV_PARCA üyelik LIMIT'li okumalar, en çok
+    ARSIV_AKIS_TUR tane (seyrek süzgeçte sayfa eksik dönebilir, imleç sürer)."""
+    ani, atla = imlec
+    if ust_haric is not None and ani >= ust_haric:
+        ani, atla = ust_haric - 1, 0
+    olaylar: list[dict] = []
+    gorulen: set[str] = set()
+    son_ani: int | None = None
+    son_adet = 0
+    ofset = 0
+    for _ in range(ARSIV_AKIS_TUR):
+        ham = depo.komut(
+            "ZREVRANGEBYSCORE", ARSIV_ANAHTARI, str(ani), str(alt),
+            "LIMIT", str(ofset), str(ARSIV_PARCA),
+        )  # fmt: skip
+        uyeler = ham if isinstance(ham, list) else []
+        ofset += len(uyeler)
+        for olay in arsiv_coz(uyeler):
+            anahtar = _uye_anahtari(olay)
+            if anahtar in gorulen:
+                continue
+            gorulen.add(anahtar)
+            olay_ani = _arsiv_ani(olay)
+            if olay_ani != son_ani:
+                son_ani, son_adet = olay_ani, 0
+            if not suzgec.uyar(olay):
+                continue
+            son_adet += 1
+            if olay_ani == ani and son_adet <= atla:
+                continue  # önceki sayfada gösterildi
+            olaylar.append(olay)
+            if len(olaylar) >= ARSIV_SAYFA:
+                return olaylar, f"{son_ani}:{son_adet}"
+        if len(uyeler) < ARSIV_PARCA:
+            return olaylar, None
+    return olaylar, (f"{son_ani}:{son_adet}" if son_ani is not None else None)
+
+
+def _gun_sayilari(
+    depo: UpstashDepo | RedisDepo | BellekDepo,
+    olaylar: list[dict],
+    alt: int,
+    ust_haric: int | None,
+    suzgec: ArsivSuzgeci,
+) -> dict[str, int]:
+    """Sayfadaki her günün süzgeçteki toplamı (gün başlığı). Aradaki günler
+    sayfada eksiksizdir; yalnız ilk ve son gün bütünüyle okunur (tek boru hattı)."""
+    gunler: dict[str, int] = {}
+    for olay in olaylar:
+        gun = _arsiv_gunu(olay)
+        if gun:
+            gunler[gun] = gunler.get(gun, 0) + 1
+    if not gunler:
+        return gunler
+    uclar = sorted({min(gunler), max(gunler)})
+    komutlar = []
+    for gun in uclar:
+        bas = int(datetime.strptime(gun, "%Y-%m-%d").replace(tzinfo=TURKIYE_SAATI).timestamp())
+        bit = bas + 86400 if ust_haric is None else min(bas + 86400, ust_haric)
+        komutlar.append(["ZREVRANGEBYSCORE", ARSIV_ANAHTARI, f"({bit}", str(max(bas, alt))])
+    for gun, ham in zip(uclar, depo.boru_hatti(komutlar), strict=True):
+        gunler[gun] = (
+            sum(1 for o in arsiv_coz(ham) if _arsiv_gunu(o) == gun and suzgec.uyar(o))
+            or gunler[gun]
+        )
+    return gunler
+
+
 def arsiv_getir(istek: Isleyici) -> tuple[int, dict | Ikili, str | None]:
     """GET /api/durum?arsiv=1 - olay arşivi (Olaylar > Arşiv); olayları gören
     her rol (oturum yeter). Süzgeç: `donem` (bugun, 7, 30, 90) ya da `hafta`
@@ -6287,6 +6415,27 @@ def arsiv_getir(istek: Isleyici) -> tuple[int, dict | Ikili, str | None]:
     istek.gunluk_rol = oturum.rol
     suzgec = arsiv_suzgeci(istek)
     bas, bit = arsiv_araligi(suzgec, simdi)
+    imlec = _imlec_coz(istek.sorgu("imlec"))
+    if imlec is not None and istek.sorgu("bicim") != "csv":
+        # Kaydırarak yükleme: dönem bütünüyle okunmaz (arsiv_akisi)
+        gosterilen, sonraki = arsiv_akisi(depo, imlec, bas, bit, suzgec)
+        fotolar = foto_kimlikleri(ham_fotolar, simdi)
+        for olay in gosterilen:
+            olay["foto"] = olay["tur"] == "ihlal" and olay["id"] in fotolar
+        return (
+            200,
+            {
+                "arsiv": {
+                    "olaylar": gosterilen,
+                    "gunler": _gun_sayilari(depo, gosterilen, bas, bit, suzgec),
+                    "imlec": sonraki,
+                    "boyut": ARSIV_SAYFA,
+                    "donem": suzgec.donem,
+                    "hafta": suzgec.hafta,
+                }
+            },
+            None,
+        )
     ust = f"({bit}" if bit else "+inf"
     donemdeki = arsiv_coz(depo.komut("ZREVRANGEBYSCORE", ARSIV_ANAHTARI, ust, str(bas)))
     olaylar = [olay for olay in donemdeki if suzgec.uyar(olay)]
@@ -6328,6 +6477,7 @@ def arsiv_getir(istek: Isleyici) -> tuple[int, dict | Ikili, str | None]:
                 "donemde": len(donemdeki),
                 "sayfa": sayfa,
                 "sayfa_sayisi": sayfa_sayisi,
+                "imlec": _imlec(olaylar, sayfa * ARSIV_SAYFA),
                 "boyut": ARSIV_SAYFA,
                 "donem": suzgec.donem,
                 "hafta": suzgec.hafta,

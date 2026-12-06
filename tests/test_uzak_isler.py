@@ -693,7 +693,8 @@ def test_kalici_sakla_yalniz_yetkili_canli_ve_isi_bilen_programda():
 def test_olay_satirinda_ve_fotograf_penceresinde_kalici_sakla():
     satir = _islev("olaySatiri")
     arsiv = satir[satir.index("if (arsiv) {") : satir.index("return satir;\n    }")]
-    assert "sakla" not in arsiv.lower()  # arşivde yok (yalnız son raporun olayları)
+    # Arşivden gelen satırda da (06.12.2026: sunucu olayı arşivde kimlik ve zamanla bulur)
+    assert "saklaKontrolu(o)" in arsiv and "inceleKontrolu(o)" in arsiv
     assert "saklaGosterilsin(o)" in satir and "saklaKontrolu(o)" in satir
     # Liste satırın gösterdiği bir şey değişince yeniden kurulur
     ciz = _islev("olaylariCiz")

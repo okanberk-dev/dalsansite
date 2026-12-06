@@ -310,7 +310,7 @@ def test_sayfaya_bolunen_gunun_basligi_butun_gunu_sayar(site, monkeypatch):  # n
     a = json.loads(_arsiv_al(site, cerez, "&ara=41")[2])["arsiv"]
     assert a["gunler"] == {uc_gun_once: 1}
     # Başlık bu sayıyı kullanır (sayfadaki olay sayısını değil); demo da verir
-    assert 'grupSayisi(grup, arsiv) + " olay"' in PANO_JS
+    assert 'bolum.dataset.gun + " · " + sayi + " olay"' in PANO_JS
     assert "gunler: gunler," in DEMO_JS
 
 
@@ -370,8 +370,9 @@ def test_olaylar_ekraninda_arsiv_modu_ve_inceleme_modu_var():
         "arsiv-ara",
         "arsiv-csv",
         "arsiv-listesi",
-        "arsiv-onceki",
-        "arsiv-sonraki",
+        "arsiv-devam",
+        "olay-eski",
+        "olay-devam",
     ]:
         assert f'id="{kimlik}"' in olaylar, kimlik
     # Dönem düğmeleri: bugün, 7, 30, 90 gün
@@ -386,9 +387,13 @@ def test_arsiv_ve_csv_ayni_uctan_ve_demoda_tarayicida():
     """Arşiv /api/durum?arsiv=1'den okunur; CSV aynı adresin bağlantısıdır
     (iPhone Safari'de de iner). Demoda istek sunucuya gitmez: demo.js arşivi
     karşılar, CSV'yi tarayıcıda kurar."""
-    sorgu = re.search(r"function arsivSorgusu\(csv\) \{.*?\n  \}", PANO_JS, re.S).group(0)
-    assert 'arsiv: "1"' in sorgu and 'p.set("bicim", "csv")' in sorgu
-    assert '"/api/durum?" + arsivSorgusu(false)' in PANO_JS  # liste
+    sorgu = re.search(r"function arsivSorgusu\(csv, imlec\) \{.*?\n  \}", PANO_JS, re.S).group(0)
+    assert (
+        'arsiv: "1"' in sorgu
+        and 'p.set("bicim", "csv")' in sorgu
+        and 'p.set("imlec", imlec)' in sorgu
+    )
+    assert "arsivIste(arsivSorgusu(false, " in PANO_JS  # liste
     assert '$("arsiv-csv").href = "/api/durum?" + arsivSorgusu(true)' in PANO_JS  # indirme
     assert "DEMO.arsivCsv" in PANO_JS
     assert 'searchParams.get("arsiv") === "1"' in DEMO_JS and "arsivCsv:" in DEMO_JS
@@ -412,13 +417,16 @@ def test_inceleme_modu_yalniz_inceleyebilene_ve_klavyeyle():
     assert "incelemeOdagi()" in ciz
 
 
-def test_arsiv_yuklenmeden_sayfalama_ve_csv_gorunmez():
-    """İlk yükleme başarısızsa "okunuyor" yazısı kalmaz; Önceki / Sonraki ve CSV
-    yalnız veri gelince görünür (arsiviCiz açar)."""
+def test_arsiv_yuklenmeden_csv_gorunmez_ve_kaydirdikca_yuklenir():
+    """İlk yükleme başarısızsa "okunuyor" yazısı kalmaz; CSV yalnız veri gelince
+    görünür (arsiviCiz açar). Önceki / Sonraki yok: dibe yaklaşınca sonraki sayfa
+    imleçle eklenir (Olaylar'da son 20'nin altı da)."""
     assert re.search(r'<a id="arsiv-csv"[^>]*\shidden>', PANO_HTML)
-    assert re.search(r'<nav class="arsiv-sayfalar"[^>]*\shidden>', PANO_HTML)
-    yukle = re.search(r"async function arsiviYukle\(sayfaDegisti\) \{.*?\n  \}", PANO_JS, re.S)
-    assert yukle.group(0).count('if (!arsivVerisi) yaz($("arsiv-sonuc"), "")') == 2
+    assert "arsiv-sayfalar" not in PANO_HTML and "Son 20 olay." not in PANO_HTML
+    yukle = re.search(r"async function arsiviYukle\(devam\) \{.*?\n  \}", PANO_JS, re.S)
+    assert 'if (!arsivVerisi) yaz($("arsiv-sonuc"), "")' in yukle.group(0)
+    assert "new IntersectionObserver(" in PANO_JS and "imlec: eski.imlec" in PANO_JS
+    assert "content-visibility: auto;" in PANO_CSS
 
 
 def test_arsiv_ve_inceleme_telefonda_tasmaz():
@@ -427,3 +435,55 @@ def test_arsiv_ve_inceleme_telefonda_tasmaz():
         r"\.arsiv-suzgec\s*\{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(", PANO_CSS
     )
     assert re.search(r"\.inceleme-kararlari \.dugme\s*\{[^}]*min-height: 56px", PANO_CSS)
+
+
+def test_kaydirarak_yukleme_imlecle_butun_listeyi_eksiksiz_verir(monkeypatch):
+    """İmleçli okuma (LIMIT'li parçalar) tam okumayla aynı sırayı verir; aynı
+    saniyedeki olaylar sayfa sınırında kaybolmaz ya da ikilenmez."""
+    depo = _pano.BellekDepo(lambda: T0)
+    olaylar = [
+        _olay(k, saniye_once=10 + (k // 3) * 60, durum="new" if k % 7 == 0 else "reviewed")
+        for k in range(1, 41)
+    ]  # 3'er olay aynı saniyede
+    for k in range(0, 40, 10):
+        _pano.rapor_kaydet(depo, _rapor(olaylar[k : k + 10]), T0)
+    monkeypatch.setattr(_pano, "ARSIV_SAYFA", 4)
+    monkeypatch.setattr(_pano, "ARSIV_PARCA", 5)
+    suzgec = _pano.ArsivSuzgeci()
+    tam = [o["id"] for o in _arsiv(depo)]
+    toplanan, imlec = [], (int(T0) + 1, 0)
+    while imlec is not None:
+        sayfa, sonraki = _pano.arsiv_akisi(depo, imlec, 0, None, suzgec)
+        toplanan += [o["id"] for o in sayfa]
+        imlec = _pano._imlec_coz(sonraki) if sonraki else None
+    assert toplanan == tam and len(tam) == 40
+    # Süzgeç: yalnız bekleyenler; seyrek süzgeçte de sona kadar gider
+    suzgec = _pano.ArsivSuzgeci(durum="new")
+    beklenen = [o["id"] for o in _arsiv(depo) if o["durum"] == "new"]
+    toplanan, imlec = [], (int(T0) + 1, 0)
+    while imlec is not None:
+        sayfa, sonraki = _pano.arsiv_akisi(depo, imlec, 0, None, suzgec)
+        toplanan += [o["id"] for o in sayfa]
+        imlec = _pano._imlec_coz(sonraki) if sonraki else None
+    assert toplanan == beklenen and len(beklenen) == 5
+    # Tam okumanın ilk sayfası da imleç verir
+    assert _pano._imlec([{"zaman": _pano._iso(5)}] * 3, 2) == "5:2"
+    assert _pano._imlec([{"zaman": _pano._iso(5)}], 1) is None
+
+
+def test_son_yirmiden_cikmis_ihlal_arsivden_incelenir():
+    depo = _pano.BellekDepo(lambda: T0)
+    eski = _olay(7, saniye_once=3600)
+    _pano.rapor_kaydet(depo, _rapor([eski]), T0)
+    rapor = _rapor([_olay(8)])
+    rapor["mudahale"] = {"acik": True, "isler": ["olay_incele"]}
+    yuk, _ = _pano._incele_komutu(
+        rapor, {"olay_id": 7, "olay_zaman": eski["zaman"], "karar": "reviewed"}, depo
+    )
+    assert (yuk["olay_id"], yuk["olay_zaman"]) == (7, eski["zaman"])
+    # Zaman tutmazsa ya da verilmezse bulunmaz
+    for zaman in (None, _pano._iso(T0 - 5)):
+        with pytest.raises(_pano.PanoHatasi):
+            _pano._incele_komutu(
+                rapor, {"olay_id": 7, "olay_zaman": zaman, "karar": "reviewed"}, depo
+            )

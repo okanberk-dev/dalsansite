@@ -114,7 +114,7 @@
        beyaz sayfa + yapışkan cam üst çubuk + yüzen cam sekme çubuğu. -->
   <div id="kabuk" class="kabuk" hidden>
     <aside class="kenar">
-      <a class="logo-satiri" href="/">
+      <a class="logo-satiri" href="#genel" title="Genel bakış">
         <img src="/logo.svg" alt="" width="40" height="40">
         <span class="gorsel-gizli">NextGen Detector, uzak izleme</span>
         <!-- Geniş menüde logonun yanında görünen ad (rayda gizli) -->
@@ -153,7 +153,7 @@
         <div id="ust-sekmeler" class="ust-sekmeler" hidden></div>
         <div class="ust-sol">
           <a id="geri-dugmesi" class="ikon-dugme geri-dugmesi" href="#sistem" aria-label="Sistem ekranına dön" hidden><svg class="simge" aria-hidden="true"><use href="#i-geri"/></svg></a>
-          <img id="mobil-logo" class="mobil-logo" src="/logo.svg" alt="" width="44" height="44">
+          <a id="mobil-logo" class="mobil-logo" href="#genel" aria-label="Genel bakış"><img src="/logo.svg" alt="" width="44" height="44"></a>
           <!-- Telefonda iki satır (AsilPOS'un telefon şeridi): ekranın adı ve altında
                soluk durum (nokta, Canlı, saat). Masaüstünde başlık ve açıklama. -->
           <div class="baslik-metni">
@@ -334,8 +334,11 @@
           </div>
           <div id="canli-olaylar" class="olay-gruplari">
             <div id="olay-gruplari" class="olay-gruplari"></div>
+            <!-- Son 20'nin altı: aşağı kaydırdıkça arşivden eski olaylar eklenir (pano.js eskiYukle) -->
+            <div id="olay-eski" class="olay-gruplari"></div>
+            <p id="olay-devam" class="liste-devam" role="status"></p>
             <div id="olay-bos" class="bos-kutu" hidden><svg class="simge" aria-hidden="true"><use href="#i-tamam"/></svg><b id="olay-bos-baslik"></b><span id="olay-bos-metni"></span></div>
-            <p class="not">Son 20 olay. Eskileri için Arşiv. Kanıt fotoğrafları bu sitede 7 gün durur; asılları fabrikadadır.</p>
+            <p class="not">Aşağı kaydırdıkça eski olaylar kendiliğinden yüklenir (son 90 gün). Kanıt fotoğrafları bu sitede 7 gün durur; asılları fabrikadadır.</p>
           </div>
           <section id="arsiv-paneli" class="arsiv-paneli" aria-label="Olay arşivi" hidden>
             <form id="arsiv-formu" class="arsiv-formu" role="search" aria-label="Arşivde süz ve ara">
@@ -385,11 +388,7 @@
             <p id="arsiv-hatasi" class="hata" role="alert"></p>
             <div id="arsiv-listesi" class="olay-gruplari" aria-busy="false"></div>
             <div id="arsiv-bos" class="bos-kutu" hidden><svg class="simge" aria-hidden="true"><use href="#i-inceleme"/></svg><b>Bu süzgeçle olay yok</b><span>Dönemi genişletin ya da süzgeci temizleyin.</span></div>
-            <nav class="arsiv-sayfalar" aria-label="Arşiv sayfaları" hidden>
-              <button id="arsiv-onceki" class="dugme ikincil" type="button"><svg class="simge" aria-hidden="true"><use href="#i-geri"/></svg><span>Önceki</span></button>
-              <span id="arsiv-sayfa" class="sayi"></span>
-              <button id="arsiv-sonraki" class="dugme ikincil" type="button"><span>Sonraki</span><svg class="simge" aria-hidden="true"><use href="#i-ileri"/></svg></button>
-            </nav>
+            <p id="arsiv-devam" class="liste-devam" role="status"></p>
             <p class="not">Arşiv bu sitede tutulur: raporlarla gelen olaylar, son 90 gün (en çok 5.000 olay). Fotoğraflar 7 gün durur; asılları fabrikadadır.</p>
           </section>
         </div>

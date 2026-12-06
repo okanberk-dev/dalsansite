@@ -276,6 +276,14 @@ Buradan alınanlar, sade haliyle:
   1'den başlasa da eski olay yenisini gizlemez) ve raporlardaki son 20 olaydan
   birikir: site kapalıyken ya da iki rapor arasında
   20'den fazla olay olursa aradakiler eksik kalır (asılları fabrikadadır).
+- **Kaydırarak yükleme** (06.12.2026): Olaylar'da son 20 olayın, Arşiv'de ilk
+  sayfanın altına dibe yaklaşınca eski olaylar kendiliğinden eklenir
+  (`GET /api/durum?arsiv=1&imlec=<saniye>:<atla>`; sunucu dönemi bütünüyle okumaz,
+  200 üyelik `LIMIT`'li parçalarla en çok 5 okuma). Arşivden gelen bekleyen ihlal
+  de Doğru / Yanlış alarm işaretlenir: `olay_incele` ve `olay_dondur` olay son
+  raporda yoksa onu arşivde kimliği ve `olay_zaman` ile arar (bir komut daha).
+  Ekran dışındaki satırlar çizilmez (`content-visibility`). Kenar logosu Genel
+  bakışı açar.
 - **İnceleme modu** (operatör+, 20.11.2026): bekleyen ihlal varken Olaylar'da
   "İncelemeye başla" çıkar; ihlaller fotoğraf penceresinde büyük kanıtla tek
   tek, "3 / 12" sayacıyla gelir. Karar aynı `olay_incele` komutuyla gider ve

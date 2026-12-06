@@ -580,7 +580,7 @@
         if (k.tur === "guncelle" && k.surum) demoKuruluSurum = k.surum;
         if (k.tur === "teshis") k.ek = teshisMetni(simdi);
         if (k.tur === "olay_incele") {
-          const olay = olaylar.find((o) => o.id === k.olayId);
+          const olay = arsivTumu(simdi).find((o) => o.id === k.olayId);
           if (olay) {
             olay.durum = k.karar;
             olay.durum_adi = DURUM_ADLARI[k.karar];
@@ -588,7 +588,7 @@
         }
         // Kalıcı saklama (G70): programın metinleri; ikinci istek "zaten" der
         if (k.tur === "olay_dondur") {
-          const olay = olaylar.find((o) => o.id === k.olayId);
+          const olay = arsivTumu(simdi).find((o) => o.id === k.olayId);
           k.mesaj =
             olay && olay.saklamada
               ? "Olay " + k.olayId + " zaten kalıcı saklamadaydı; değiştirilmedi."
@@ -1185,8 +1185,47 @@
     return [...new Set(degerler)].sort((a, b) => a.localeCompare(b, "tr"));
   }
 
+  /* Kaydırarak yükleme (api/_pano.py arsiv_akisi): imleç "<saniye>:<atla>" */
+  const saniye = (o) => Math.floor(o.zamanMs / 1000);
+  function arsivImleci(liste, adet) {
+    if (adet <= 0 || adet >= liste.length) return null;
+    const ani = saniye(liste[adet - 1]);
+    return ani + ":" + liste.slice(0, adet).filter((o) => saniye(o) === ani).length;
+  }
+
+  function arsivAkisi(simdi, sorgu, imlec, donem, hafta, uyan) {
+    const [ani, atla] = imlec.split(":").map(Number);
+    let atlanan = 0;
+    const kalan = uyan.filter(function (o) {
+      if (saniye(o) > ani) return false;
+      if (saniye(o) === ani && atlanan < atla) {
+        atlanan++;
+        return false;
+      }
+      return true;
+    });
+    const gosterilen = kalan.slice(0, ARSIV_SAYFA);
+    const gunAnahtari = (o) => turkiyeGunu(o.zamanMs).split(".").reverse().join("-");
+    const sayfadaki = new Set(gosterilen.map(gunAnahtari));
+    const gunler = {};
+    for (const o of uyan) {
+      const gun = gunAnahtari(o);
+      if (sayfadaki.has(gun)) gunler[gun] = (gunler[gun] || 0) + 1;
+    }
+    const once = uyan.length - kalan.length;
+    return {
+      olaylar: gosterilen.map((o) => arsivOlayi(o, simdi)),
+      gunler: gunler,
+      imlec: arsivImleci(uyan, once + gosterilen.length),
+      boyut: ARSIV_SAYFA,
+      donem: donem,
+      hafta: hafta,
+    };
+  }
+
   function arsivVerisi(simdi, sorgu) {
     const { donem, hafta, bas, donemde, uyan } = arsivSuz(simdi, sorgu);
+    if (/^\d+:\d+$/.test(sorgu.get("imlec") || "")) return arsivAkisi(simdi, sorgu, sorgu.get("imlec"), donem, hafta, uyan);
     const sayfaSayisi = Math.max(1, Math.ceil(uyan.length / ARSIV_SAYFA));
     const sayfa = Math.min(sayfaSayisi, Math.max(1, parseInt(sorgu.get("sayfa"), 10) || 1));
     const gosterilen = uyan.slice((sayfa - 1) * ARSIV_SAYFA, sayfa * ARSIV_SAYFA);
@@ -1205,6 +1244,7 @@
       donemde: donemde.length,
       sayfa: sayfa,
       sayfa_sayisi: sayfaSayisi,
+      imlec: arsivImleci(uyan, sayfa * ARSIV_SAYFA),
       boyut: ARSIV_SAYFA,
       donem: donem,
       hafta: hafta,
@@ -1486,7 +1526,7 @@
         k = komutKaydet(simdi, tur, "Hoparlör denemesi · " + yer, kanalAdi + ": deneme sesi çalındı.");
       }
     } else if (tur === "olay_incele") {
-      const olay = olaylar.find((o) => o.id === govde.olay_id);
+      const olay = arsivTumu(simdi).find((o) => o.id === govde.olay_id);
       if (!olay || olay.tur !== "ihlal") {
         throw new DemoHatasi(
           400,
@@ -1511,7 +1551,7 @@
       );
     } else if (tur === "olay_dondur") {
       // Durum serbest: incelenmiş ihlal de saklanır; sonuç metni ilerlet'te
-      const olay = olaylar.find((o) => o.id === govde.olay_id);
+      const olay = arsivTumu(simdi).find((o) => o.id === govde.olay_id);
       if (!olay || olay.tur !== "ihlal") {
         throw new DemoHatasi(
           400,
