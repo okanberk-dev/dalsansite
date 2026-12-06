@@ -3110,9 +3110,7 @@ function panoyuBaslat() {
     temizle($("olay-eski"));
     devamCiz($("olay-devam"), eski, false);
     eskiSatirlariniTemizle();
-    requestAnimationFrame(function () {
-      dipiIzle($("olay-devam"));
-    });
+    kaydirildi = false;
   }
 
   function eskiSatirlariniTemizle() {
@@ -3236,10 +3234,39 @@ function panoyuBaslat() {
     else arsiviYukle(true);
   }
 
+  /* Kullanıcı kaydırmadan hiçbir şey yüklenmez (kısa listede, ör. Bekleyenler, dip
+     ekranda dursa da): liste kurulunca ya da süzgeç değişince sıfırlanır, ilk
+     kaydırma hareketiyle (tekerlek, dokunup sürükleme, klavye) açılır. */
+  let kaydirildi = false;
+  let kaydirmaKaresi = 0;
+
+  function dipYakinMi(kap) {
+    return !!kap.offsetParent && kap.getBoundingClientRect().top < window.innerHeight + 300;
+  }
+
+  function kaydirmaGeldi() {
+    kaydirildi = true;
+    if (kaydirmaKaresi) return;
+    kaydirmaKaresi = requestAnimationFrame(function () {
+      kaydirmaKaresi = 0;
+      for (const kap of [$("olay-devam"), $("arsiv-devam")]) if (dipYakinMi(kap)) dipYukle(kap);
+    });
+  }
+
+  for (const tur of ["wheel", "touchmove"]) {
+    document.addEventListener(tur, kaydirmaGeldi, { passive: true, capture: true });
+  }
+  document.addEventListener("keydown", function (olay) {
+    if (["ArrowDown", "PageDown", "End", " "].includes(olay.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(olay.target.tagName)) {
+      kaydirmaGeldi();
+    }
+  });
+
   const dipGozcusu =
     "IntersectionObserver" in window
       ? new IntersectionObserver(
           function (girdiler) {
+            if (!kaydirildi) return;
             for (const g of girdiler) if (g.isIntersecting && g.target.offsetParent) dipYukle(g.target);
           },
           { rootMargin: "0px 0px 300px 0px" }
@@ -3255,17 +3282,6 @@ function panoyuBaslat() {
   if (dipGozcusu) {
     dipGozcusu.observe($("olay-devam"));
     dipGozcusu.observe($("arsiv-devam"));
-  } else {
-    // Çok eski tarayıcı: kaydırma olayıyla (yalnız dip ekrana girince)
-    window.addEventListener(
-      "scroll",
-      function () {
-        for (const kap of [$("olay-devam"), $("arsiv-devam")]) {
-          if (kap.offsetParent && kap.getBoundingClientRect().top < window.innerHeight + 300) dipYukle(kap);
-        }
-      },
-      { passive: true }
-    );
   }
 
   function eskiSatiriYenile(o) {
@@ -3402,6 +3418,7 @@ function panoyuBaslat() {
   async function arsiviYukle(devam) {
     if (devam && (!arsivAcik || !arsivDevam.imlec || arsivDevam.yukleniyor || arsivDevam.hata)) return;
     const sira = devam ? arsivSirasi : ++arsivSirasi;
+    if (!devam) kaydirildi = false;
     $("arsiv-listesi").setAttribute("aria-busy", "true");
     if (!arsivVerisi) yaz($("arsiv-sonuc"), "Arşiv okunuyor…");
     arsivDevam.yukleniyor = devam;
