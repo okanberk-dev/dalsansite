@@ -3028,7 +3028,6 @@ function panoyuBaslat() {
       if (!kutu.isConnected) saklaKutulari.delete(anahtar);
     }
     incelemeDugmesiniCiz();
-    requestAnimationFrame(devamDenetle); // kısa listede dip görünüyorsa eskiler gelsin
     if (inceleme) incelemeyiCiz(false);
   }
 
@@ -3111,6 +3110,9 @@ function panoyuBaslat() {
     temizle($("olay-eski"));
     devamCiz($("olay-devam"), eski, false);
     eskiSatirlariniTemizle();
+    requestAnimationFrame(function () {
+      dipiIzle($("olay-devam"));
+    });
   }
 
   function eskiSatirlariniTemizle() {
@@ -3138,6 +3140,7 @@ function panoyuBaslat() {
   async function eskiYukle() {
     const rapor = sonVeri && sonVeri.rapor;
     if (!rapor || eski.yukleniyor || eski.bitti || eski.hata || arsivAcik || aktifGorunum !== "olaylar") return;
+    if (!$("olay-gruplari").dataset.imza) return; // son 20 daha çizilmedi (dip yalnız boş ekranda görünür)
     if (eski.suzgec !== eskiSuzgeci()) eskiSifirla();
     if (!eski.basladi) {
       // Son 20'nin en eskisinin saniyesinden (dahil; aynı olay ikilenmez)
@@ -3175,7 +3178,7 @@ function panoyuBaslat() {
       if (sira === eski.sira) {
         eski.yukleniyor = false;
         devamCiz($("olay-devam"), eski, false);
-        devamDenetle();
+        if (!eski.hata && !eski.bitti) dipiIzle($("olay-devam"));
       }
     }
   }
@@ -3216,8 +3219,7 @@ function panoyuBaslat() {
       dugme.type = "button";
       dugme.addEventListener("click", function () {
         durum.hata = "";
-        if (arsiv) arsiviYukle(true);
-        else eskiYukle();
+        dipYukle(kap);
       });
       kap.appendChild(dugme);
     } else if (durum.bitti && durum.basladi !== false && !arsiv) {
@@ -3225,31 +3227,45 @@ function panoyuBaslat() {
     }
   }
 
-  // Dibe 600 px kala yüklenir; yükleme bitince dip hâlâ yakınsa bir sayfa daha
-  function dipYakinMi(kap) {
-    if (!kap.offsetParent) return false;
-    return kap.getBoundingClientRect().top < window.innerHeight + 600;
-  }
-
-  function devamDenetle() {
-    if (dipYakinMi($("olay-devam"))) eskiYukle();
-    if (dipYakinMi($("arsiv-devam"))) arsiviYukle(true);
+  /* Tembel yükleme: yalnız kullanıcı listenin dibine yaklaşınca (300 px) bir
+     sayfa (25 olay) gelir. Zamanlayıcı ya da tazeleme yükleme başlatmaz. Sayfa
+     bitince dip izlenmeye yeniden alınır: dip hâlâ ekrandaysa (kısa liste) bir
+     sayfa daha, değilse kullanıcı kaydırana kadar hiçbir şey. */
+  function dipYukle(kap) {
+    if (kap.id === "olay-devam") eskiYukle();
+    else arsiviYukle(true);
   }
 
   const dipGozcusu =
     "IntersectionObserver" in window
       ? new IntersectionObserver(
           function (girdiler) {
-            for (const g of girdiler) if (g.isIntersecting) devamDenetle();
+            for (const g of girdiler) if (g.isIntersecting && g.target.offsetParent) dipYukle(g.target);
           },
-          { rootMargin: "0px 0px 600px 0px" }
+          { rootMargin: "0px 0px 300px 0px" }
         )
       : null;
+
+  function dipiIzle(kap) {
+    if (!dipGozcusu) return;
+    dipGozcusu.unobserve(kap);
+    dipGozcusu.observe(kap);
+  }
+
   if (dipGozcusu) {
     dipGozcusu.observe($("olay-devam"));
     dipGozcusu.observe($("arsiv-devam"));
   } else {
-    window.addEventListener("scroll", devamDenetle, { passive: true });
+    // Çok eski tarayıcı: kaydırma olayıyla (yalnız dip ekrana girince)
+    window.addEventListener(
+      "scroll",
+      function () {
+        for (const kap of [$("olay-devam"), $("arsiv-devam")]) {
+          if (kap.offsetParent && kap.getBoundingClientRect().top < window.innerHeight + 300) dipYukle(kap);
+        }
+      },
+      { passive: true }
+    );
   }
 
   function eskiSatiriYenile(o) {
@@ -3406,7 +3422,7 @@ function panoyuBaslat() {
         $("arsiv-listesi").setAttribute("aria-busy", "false");
         arsivDevam.yukleniyor = false;
         devamCiz($("arsiv-devam"), arsivDevam, true);
-        if (!arsivDevam.hata) requestAnimationFrame(devamDenetle);
+        if (!arsivDevam.hata && !arsivDevam.bitti) dipiIzle($("arsiv-devam"));
       }
     }
   }

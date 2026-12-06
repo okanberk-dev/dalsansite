@@ -279,7 +279,8 @@ Buradan alınanlar, sade haliyle:
 - **Kaydırarak yükleme** (06.12.2026): Olaylar'da son 20 olayın, Arşiv'de ilk
   sayfanın altına dibe yaklaşınca eski olaylar kendiliğinden eklenir
   (`GET /api/durum?arsiv=1&imlec=<saniye>:<atla>`; sunucu dönemi bütünüyle okumaz,
-  200 üyelik `LIMIT`'li parçalarla en çok 5 okuma). Arşivden gelen bekleyen ihlal
+  500 üyelik `LIMIT`'li parçalarla en çok 10 okuma: cevap ya tam sayfa ya listenin
+  sonudur). Yükleme tembeldir: yalnız dibe 300 px kalınca bir sayfa (25 olay). Arşivden gelen bekleyen ihlal
   de Doğru / Yanlış alarm işaretlenir: `olay_incele` ve `olay_dondur` olay son
   raporda yoksa onu arşivde kimliği ve `olay_zaman` ile arar (bir komut daha).
   Ekran dışındaki satırlar çizilmez (`content-visibility`). Kenar logosu Genel

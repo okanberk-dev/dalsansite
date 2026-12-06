@@ -536,8 +536,10 @@ ARSIV_GUN = 90
 ARSIV_EN_COK = 5000
 ARSIV_SAKLAMA_SN = ARSIV_GUN * 86400
 ARSIV_SAYFA = 25  # telefonda rahat okunan sayfa
-ARSIV_PARCA = 200  # kaydırarak yüklemede tek okumanın üye sayısı (LIMIT)
-ARSIV_AKIS_TUR = 5  # bir istekte en çok bu kadar parça okunur (seyrek süzgeçte)
+ARSIV_PARCA = 500  # kaydırarak yüklemede tek okumanın üye sayısı (LIMIT)
+# Bir istekte en çok bu kadar parça: 10 x 500 = arşivin tamamı (ARSIV_EN_COK), yani
+# seyrek süzgeçte de cevap ya tam sayfadır ya listenin sonu; pano art arda istemez
+ARSIV_AKIS_TUR = 10
 ARSIV_DONEMLERI = {"bugun": 1, "7": 7, "30": 30, "90": 90}  # gün sayısı (bugün dahil)
 ARSIV_ARA_EN_COK = 80
 # Kesintide biriken olaylar (sahibinin kararı 29.11.2026: "online olunca veri akışı
